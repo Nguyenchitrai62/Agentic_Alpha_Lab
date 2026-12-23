@@ -40,7 +40,29 @@ def test_stop_rules_do_not_count_the_outage_as_evidence(tmp_path):
     assert any("tinh lai tu 2026-12-24" in x for x in r["lines"])
     assert r["dd"] > 0.2  # the loss itself is never hidden
     w = _load("weekly_report").summarize_runner(tmp_path, "paper_d17bfg2", LATE[-1][0])
-    assert w["days"] < 2.1 and w["decision"].startswith("CHUA DEN MOC")
+    assert w["days"] < 2.1
+
+
+def test_verdict_comes_from_the_continuous_score_not_from_uptime(tmp_path):
+    wr = _load("weekly_report")
+    assert "chua co" in wr.prospective_lines(tmp_path)[0]
+    p = tmp_path / wr.PROSPECTIVE_REL
+    p.parent.mkdir(parents=True)
+    row = dict(total_pct=13.0, dd_pct=6.0)
+    p.write_text(json.dumps(dict(start="2026-12-24 00:00:00+00:00", end="2027-03-26 00:00:00+00:00", days=92.0, rows=dict(G2=row, BOOK=row, DIP=row))))
+    L = wr.prospective_lines(tmp_path, datetime(2027, 3, 30, tzinfo=timezone.utc))
+    assert "DI TIEP" in L[0] and "13.00%" in L[1] and "CU:" in L[-1]
+
+
+def test_prospective_books_refuse_missing_rows(monkeypatch):
+    import pandas as pd
+    import pytest
+    pg = _load("prospective_g2")
+    a, z = pd.Timestamp("2026-12-24", tz="UTC"), pd.Timestamp("2026-12-26", tz="UTC")
+    f = pd.DataFrame(0.1, index=pd.date_range(pd.Timestamp("2026-12-01", tz="UTC"), z, freq="4h"), columns=["BTCUSDT"]).drop(pd.Timestamp("2026-12-25 04:00", tz="UTC"))
+    monkeypatch.setattr(pg, "_load", lambda *_: type("F", (), {"live_books": staticmethod(lambda c: f)}))
+    with pytest.raises(RuntimeError, match="1 member rows missing"):
+        pg.books(z, a)
 
 
 def test_decision_thresholds():

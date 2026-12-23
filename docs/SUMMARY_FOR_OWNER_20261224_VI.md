@@ -45,6 +45,8 @@
 | 26 tuần (cuối tháng 6) | -3,5 % | +17,5 % |
 
 - Ở giữa hai mốc: chạy thử tiếp, chưa dùng tiền thật.
+- **Máy tắt không làm mất bằng chứng nữa.** Từ 5/12 đến 23/12 máy bị tắt khoảng 5 lần, có đợt gần 3 ngày, nên chỉ dựa vào bot paper thì không bao giờ đủ 26 tuần liên tục. Hai mốc trên giờ được chấm bằng `scripts/prospective_g2.py`: phát lại đúng luật đã đóng băng trên giá thật cho mọi nến kể từ 24/12, kể cả lúc máy tắt. Công cụ này tái tạo đúng kết quả -8,13 % ở trên. Bot paper vẫn cần chạy để kiểm tra khâu đặt lệnh.
+- Xem kết quả: chạy `.venv\Scripts\python.exe scripts\weekly_report.py`, đọc mục "Quyet dinh tien that" ở đầu.
 - Nếu lợi thế là thật như mô phỏng, chỉ 5 % khả năng bị dừng oan. Nếu hoàn toàn không có lợi thế, vẫn có 20 % khả năng lọt mốc đi tiếp, nên khi đạt mốc cũng chỉ bắt đầu với vốn nhỏ.
 - **Những tuần đầu lệnh dip sẽ rất nhỏ.** Bot tự giảm khối lượng khi tài khoản mô phỏng sụt vốn quá 10 % so với đỉnh 90 ngày; hiện trung bình chỉ còn khoảng 40 % cỡ bình thường, một trong bốn khung gần như ngừng đặt lệnh dip. Phanh sẽ nhả dần từ đầu tháng 1. Trong 5 năm chỉ có 2 lần tương tự; 13 tuần sau đó bot chạy trung bình 77 % cỡ bình thường. Tôi giữ nguyên hai mốc trên: mốc "đi tiếp" vì thế khó đạt hơn một chút, tức là lệch về phía an toàn.
 - Kết quả -8,1 % của 75 ngày vừa rồi đã nằm ở vùng "dừng" của bảng này. Vì vậy đợt chạy thử mới là bắt buộc.
@@ -59,7 +61,8 @@ Trong riêng 5 coin lớn, tôi cũng thử đánh chênh lệch giữa các c�
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\register_keepalive.ps1 -Register
 ```
-2. Nếu muốn tiến tới tiền thật: tạo khóa **testnet** Bybit rồi tự điền vào `.env` (xem `docs/TESTNET_PLAN_VI.md`), và chuẩn bị một thiết bị thứ hai cho người gác.
-3. Khi chạy thật, bắt đầu tối đa 50 % vốn, và chỉ sau 26 tuần paper liên tục.
+2. **Trước khi dùng tiền thật cần một máy bật 24/7** (máy nhỏ để riêng hoặc máy chủ thuê). Máy đang dùng bị tắt thường xuyên, không phù hợp để chạy bot thật.
+3. Nếu muốn tiến tới tiền thật: tạo khóa **testnet** Bybit rồi tự điền vào `.env` (xem `docs/TESTNET_PLAN_VI.md`), và chuẩn bị một thiết bị thứ hai cho người gác.
+4. Khi chạy thật, bắt đầu tối đa 50 % vốn, và chỉ sau khi mốc 26 tuần đạt "đi tiếp".
 
 Chi tiết và cách tính: `research/diagnostics/oos_20261224/REPORT.md`, `docs/BOT_RUNBOOK_VI.md`.

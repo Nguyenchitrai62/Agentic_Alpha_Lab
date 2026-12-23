@@ -23,6 +23,7 @@ from __future__ import annotations
 import argparse
 import importlib.util
 import json
+import subprocess
 import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -32,6 +33,7 @@ BOT_REL = Path("artifacts/bot")
 PLAN_REL = Path("artifacts/research/advisor_shadow/trade_plan_v376.json")
 CARRY_REL = Path("artifacts/bot/paper_carry/state.json")
 REPORTS_REL = Path("artifacts/reports")
+PROSPECTIVE_REL = Path("artifacts/research/advisor_shadow/prospective_g2.json")
 OOS_REL = Path("research/diagnostics/oc_bookoos/results.json")
 OOS_REFRESH_CMD = (".venv/Scripts/python.exe research/diagnostics/oc_bookoos/score_oos.py"
                    " --fetch --run")
@@ -261,6 +263,21 @@ def decision_text(days, ret) -> str:
     return f"CHUA DEN MOC: {ret:+.2f}% sau {days:.0f}/{need:.0f} ngay (dung neu duoi {stop:+.1f}%, di tiep neu tren {go:+.1f}%)"
 
 
+def prospective_lines(root: Path, now: datetime | None = None) -> list:
+    """Go / stop verdict from scripts/prospective_g2.py: frozen rules scored on every bar since 2026-12-24, also while the machine was off."""
+    d = load_json(root / PROSPECTIVE_REL)
+    if not isinstance(d, dict) or "G2" not in (d.get("rows") or {}):
+        return ["- Moc quyet dinh: chua co (chay scripts/prospective_g2.py)"]
+    r, end = d["rows"], parse_ts(d["end"])
+    L = [f"- Moc quyet dinh: {decision_text(d['days'], r['G2']['total_pct'])}",
+         f"- Tu {str(d['start'])[:10]} den {str(d['end'])[:16]} UTC: G2 {r['G2']['total_pct']:+.2f}% (DD {r['G2']['dd_pct']:.2f}%), "
+         f"rieng book {r['BOOK']['total_pct']:+.2f}%, rieng dip {r['DIP']['total_pct']:+.2f}%",
+         "- Cham bang phat lai luat da dong bang tren gia that, tinh ca luc may tat; khong phai khop lenh that."]
+    if now is not None and end is not None and (now - end).total_seconds() > 2 * 86400:
+        L.append(f"- CU: diem cham cuoi cach day {(now - end).total_seconds() / 86400:.1f} ngay")
+    return L
+
+
 def summarize_runner(root: Path, name: str, now: datetime) -> dict:
     d = root / BOT_REL / name
     res = {"runner": name, "exists": d.is_dir()}
@@ -275,7 +292,6 @@ def summarize_runner(root: Path, name: str, now: datetime) -> dict:
         live = after_outage(pts)
         days = (live[-1][0] - live[0][0]).total_seconds() / 86400.0
         res["days"], res["ret_live"], res["evidence_from"] = days, pct_return(live), live[0][0]
-        res["decision"] = decision_text(days, res["ret_live"])
         res["ret_all"] = pct_return(pts)
         res["dd_all"] = max_dd_pct([v for _, v in pts])
     else:
@@ -528,7 +544,7 @@ def build_report(root: Path = ROOT, now: datetime | None = None) -> dict:
     oos = summarize_oos(root, now)
     iso_y, iso_w, _ = now.isocalendar()
     return {"now": now, "iso_week": f"{iso_y}-W{iso_w:02d}",
-            "runners": runners, "carry": carry, "oos": oos}
+            "runners": runners, "carry": carry, "oos": oos, "prospective": prospective_lines(root, now)}
 
 
 def _dv_text(dv: dict) -> str:
@@ -546,7 +562,7 @@ def format_markdown(rep: dict) -> str:
     now = rep["now"]
     L = [f"# Bao cao tuan {rep['iso_week']} (ref {now.isoformat()})", "",
          f"Tu thieu du lieu ghi 'n/a'. Muc go-live can toi thieu {GO_LIVE_MIN_DAYS:.0f} ngay "
-         f"(8 tuan); tuan = {WEEK_DAYS:.0f} ngay truoc ref.", ""]
+         f"(8 tuan); tuan = {WEEK_DAYS:.0f} ngay truoc ref.", "", "## Quyet dinh tien that", *rep.get("prospective", []), ""]
     for r in rep["runners"]:
         L.append(f"## {r['runner']}")
         if not r.get("exists"):
@@ -560,8 +576,8 @@ def format_markdown(rep: dict) -> str:
         dd_all_s = f"{dd_all:.2f}%" if isinstance(dd_all, (int, float)) else "n/a"
         L.append(f"- Tu dau ({t0}): return {_fp(r.get('ret_all') if isinstance(r.get('ret_all'), (int, float)) else None)}, "
                  f"DD {dd_all_s}, bang chung {days_s}")
-        if r.get("decision"):
-            L.append(f"- Moc quyet dinh (tu {r['evidence_from']:%Y-%m-%d}): {r['decision']}")
+        if r.get("evidence_from"):
+            L.append(f"- Khong gian doan tu {r['evidence_from']:%Y-%m-%d}: return {_fp(r['ret_live'])}, {r['days']:.1f} ngay (kiem tra khau thuc thi)")
         L.append(f"- Tuan: return {_fp(r.get('ret_week') if isinstance(r.get('ret_week'), (int, float)) else None)}, "
                  f"DD " + (f"{r.get('dd_week'):.2f}%" if isinstance(r.get("dd_week"), (int, float)) else "n/a") +
                  f", dong {r.get('n_closed_week', 0)} piece (win rate {r.get('wr_week')})")
@@ -637,8 +653,13 @@ def main(argv=None) -> int:
     ap.add_argument("--root", default=None, help="workspace root (mac dinh: repo)")
     ap.add_argument("--out", default=None, help="duong dan file md (mac dinh: artifacts/reports/weekly_<ISO-week>.md)")
     ap.add_argument("--now", default=None, help="moc thoi gian ISO (mac dinh: diem equity moi nhat)")
+    ap.add_argument("--no-score", action="store_true", help="khong cham lai scripts/prospective_g2.py")
     a = ap.parse_args(argv)
     root = Path(a.root) if a.root else ROOT
+    if not a.root and not a.no_score:  # about 20 s
+        p = subprocess.run([sys.executable, str(ROOT / "scripts/prospective_g2.py")], cwd=str(ROOT), capture_output=True, text=True, timeout=1200)
+        if p.returncode:
+            print("prospective_g2 loi, dung ket qua cu: " + (p.stderr.strip().splitlines() or ["?"])[-1], file=sys.stderr)
     now = parse_ts(a.now) if a.now else None
     rep = build_report(root, now)
     text = format_markdown(rep)
