@@ -32,7 +32,7 @@
 
 ## 4. Lỗi nghiêm trọng đã sửa: máy chết khi còn lệnh treo
 - Ngày 12/10 có 76 lệnh mua dip đang treo, không kèm cắt lỗ. Phát lại bằng giá thật: tất cả khớp, vị thế gấp 4 lần vốn, **tài khoản mất sạch**.
-- Đã sửa: mỗi lệnh vào đều kèm cắt lỗ đặt sẵn trên sàn. Riêng việc này vẫn có thể lỗ khoảng 43 % nếu máy chết nhiều tuần, nên tôi làm thêm "người gác" `scripts/deadman.py`: chạy trên **một thiết bị khác**, tự hủy lệnh vào khi bot im quá 4 giờ. Cách này đã thử bằng sàn giả lập, chưa thử với sàn Bybit thật.
+- Đã sửa: mỗi lệnh vào đều kèm cắt lỗ đặt sẵn trên sàn. Riêng việc này vẫn có thể lỗ khoảng 43 % nếu máy chết nhiều tuần, nên tôi làm thêm "người gác" `scripts/deadman.py`: chạy trên **một thiết bị khác**, tự hủy lệnh vào của bot khi bot im quá 4 giờ (8 giờ nếu chỉ còn lệnh xu hướng), không đụng lệnh bạn tự đặt. Đã thử bằng sàn giả lập và phát lại trên nhật ký tháng 10: không báo nhầm lần nào khi bot khỏe. Chưa thử với sàn Bybit thật.
 
 ## 5. Ý tưởng mới đã thử trong đêm (đều không dùng)
 - Giảm/tăng phần dip, đổi cách nghiêng theo xu hướng, chỉ đặt lệnh khi giá tới gần: đều kém hơn bản hiện tại.

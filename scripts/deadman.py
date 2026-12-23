@@ -1,11 +1,13 @@
 """Dead-man guard: run on ANOTHER device (old phone with Termux, second PC, small VPS in Asia). Standard library only - copy this one file.
 
 Why: when the bot machine dies, its resting entry limits stay on Bybit and keep filling with nobody managing them (PC down 2026-10-12: 76 bids,
-~4x equity). Bybit's own cancel-on-disconnect is for institutional clients only. A healthy bot never keeps an entry limit longer than ~3 h 45 min
-(it cancels every bid at the end of its 4h bar), so an older one proves that the bot is gone. No heartbeat, no connection to the bot machine.
+~4x equity). Bybit's own cancel-on-disconnect is for institutional clients only. A healthy bot never keeps a dip bid longer than ~3 h 45 min
+(it cancels every bid at the end of its 4h bar) or a book entry longer than 8 h (valid for two bars), so an older one proves that the bot is
+gone. No heartbeat, no connection to the bot machine.
 
-What it does: lists open USDT-perp orders every --every seconds; when an opening limit order (not reduce-only, no trigger price) is older than
---max-age minutes it cancels ALL opening limit orders. It never opens or closes a position and never touches stops or take-profits.
+What it does: lists open USDT-perp orders every --every seconds; when an opening limit order of the bot (orderLinkId d<clock>... = dip,
+b<clock>... = book; not reduce-only, no trigger price) is older than its limit it cancels ALL opening limit orders of the bot. It never opens or
+closes a position and never touches stops, take-profits or orders placed by hand.
 
 Keys: a separate Bybit sub-key with only "Contract - Orders", in the environment of THAT device: BYBIT_API_KEY, BYBIT_API_SECRET.
   python deadman.py --testnet --once        # one check, prints what it would cancel (add --act to cancel)
@@ -16,12 +18,14 @@ import hashlib
 import hmac
 import json
 import os
+import re
 import time
 import urllib.request
-from urllib.parse import urlencode
+from urllib.parse import unquote, urlencode
 
 MAINNET, TESTNET = "https://api.bybit.com", "https://api-testnet.bybit.com"
 RECV = "10000"
+BOOK_MAX_AGE = 490.0  # minutes: a book entry / add may rest two 4h bars (480)
 
 
 def http(base, key, secret, method, path, params, opener=urllib.request.urlopen, now=time.time):
@@ -40,13 +44,15 @@ def http(base, key, secret, method, path, params, opener=urllib.request.urlopen,
 
 
 def is_entry(o) -> bool:
-    return o.get("orderType") == "Limit" and not o.get("reduceOnly") and not float(o.get("triggerPrice") or 0) and not o.get("stopOrderType")
+    mine = re.match(r"[db]\d", o.get("orderLinkId") or "")  # the bot's own dip / book entries, never an order placed by hand
+    return bool(mine) and o.get("orderType") == "Limit" and not (o.get("reduceOnly") or float(o.get("triggerPrice") or 0) or o.get("stopOrderType"))
 
 
 def orphaned(orders, now_ms, max_age_min):
-    """All entry orders when at least one of them is older than max_age_min, else nothing."""
+    """All entry orders of the bot when at least one is older than its limit (dip: max_age_min, book: BOOK_MAX_AGE), else nothing."""
     entries = [o for o in orders if is_entry(o)]
-    old = [o for o in entries if now_ms - int(o["createdTime"]) > max_age_min * 60_000]
+    limit = lambda o: max_age_min if o["orderLinkId"][0] == "d" else max(max_age_min, BOOK_MAX_AGE)
+    old = [o for o in entries if now_ms - int(o["createdTime"]) > limit(o) * 60_000]
     return entries if old else []
 
 
@@ -55,7 +61,7 @@ def check(call, max_age_min, act, now=time.time, log=print):
     for _ in range(20):
         p = dict(category="linear", settleCoin="USDT", limit="50")
         if cursor:
-            p["cursor"] = cursor
+            p["cursor"] = unquote(cursor)  # returned URL-encoded; http() encodes it again
         res = call("GET", "/v5/order/realtime", p)
         orders += res.get("list") or []
         cursor = res.get("nextPageCursor")
@@ -81,7 +87,7 @@ def main():
     ap.add_argument("--act", action="store_true", help="really cancel (default: only report)")
     ap.add_argument("--once", action="store_true")
     ap.add_argument("--every", type=int, default=300)
-    ap.add_argument("--max-age", type=float, default=240.0, help="minutes; a healthy bot stays below ~225")
+    ap.add_argument("--max-age", type=float, default=240.0, help="minutes, dip bids; a healthy bot stays below ~225 (book entries: fixed 490)")
     a = ap.parse_args()
     pre = "BYBIT_TESTNET_API_" if a.testnet else "BYBIT_API_"
     key, secret = os.environ.get(pre + "KEY"), os.environ.get(pre + "SECRET")

@@ -97,6 +97,19 @@ def test_open_orders_reads_every_page(monkeypatch):
     assert [o["orderLinkId"] for o in c.open_orders()] == [str(i) for i in range(120)] and seen == [None, "50", "100"]
 
 
+def test_a_repeated_page_is_an_error_and_the_cursor_is_not_encoded_twice(monkeypatch):
+    """Bybit returns nextPageCursor URL-encoded; a view of the orders that silently stops at page 1 would hide the bot's own stops."""
+    c, seen = Bybit("k", "s"), []
+
+    def get(path, **kw):
+        seen.append(kw.get("cursor"))
+        return dict(list=[dict(orderId=str(i)) for i in range(50)], nextPageCursor="a%3A1%2Cb%3A2")
+    monkeypatch.setattr(c, "get", get)
+    with pytest.raises(RuntimeError, match="repeated a page"):
+        c.open_orders()
+    assert seen == [None, "a:1,b:2"]
+
+
 def test_executions_after_a_long_downtime_are_read_week_by_week(monkeypatch):
     c, now = Bybit("k", "s"), int(pd.Timestamp.now(tz="UTC").timestamp() * 1000)
     old, day = now - 73 * 86_400_000, 86_400_000

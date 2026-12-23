@@ -8,7 +8,7 @@ NOW = 1_800_000_000.0
 
 
 def order(i, age_min, **kw):
-    return dict(dict(orderId=str(i), symbol="BTCUSDT", orderType="Limit", reduceOnly=False, triggerPrice="", stopOrderType="",
+    return dict(dict(orderId=str(i), orderLinkId=f"d1BTC{i}E", symbol="BTCUSDT", orderType="Limit", reduceOnly=False, triggerPrice="", stopOrderType="",
                      createdTime=str(int((NOW - age_min * 60) * 1000))), **kw)
 
 
@@ -30,6 +30,14 @@ def run(orders, act=True, **kw):
     call, sent = fake(orders, **kw)
     dead, done = dm.check(call, 240, act, now=lambda: NOW, log=lambda *_: None)
     return dead, done, sent
+
+
+def test_book_entries_rest_two_bars_and_manual_orders_are_nobodys_business():
+    """A third of the book entries rest longer than 4 h (valid 8 h): with one limit for all the guard cancelled a healthy bot's orders."""
+    book, dips, manual = order("bk", 478, orderLinkId="b0ETHhub5E"), [order(i, 60) for i in range(3)], order("me", 9000, orderLinkId="")
+    assert run([book, manual, *dips]) == ([], 0, [])
+    book = order("bk", 495, orderLinkId="b0ETHhub5E")
+    assert {i for _, i in run([book, manual, *dips])[2]} == {"bk", "0", "1", "2"}
 
 
 def test_healthy_bot_is_left_alone():

@@ -13,7 +13,7 @@ import time
 from contextlib import contextmanager
 from decimal import Decimal, ROUND_DOWN, ROUND_UP
 from pathlib import Path
-from urllib.parse import urlencode
+from urllib.parse import unquote, urlencode
 
 import requests
 
@@ -400,12 +400,16 @@ class Bybit:
         out, seen = [], set()
         for _ in range(20):
             res = self.get("/v5/order/realtime", **kw)
-            out.extend(res.get("list") or [])
+            page = res.get("list") or []
+            known = {o.get("orderId") or o.get("orderLinkId") for o in out}
+            if out and page and all((o.get("orderId") or o.get("orderLinkId")) in known for o in page):
+                raise RuntimeError("open_orders: the exchange repeated a page, the order list is incomplete")
+            out.extend(page)
             cur = res.get("nextPageCursor")
             if not cur or cur in seen or len(res.get("list") or []) < 50:
                 break
             seen.add(cur)
-            kw["cursor"] = cur
+            kw["cursor"] = unquote(cur)  # returned URL-encoded; get() encodes it again
         return out
 
     def executions(self, start_ms: int, category: str = "linear", limit: int = 100,
@@ -446,7 +450,7 @@ class Bybit:
             if end_ms is not None:
                 kw["endTime"] = int(end_ms)
             if cursor:
-                kw["cursor"] = cursor
+                kw["cursor"] = unquote(cursor)
             try:
                 res = self.get("/v5/execution/list", **kw)
             except TypeError:
