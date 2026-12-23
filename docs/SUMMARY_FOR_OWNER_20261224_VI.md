@@ -46,6 +46,7 @@
 
 - Ở giữa hai mốc: chạy thử tiếp, chưa dùng tiền thật.
 - Nếu lợi thế là thật như mô phỏng, chỉ 5 % khả năng bị dừng oan. Nếu hoàn toàn không có lợi thế, vẫn có 20 % khả năng lọt mốc đi tiếp, nên khi đạt mốc cũng chỉ bắt đầu với vốn nhỏ.
+- **Những tuần đầu lệnh dip sẽ rất nhỏ.** Bot tự giảm khối lượng khi tài khoản mô phỏng sụt vốn quá 10 % so với đỉnh 90 ngày; hiện trung bình chỉ còn khoảng 40 % cỡ bình thường, một trong bốn khung gần như ngừng đặt lệnh dip. Phanh sẽ nhả dần từ đầu tháng 1. Trong 5 năm chỉ có 2 lần tương tự; 13 tuần sau đó bot chạy trung bình 77 % cỡ bình thường. Tôi giữ nguyên hai mốc trên: mốc "đi tiếp" vì thế khó đạt hơn một chút, tức là lệch về phía an toàn.
 - Kết quả -8,1 % của 75 ngày vừa rồi đã nằm ở vùng "dừng" của bảng này. Vì vậy đợt chạy thử mới là bắt buộc.
 
 ## 7. Ý tưởng về nguồn lợi nhuận thứ ba
