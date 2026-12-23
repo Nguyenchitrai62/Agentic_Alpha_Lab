@@ -24,6 +24,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 CRITICAL_CYCLE_S = 300.0          # 5 minutes
+HOURLY_LEDGERS = {"paper_straddle"}  # own ledger, one pass per hour, no orders and no exchange.json (scripts/straddle_paper.py)
 PLAN_WARN_H = 1.25                # a phase plan should arrive every hour -> warn when older than 1h15m
 PLAN_STALE_H = 4.5                # a 4h plan is valid until the next bar plan (+ delay)
 WINDOW_H = 24.0                   # counting window for ops / fills / errors
@@ -205,6 +206,10 @@ def check_dir(d: Path, plan: dict | None, now: datetime, interval: float) -> dic
     if age_s is None:
         rep["status"] = "critical"
         rep["problems"].append("no timestamped actions: runner may be down")
+    elif d.name in HOURLY_LEDGERS:
+        if age_s > 2.5 * 3600:
+            rep["status"] = "critical"
+            rep["problems"].append(f"last hourly pass {age_s / 3600:.1f}h ago (>2.5h)")
     elif age_s > 3 * interval or age_s > CRITICAL_CYCLE_S:
         rep["status"] = "critical"
         rep["problems"].append(f"last cycle {age_s / 60:.1f}m ago (>3x{interval:g}s or >5m)")
@@ -302,7 +307,7 @@ def check_dir(d: Path, plan: dict | None, now: datetime, interval: float) -> dic
         for k in sorted((set(led_qty) | {x for x, q in ex_qty.items() if q > 0}) - dated):
             if abs(led_qty.get(k, 0.0) - ex_qty.get(k, 0.0)) > 1e-9:
                 mismatches.append(f"{k}:ledger={led_qty.get(k, 0.0):g} exch={ex_qty.get(k, 0.0):g}")
-    else:
+    elif d.name not in HOURLY_LEDGERS:
         rep["warnings"].append("no exchange.json: qty cross-check skipped")
     rep["qty_mismatch"] = mismatches
     if mismatches:

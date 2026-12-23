@@ -444,7 +444,7 @@
         : `<button type="button" class="btn pc-cta ${on ? "primary" : ""}" data-pipe="${v}" aria-pressed="${on}">${on ? "Đang xem tín hiệu" : "Xem tín hiệu"}</button>`;
       return `<article class="plan-card${on ? " on" : ""}${locked ? " locked" : ""}" ${locked ? 'data-locked="true"' : `data-pipe="${v}"`}>
         <div class="pc-top"><span class="pc-name">${esc(p.nm)}</span><span class="pc-badges">
-          ${v === P.rec ? `<span class="pc-badge rec">${ICON_STAR} Khuyên dùng</span>` : ""}${locked ? `<span class="pc-badge lock">${ICON_LOCK} Đang khóa</span>` : ""}</span></div>
+          ${v === P.rec ? `<span class="pc-badge rec">${ICON_STAR} Bản chính</span>` : ""}${locked ? `<span class="pc-badge lock">${ICON_LOCK} Đang khóa</span>` : ""}</span></div>
         <p class="pc-tag" title="${esc(p.tag)}">${esc(p.tag)}</p>
         <dl class="pc-key"><div><dt>Năm ẩn</dt><dd class="${s.monthly_last_year >= 0 ? "up" : "down"}">${f(s.monthly_last_year)}%</dd><span>lãi / tháng</span></div>
           <div><dt>DD tối đa</dt><dd>${f(s.gate_dd)}%</dd><span>sụt vốn</span></div>
@@ -487,7 +487,7 @@
     { v: "v342", nm: "M3", tag: "Lệnh xu hướng + 2 lệnh bắt đáy mỗi coin", product: "manual", ds: "Book ×0.75 (SL/TP 4σ/8σ) + 2 lệnh limit bắt đáy 3σ / 4σ kèm TP và SL sàn 8σ" },
     { v: "v340", nm: "M2", tag: "Lệnh xu hướng + 1 lệnh bắt đáy mỗi coin; DD thấp nhất", product: "manual", ds: "Book ×0.75 (SL/TP 4σ/8σ) + 1 lệnh limit bắt đáy 3σ kèm TP và SL sàn 8σ" },
     { v: "v315", nm: "M1", tag: "Chỉ lệnh theo xu hướng, ít lệnh, dễ theo nhất", product: "manual", ds: "Chỉ lệnh book (không bắt đáy), vào bằng limit hồi giá 0.75σ" },
-    { v: "g2c", nm: "G2+carry", tag: "Triển khai BOT: G2 + carry quý f=0,25 — khuyên dùng", product: "bot", ds: "G2 (book CB + thang bắt đáy 2.5–4σ, agent chọn khối lượng & chốt lời) + carry quý f=0,25 chung một UTA; dùng chung plan v376. Nghiên cứu 5 năm 5,63 %/tháng, năm tệ nhất 2,78, kỳ vọng live ~5,2–5,4, DD năm 16,75 / toàn đường 16,66, win mọi lệnh ~65% (nguồn docs/FINAL_REPORT_VI.md, docs/SUMMARY_FOR_OWNER_20261007_VI.md). Bot chạy --corr-size --dip-mult 1.7 --dip-gross-cap 2.0 --bear-book --carry-f 0.25" },
+    { v: "g2c", nm: "G2+carry", tag: "Triển khai BOT: G2 + carry quý f=0,25 — bản chính", product: "bot", ds: "G2 (book CB + thang bắt đáy 2.5–4σ, agent chọn khối lượng & chốt lời) + carry quý f=0,25 chung một UTA; dùng chung plan v376. Nghiên cứu 5 năm 5,63 %/tháng, năm tệ nhất 2,78, kỳ vọng live ~5,2–5,4, DD năm 16,75 / toàn đường 16,66, win mọi lệnh ~65% (nguồn docs/FINAL_REPORT_VI.md, docs/SUMMARY_FOR_OWNER_20261007_VI.md). Bot chạy --corr-size --dip-mult 1.7 --dip-gross-cap 2.0 --bear-book --carry-f 0.25" },
     { v: "v321", nm: "R2", tag: "Thang 5 lệnh bắt đáy mỗi coin, AI chọn khối lượng và chốt lời (cũ — tham khảo)", product: "bot", ds: "Book CB + thang bắt đáy 2.5–5σ (SL bot theo nến 5m + SL sàn 8σ), agent RL chọn khối lượng & chốt lời" },
     { v: "v376", nm: "R2·4P", tag: "R2 chạy song song 4 khung giờ, mỗi khung 1/4 vốn - DD thấp hơn (cũ — tham khảo; plan dùng chung với G2+carry)", product: "bot", ds: "R2 (book CB + thang bắt đáy 2.5–5σ, agent chọn khối lượng & chốt lời) chạy trên 4 khung 4h lệch 0/1/2/3 giờ (nến bắt đầu 00/04/08.., 01/05/.., 02/06/.., 03/07/.. UTC), mỗi khung 1/4 vốn, không cân bằng lại" },
     { v: "v301", nm: "G2", tag: "Thang 4 lệnh bắt đáy mỗi coin, AI chọn khối lượng và chốt lời (cũ — tham khảo)", product: "bot", ds: "Như R2 nhưng thang 2.5–4σ, agent học từ 4 độ sâu" },
@@ -495,14 +495,14 @@
   ];
   const PRODUCTS = {
     manual: { label: "Giao dịch thủ công (MANUAL)", rec: "v367", winKey: "book",
-      note: "Bạn tự đặt lệnh: mỗi 4h vài lệnh limit có sẵn SL/TP trên sàn. Bật Hedge mode để lệnh bắt đáy không bù trừ lệnh SHORT. Ước tính trung thực MANUAL tốt nhất chỉ ~3,7–4,0 %/tháng (dưới sàn 5 %/tháng; nguồn docs/FINAL_REPORT_VI.md); các số single-clock cũ cao hơn chưa phản ánh đầy đủ chi phí tay người.",
+      note: "CHƯA NÊN DÙNG TIỀN THẬT: 75 ngày mới nhất (09/10 – 23/12/2026) M3, M4, M5 lỗ khoảng 13%, M2 lỗ 4%, chỉ M1 lãi 7%. Bạn tự đặt lệnh: mỗi 4h vài lệnh limit có sẵn SL/TP trên sàn. Bật Hedge mode để lệnh bắt đáy không bù trừ lệnh SHORT. Ước tính trung thực MANUAL tốt nhất chỉ ~3,7–4,0 %/tháng (dưới sàn 5 %/tháng; nguồn docs/FINAL_REPORT_VI.md); các số single-clock cũ cao hơn chưa phản ánh đầy đủ chi phí tay người.",
       goals: [
         { name: "Mục tiêu 1 (bắt buộc)", items: [["monthly_5y", "5 năm", ">=", 5, "%/th"], ["monthly_last_year", "Năm Test", ">=", 5, "%/th"],
           ["gate_dd", "DD", "<", 20, "%"], ["win_hidden", "Win lệnh book (Test)", ">=", 0.55, "win"], ["losing_years", "Năm thua lỗ", "==", 0, ""]] },
         { name: "Mục tiêu 2", items: [["monthly_5y", "5 năm", ">=", 8, "%/th"], ["gate_dd", "DD", "<", 15, "%"], ["win_hidden", "Win lệnh book (Test)", ">=", 0.60, "win"]] },
       ] },
     bot: { label: "Bot tự động (BOT)", rec: "g2c", winKey: "all",
-      note: "Cần bot chạy 24/7: đặt lại thang lệnh bắt đáy mỗi 4h và theo dõi SL trên nến 5m. Triển khai G2+carry (f=0,25) dùng chung plan v376.",
+      note: "CHƯA NÊN DÙNG TIỀN THẬT: 75 ngày mới nhất (09/10 – 23/12/2026) G2 lỗ 8,1%, sụt vốn tối đa 15,2%; đang tính lại bằng chứng paper từ 24/12/2026. Cần bot chạy 24/7: đặt lại thang lệnh bắt đáy mỗi 4h và theo dõi SL trên nến 5m. Triển khai G2+carry (f=0,25) dùng chung plan v376.",
       goals: [
         { name: "Mục tiêu BOT", items: [["monthly_5y", "5 năm", ">=", 8, "%/th"], ["monthly_last_year", "Năm Test", ">=", 8, "%/th"], ["gate_dd", "DD", "<", 15, "%"],
           ["win_all_hidden", "Win mọi lệnh (Test)", ">", 0.65, "win"], ["losing_years", "Năm thua lỗ", "==", 0, ""]] },

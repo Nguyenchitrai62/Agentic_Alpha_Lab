@@ -159,3 +159,16 @@ def test_older_order_without_g2c_appends_instead_of_400(backend):
     saved = catalog.save_policy({"order": order9, "locked": locks9, "revision": 0}, "admin@example.com")
     assert "g2c" in saved["order"] and len(saved["order"]) == len(catalog.PIPELINES)  # appended, not 400
     assert "g2c" not in catalog.plan_pipes()  # never a plan job / replay of its own
+
+
+def test_runner_carry_shows_a_real_mark_or_unknown(backend):
+    cv = backend[4]
+    pos = {"symbol": "BTCUSDT-25DEC26", "spot_symbol": "BTCUSDT", "qty": 0.0145, "S_fill": 100.0, "F_fill": 102.0, "ann_basis": 0.05}
+    runner = {"carry": {"positions": {"BTC": pos}}}
+    ex = {"last_close": {"BTCUSDT": 60.0, "BTCUSDT-25DEC26": 60.5}, "spot": {"BTCUSDT": {"qty": 2.0}}}
+    v = cv.summarize(cv._ledger_from_runner(runner, None, ex))
+    p = v["open_pairs"][0]
+    assert p["entry_fees_usdt"] == pytest.approx(0.31) and p["unrealised_usdt"] == pytest.approx(2 * 1.5 - 0.31)
+    assert p["mtm_pct_alloc"] == pytest.approx(100 * 2.69 / 200, abs=0.006)
+    p = cv.summarize(cv._ledger_from_runner(runner, None, None))["open_pairs"][0]
+    assert p["mtm_alloc"] is None and p["mtm_pct_alloc"] is None

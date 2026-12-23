@@ -446,12 +446,13 @@ def check_cycles(root: Path, now: datetime) -> list[dict]:
         age_s = (now - mt).total_seconds() if mt is not None and mt <= now else 0.0
         cyc_s = "n/a" if cyc is None else f"{cyc / 1000:.1f}s"
         slow_s = "n/a" if slow is None else f"{slow[0]}={slow[1] / 1000:.1f}s"
-        warn = (cyc is not None and cyc > CYCLE_WARN_MS) or age_s > RUNNER_STALE_S
+        stale = age_s > (2.5 * 3600 if d.name in bot_health.HOURLY_LEDGERS else RUNNER_STALE_S)
+        warn = (cyc is not None and cyc > CYCLE_WARN_MS) or stale
         sev = "warning" if warn else "ok"
         line = f"{d.name}: cycle {cyc_s} (cham nhat {slow_s}); state tuoi {fmt_age_s(age_s)}"
         if cyc is not None and cyc > CYCLE_WARN_MS:
             line += " WARNING: cycle >60s"
-        if age_s > RUNNER_STALE_S:
+        if stale:
             line += " WARNING: state >2p (runner dung?)"
         out.append({"name": d.name, "severity": sev, "line": line,
                     "cycle_ms": cyc, "slowest": slow, "state_age_s": age_s})

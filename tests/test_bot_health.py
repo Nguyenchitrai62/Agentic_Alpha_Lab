@@ -217,3 +217,13 @@ def test_json_output_and_multi_dir_exit_code(tmp_path, capsys):
     assert rc == 2  # worst of ok + critical
     payload = json.loads(capsys.readouterr().out)
     assert [r["status"] for r in payload["dirs"]] == ["ok", "critical"]
+
+
+def test_hourly_ledger_is_judged_on_its_own_schedule(tmp_path):
+    """paper_straddle passes once an hour: it showed CRITICAL 58 minutes of every hour and hid real alarms."""
+    from datetime import timedelta
+    now = bh.parse_ts(NOW)
+    ago = lambda h: [act((now - timedelta(hours=h)).isoformat(), "straddle_hold")]
+    assert run(write_dir(tmp_path, "paper_straddle", actions=ago(0.9)), tmp_path) == 0
+    assert run(write_dir(tmp_path, "paper_straddle", actions=ago(3)), tmp_path) == 2
+    assert run(write_dir(tmp_path, "paper_x", actions=ago(0.9)), tmp_path) == 2

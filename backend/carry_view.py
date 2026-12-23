@@ -28,7 +28,29 @@ def deployed_state_path() -> Path:
     return ROOT / "artifacts" / "bot" / "paper_d17bfg2c" / "state.json"
 
 
-def _ledger_from_runner(runner: dict, mtime_iso: str | None) -> dict | None:
+ENTRY_FEE_FRAC = 0.001 + 0.00055  # spot taker + delivery-future taker, fraction of the pair's spot notional (as scripts/carry_paper.py)
+
+
+def _marked(positions: dict, last_close: dict, pos_qty: dict) -> dict:
+    """Runner positions + entry fees and the current mark: qty * ((S - S_fill) + (F_fill - F)) - fees. The runner's state stores no mark,
+    and a missing mark must show as unknown, not as +0.00 %."""
+    out = {}
+    for coin, p in positions.items():
+        p = dict(p)
+        try:
+            s0, f0 = float(p["S_fill"]), float(p["F_fill"])
+            q = float((pos_qty.get(p["spot_symbol"]) or {}).get("qty") or p["qty"])
+            s1, f1 = float(last_close[p["spot_symbol"]]), float(last_close[p["symbol"]])
+            fees = ENTRY_FEE_FRAC * q * s0
+            pnl = q * ((s1 - s0) + (f0 - f1)) - fees
+            p.update(entry_fees=round(fees, 4), unrealised=round(pnl, 4), mtm_alloc=round(pnl / (q * s0), 6))
+        except (KeyError, TypeError, ValueError, ZeroDivisionError):
+            p.setdefault("mtm_alloc", None)
+        out[coin] = p
+    return out
+
+
+def _ledger_from_runner(runner: dict, mtime_iso: str | None, exchange: dict | None = None) -> dict | None:
     """Convert the deployed runner state (top-level 'carry' dict) to the paper_carry ledger shape (read-only)."""
     if not isinstance(runner, dict):
         return None
@@ -38,6 +60,8 @@ def _ledger_from_runner(runner: dict, mtime_iso: str | None) -> dict | None:
     positions = carry.get("positions")
     if not isinstance(positions, dict) or not positions:
         return None
+    ex = exchange if isinstance(exchange, dict) else {}
+    positions = _marked(positions, ex.get("last_close") or {}, ex.get("spot") or {})
     history = carry.get("history")
     if not isinstance(history, list):
         history = []
@@ -53,8 +77,8 @@ def _ledger_from_runner(runner: dict, mtime_iso: str | None) -> dict | None:
         "totals": {
             "n_entered": len(entered) if isinstance(entered, list) else len(positions) + len(history),
             "n_skipped": len(skipped) if isinstance(skipped, dict) else 0,
-            "realised_pnl": 0.0,
-            "fees_paid": 0.0,
+            "realised_pnl": round(sum(_num(h.get("realised_pnl")) for h in history if isinstance(h, dict)), 4),
+            "fees_paid": round(sum(_num(p.get("entry_fees")) for p in positions.values()), 4),
         },
         "updated_at": mtime_iso,
     }
@@ -131,8 +155,8 @@ def summarize(state: dict | None, now: datetime | None = None) -> dict:
             "dte_days_entry": pos.get("dte_days"),
             "delivery_ms": delivery_ms,
             "days_to_delivery": round(days_left, 2) if days_left is not None else None,
-            "mtm_alloc": _num(mtm, 0.0),  # ledger's last mark, fraction of allocated
-            "mtm_pct_alloc": round(_num(mtm, 0.0) * 100.0, 2),
+            "mtm_alloc": None if mtm is None else _num(mtm, 0.0),  # ledger's last mark, fraction of allocated
+            "mtm_pct_alloc": None if mtm is None else round(_num(mtm, 0.0) * 100.0, 2),
             "unrealised_usdt": pos.get("unrealised"),
             "entry_fees_usdt": pos.get("entry_fees"),
             "equity_entry": pos.get("equity_entry"),
@@ -205,7 +229,7 @@ def get_carry_view(state_path: Path | str | None = None, now: datetime | None = 
             mtime = datetime.fromtimestamp(dpath.stat().st_mtime, tz=timezone.utc).isoformat()
         except OSError:
             mtime = None
-        ledger = _ledger_from_runner(draw, mtime)
+        ledger = _ledger_from_runner(draw, mtime, load_raw(dpath.with_name("exchange.json")))
         if ledger is not None:
             view = summarize(ledger, now=now)
             view["source"] = "paper_d17bfg2c"
