@@ -266,3 +266,19 @@ def test_open_piece_keeps_entry_levels_when_plan_tp_turns_zero():
     sub = {"phase": 0, "state": "position", "position": {"side": "LONG", "sl": 70000.0, "tp": 0.0}}
     w = mirror.desired(_plan([sub]), T0 + pd.Timedelta(hours=1), 10000, led)
     assert w["pXS"].trigger == 70000.0 and w["pXT"].price == 95000.0
+
+
+def test_bot_process_does_not_reserve_memory_for_unused_threads():
+    """Eleven paper bots held 6 GB of commit; on 2026-12-24 the PC was 4 GB from its limit and other jobs died with MemoryError."""
+    import os
+    import subprocess
+    import sys
+    from pathlib import Path
+    code = ("import runpy, sys, os; sys.argv = ['bot.run', '--help']\n"
+            "try: runpy.run_module('bot.run', run_name='__main__')\n"
+            "except SystemExit: pass\n"
+            "print('threads', os.environ.get('OPENBLAS_NUM_THREADS'))")
+    env = {k: v for k, v in os.environ.items() if k != "OPENBLAS_NUM_THREADS"}
+    r = subprocess.run([sys.executable, "-c", code], cwd=Path(__file__).resolve().parents[1], env=env, capture_output=True, text=True, encoding="utf-8",
+                       errors="replace")
+    assert "threads 1" in r.stdout, r.stderr[-500:]

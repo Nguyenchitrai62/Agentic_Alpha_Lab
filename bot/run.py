@@ -20,7 +20,10 @@ import time
 from dataclasses import asdict, replace
 from pathlib import Path
 
-import pandas as pd
+if __name__ == "__main__":  # the maths library reserves about 480 MB per bot for 16 threads the bot never uses (2026-12-24)
+    os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
+
+import pandas as pd  # noqa: E402
 
 from bot import mirror
 from bot import carry as carry_mod

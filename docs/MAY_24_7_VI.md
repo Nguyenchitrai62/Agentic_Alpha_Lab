@@ -8,7 +8,7 @@ bot paper (`--once`) và bộ chấm đều chạy; tín hiệu của nến th�
 ## Cần gì
 
 - Windows 10/11 hoặc Windows Server, Python 3.11, Git. Không cần GPU.
-- RAM nên có 8 GB trở lên: mỗi bot paper giữ chỗ khoảng 0,6 GB và `-Only bots` bật cả 11 bot. Máy nhỏ hơn thì chỉ bật một bot chính.
+- RAM nên có 8 GB trở lên: backend và lúc tạo kế hoạch cần khoảng 3 GB, mỗi bot khoảng 0,1 GB.
 - Ổ đĩa trống khoảng 5 GB. Đồng hồ máy đồng bộ tự động. Tắt chế độ ngủ.
 - Máy phải truy cập được API công khai của Binance và Bybit (một số nước hoặc nhà cung cấp máy chủ bị chặn: thử bước 5 trước khi trả tiền dài hạn).
 
