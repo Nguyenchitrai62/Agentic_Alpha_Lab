@@ -235,6 +235,9 @@ def test_b2a_dust_entry_skipped_with_dust_skip_log(tmp_path):
     r = _mk_runner(tmp_path, plan, {"ledger": {}, "links": {}, "last_exec_ms": 0}, ex)
     acts = r.cycle()
     assert any(rec.get("op") == "dust_skip" for rec in r.logs), [rec.get("op") for rec in r.logs]
+    r.cycle()
+    r.cycle()
+    assert sum(rec.get("op") == "dust_skip" for rec in r.logs) == 1  # once per rung, not once per 20 s cycle
     places = [a for a in acts if a.get("op") == "place"]
     assert not [a for a in places if getattr(a.get("order"), "kind", "") == "entry"]
 

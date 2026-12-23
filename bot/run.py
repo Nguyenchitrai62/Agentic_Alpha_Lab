@@ -2007,12 +2007,15 @@ class Runner:
                     continue
             for _lk in _dust_links:
                 _o = want.pop(_lk, None)
+                if _lk in getattr(self, "_dust_logged", ()):
+                    continue  # logged when it was first skipped; every 20 s it filled the log with > 100,000 lines a day
                 try:
                     self.log(dict(op="dust_skip", link=_lk, symbol=getattr(_o, "symbol", None),
                                   reason="entry_protection_below_minimum"))
                 except Exception:
                     pass
             _dust_skipped_links = list(_dust_links)
+            self._dust_logged = set(_dust_links)
         except Exception:
             pass
         if self.bear_book:
