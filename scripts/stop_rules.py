@@ -68,6 +68,9 @@ def _load(name: str, rel: str):
     return mod
 
 
+after_outage = _load("stop_rules_paper_gap", "scripts/paper_gap.py").after_outage
+
+
 def parse_ts(x):
     if x is None:
         return None
@@ -372,8 +375,9 @@ def summarize_runner(root: Path, runner: str) -> dict:
                 "lines": [f"{runner}: khong thay thu muc (bo qua) => {OK}"]}
     exchange = load_json(d / "exchange.json") or {}
     state = load_json(d / "state.json") or {}
-    pts = load_curve(exchange)
-    eqs = [v for _, v in pts]
+    pts_all = load_curve(exchange)
+    pts = after_outage(pts_all)  # bang chung tinh lai tu dau sau moi lan may tat lau
+    eqs = [v for _, v in pts_all]
     dd = running_dd(eqs)
     weeks = weeks_of_evidence(pts)
     days = (pts[-1][0] - pts[0][0]).total_seconds() / 86400.0 if len(pts) >= 2 else None
@@ -431,6 +435,8 @@ def summarize_runner(root: Path, runner: str) -> dict:
         lines.append(f"{runner}: go-live: du dieu kien (ca 4 cong a-d DAT, sau {weeks:.1f} tuan)")
     else:
         w_txt = "n/a" if weeks is None else f"{weeks:.1f} tuan"
+        if len(pts) < len(pts_all):
+            w_txt += f", tinh lai tu {pts[0][0]:%Y-%m-%d} vi may tat truoc do"
         lines.append(f"{runner}: go-live: chua du (sau {w_txt}; can ca 4 cong a-d DAT sau >=8 tuan)")
 
     stops = [s_dd, s_m, s_p]

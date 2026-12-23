@@ -73,6 +73,7 @@ def _load_module(name: str, path: Path):
 # Reuse parsing (assignment requirement: generalise, do not fork the logic).
 k2eval = _load_module("k2_paper_eval", ROOT / "scripts" / "k2_paper_eval.py")
 paper_report = _load_module("paper_report", ROOT / "scripts" / "paper_report.py")
+after_outage = _load_module("paper_gap", ROOT / "scripts" / "paper_gap.py").after_outage
 
 ALLOWED_MODES = ("prospective", "late")
 OUTAGE_GAP_MIN = 125.0  # equity-curve steps are hourly; >125 min = a missed cycle run
@@ -195,7 +196,7 @@ def read_curve(runner: Path) -> list:
         if t is not None:
             pts.append((t, v))
     pts.sort(key=lambda p: p[0])
-    return pts
+    return after_outage(pts)  # months with the machine off are not evidence
 
 
 def common_window(a: list, b: list):

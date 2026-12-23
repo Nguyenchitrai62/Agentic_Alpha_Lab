@@ -33,6 +33,7 @@ never touches .env. Go-live rule: docs/DEPLOYMENT_PLAN_VI.md s2.3(c).
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import json
 import sys
 from collections import Counter
@@ -47,6 +48,12 @@ DAYS_PER_MONTH = 365.25 / 12  # 30.4375, mean calendar month
 CLOSEST_PLAN_LABEL = "v376 R2-4P (closest; bot config not simulated by plan)"
 # Only the plain R2-4P paper bot mirrors the v376 plan config 1:1.
 SAME_CONFIG_DIRS = {"paper"}
+
+
+_spec = importlib.util.spec_from_file_location("paper_divergence_gap", ROOT / "scripts/paper_gap.py")
+_gap = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(_gap)
+after_outage = _gap.after_outage
 
 
 def parse_ts(x):
@@ -174,7 +181,7 @@ def summarize(bot_dir, plan, plan_label_detail="trade_plan_v376"):
     cfg = "same-config v376 R2-4P" if same_config else "no plan path; closest: " + CLOSEST_PLAN_LABEL
     res = {"bot": name, "dir": str(bot_dir), "config": cfg,
            "plan": plan_label_detail if same_config else plan_label_detail + " (closest, labelled)"}
-    curve = bot["curve"]
+    curve = after_outage(bot["curve"])  # the plan replays an outage, the bot did not trade it
     if len(curve) < 2:
         res.update(status="no bot curve (need >= 2 equity points)", verdict="too early")
         return res

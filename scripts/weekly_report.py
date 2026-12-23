@@ -56,6 +56,7 @@ paper_report = _load("weekly_paper_report", "scripts/paper_report.py")
 edge_monitor = _load("weekly_edge_monitor", "scripts/edge_monitor.py")
 paper_divergence = _load("weekly_paper_divergence", "scripts/paper_divergence.py")
 stop_rules = _load("weekly_stop_rules", "scripts/stop_rules.py")
+after_outage = _load("weekly_paper_gap", "scripts/paper_gap.py").after_outage
 
 
 def parse_ts(x):
@@ -241,6 +242,25 @@ def ref_now(root: Path, runners=RUNNERS, override=None):
     return datetime.now(timezone.utc)
 
 
+# Go / stop on the total return of the paper run since its last restart; fixed 2026-12-24 (research/diagnostics/oos_20261224/decision.py)
+DECISION = ((182.0, -3.5, 17.5), (91.0, -7.0, 12.0))  # (days, stop below %, go above %)
+
+
+def decision_text(days, ret) -> str:
+    """Moc quyet dinh dat truoc cho dot paper tu 2026-12-24."""
+    if days is None or ret is None:
+        return "n/a (chua co du lieu)"
+    for need, stop, go in DECISION:
+        if days >= need:
+            if ret <= stop:
+                return f"DUNG: {ret:+.2f}% sau {days:.0f} ngay (moc dung {stop:+.1f}%)"
+            if ret >= go:
+                return f"DI TIEP voi von nho: {ret:+.2f}% sau {days:.0f} ngay (moc {go:+.1f}%)"
+            return f"TIEP TUC PAPER: {ret:+.2f}% sau {days:.0f} ngay, nam giua {stop:+.1f}% va {go:+.1f}%"
+    need, stop, go = DECISION[-1]
+    return f"CHUA DEN MOC: {ret:+.2f}% sau {days:.0f}/{need:.0f} ngay (dung neu duoi {stop:+.1f}%, di tiep neu tren {go:+.1f}%)"
+
+
 def summarize_runner(root: Path, name: str, now: datetime) -> dict:
     d = root / BOT_REL / name
     res = {"runner": name, "exists": d.is_dir()}
@@ -252,8 +272,10 @@ def summarize_runner(root: Path, name: str, now: datetime) -> dict:
     res["n_points"] = len(pts)
     if len(pts) >= 2:
         res["t0"], res["t1"] = pts[0][0], pts[-1][0]
-        days = (pts[-1][0] - pts[0][0]).total_seconds() / 86400.0
-        res["days"] = days
+        live = after_outage(pts)
+        days = (live[-1][0] - live[0][0]).total_seconds() / 86400.0
+        res["days"], res["ret_live"], res["evidence_from"] = days, pct_return(live), live[0][0]
+        res["decision"] = decision_text(days, res["ret_live"])
         res["ret_all"] = pct_return(pts)
         res["dd_all"] = max_dd_pct([v for _, v in pts])
     else:
@@ -538,6 +560,8 @@ def format_markdown(rep: dict) -> str:
         dd_all_s = f"{dd_all:.2f}%" if isinstance(dd_all, (int, float)) else "n/a"
         L.append(f"- Tu dau ({t0}): return {_fp(r.get('ret_all') if isinstance(r.get('ret_all'), (int, float)) else None)}, "
                  f"DD {dd_all_s}, bang chung {days_s}")
+        if r.get("decision"):
+            L.append(f"- Moc quyet dinh (tu {r['evidence_from']:%Y-%m-%d}): {r['decision']}")
         L.append(f"- Tuan: return {_fp(r.get('ret_week') if isinstance(r.get('ret_week'), (int, float)) else None)}, "
                  f"DD " + (f"{r.get('dd_week'):.2f}%" if isinstance(r.get("dd_week"), (int, float)) else "n/a") +
                  f", dong {r.get('n_closed_week', 0)} piece (win rate {r.get('wr_week')})")
