@@ -65,3 +65,27 @@ def test_powershell_parses():
     ps = f"[ScriptBlock]::Create((Get-Content -Path '{SCRIPT}' -Raw)) | Out-Null; exit 0"
     r = subprocess.run([pe, "-NoProfile", "-Command", ps], capture_output=True, text=True, timeout=60)
     assert r.returncode == 0, f"powershell parse failed: {r.stderr[:2000]}"
+
+
+def test_task_scheduler_accepts_the_definition():
+    """Validate-only registration (flag 1 creates nothing): [TimeSpan]::MaxValue was refused, yet the script printed "created"."""
+    fn = re.search(r"function New-KeepAliveParts.*?\n\}", _text().replace("\r\n", "\n"), re.S).group(0)
+    ps = "$EveryMinutes=10; $restartScript='x'; $backendScript='y'; $root='C:\\'\n" + fn + r"""
+$svc = New-Object -ComObject Schedule.Service; $svc.Connect(); $f = $svc.GetFolder("\")
+foreach ($k in "runner", "backend") {
+  $p = New-KeepAliveParts $k
+  $x = $svc.NewTask(0); $x.Principal.LogonType = 3; $x.Settings.ExecutionTimeLimit = $p.Settings.ExecutionTimeLimit
+  $t = $x.Triggers.Create(1); $t.StartBoundary = $p.Trigger.StartBoundary; $t.Repetition.Interval = $p.Trigger.Repetition.Interval
+  if ($p.Trigger.Repetition.Duration) { $t.Repetition.Duration = $p.Trigger.Repetition.Duration }
+  $a = $x.Actions.Create(0); $a.Path = $p.Actions[0].Execute
+  $null = $f.RegisterTaskDefinition("AlphaLabValidateOnly", $x, 1, $null, $null, 3)
+  "valid $k battery-stop=$($p.Settings.StopIfGoingOnBatteries)"
+}
+"""
+    r = subprocess.run(["powershell", "-NoProfile", "-Command", "$ErrorActionPreference='Stop'\n" + ps], capture_output=True, text=True, timeout=60)
+    assert r.returncode == 0 and "valid runner battery-stop=False" in r.stdout and "valid backend battery-stop=False" in r.stdout, r.stdout + r.stderr[-600:]
+
+
+def test_register_reads_back_what_windows_holds():
+    body = re.search(r"function Register-KeepAlive \{(.*?)\n\}", _text().replace("\r\n", "\n"), re.S).group(1)
+    assert "FAILED" in body and "exit 1" in body and "StopIfGoingOnBatteries" in body

@@ -67,7 +67,8 @@ function Show-Status {
 
 function New-KeepAliveParts([string]$kind) {
   $at = (Get-Date).AddMinutes(1)
-  $trigger = New-ScheduledTaskTrigger -Once -At $at -RepetitionInterval (New-TimeSpan -Minutes $EveryMinutes) -RepetitionDuration ([TimeSpan]::MaxValue)
+  # no -RepetitionDuration = repeat forever; [TimeSpan]::MaxValue is refused by Task Scheduler (P99999999DT..., found 2026-12-24)
+  $trigger = New-ScheduledTaskTrigger -Once -At $at -RepetitionInterval (New-TimeSpan -Minutes $EveryMinutes)
   $principal = New-ScheduledTaskPrincipal -UserId $env:USERNAME -LogonType Interactive -RunLevel Limited
   $settings = New-ScheduledTaskSettingsSet -MultipleInstances Parallel -ExecutionTimeLimit ([TimeSpan]::Zero) -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
   if ($kind -eq "runner") {
@@ -95,8 +96,10 @@ function Register-KeepAlive {
     Write-Host ("  {0} : PRESENT state={1}; current definition:" -f $watchdogTask, $w.State)
     $w | Format-List TaskName, State, Author, Description | Out-String | Write-Host
     Get-ScheduledTaskInfo -TaskName $watchdogTask | Format-List | Out-String | Write-Host
+    # its old settings stop the backend when a laptop is unplugged and after 72 h: same settings as the runner task
+    Set-ScheduledTask -TaskName $watchdogTask -Settings (New-KeepAliveParts "backend").Settings | Out-Null
     Enable-ScheduledTask -TaskName $watchdogTask | Out-Null
-    Write-Host ("  {0} : enabled" -f $watchdogTask)
+    Write-Host ("  {0} : enabled (also runs on battery, no time limit)" -f $watchdogTask)
   } else {
     $bp = New-KeepAliveParts "backend"
     $bExisting = Get-ScheduledTask -TaskName $backendTask -ErrorAction SilentlyContinue
@@ -108,7 +111,14 @@ function Register-KeepAlive {
       Write-Host ("  {0} : created (no {1} present)" -f $backendTask, $watchdogTask)
     }
   }
-  Write-Host "Summary: runner keepalive + backend watchdog/keepalive registered. Verify with Get-ScheduledTask and scripts/bot_health.py."
+  # read back what Windows really holds: a refused definition used to be reported as "created"
+  $bad = @()
+  foreach ($name in @($runnerTask, $(if ($w) { $watchdogTask } else { $backendTask }))) {
+    $t = Get-ScheduledTask -TaskName $name -ErrorAction SilentlyContinue
+    if (-not $t -or $t.State -eq "Disabled" -or $t.Settings.StopIfGoingOnBatteries -or -not $t.Triggers[0].Repetition.Interval) { $bad += $name }
+  }
+  if ($bad.Count) { Write-Host ("FAILED: not active or wrong settings: {0}. Nothing restarts by itself yet." -f ($bad -join ", ")) -ForegroundColor Red; exit 1 }
+  Write-Host "OK: both tasks are active. Backend and paper bots restart by themselves within the interval after you log on to Windows."
 }
 
 function Unregister-KeepAlive {
