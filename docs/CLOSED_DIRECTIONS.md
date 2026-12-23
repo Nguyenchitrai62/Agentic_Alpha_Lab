@@ -450,3 +450,6 @@ Sources: `docs/FINAL_REPORT_VI.md`, `.claude/skills/alpha-lab-leader/research-ma
 - `fast4p` | withdraw a dip bid while the price creeps into it (S25 / S50 / S50K) | CLOSED (hypothesis kept) | S50K dev pick, last year 5.15 vs 4.65, unseen days -6.4 vs -8.1, beats random withdrawal by 0.75 pp, but 5y return/DD 0.330 < size-only control 0.334 | 2026-12-24
 - `oos_20261224` | frozen rules on 2026-10-09..12-23 | DIAGNOSTIC: WARNING | G2 -8.1 % / DD 15.2, book +14.9 %, dips -9.7 %; M1 +6.7, M2 -4.1, M3-M5 about -13 % | 2026-12-24
 - `xs77` | weekly market-neutral cross-sectional sleeve on 77 survivorship-free coins (momentum / low volatility / both) | CLOSED | dev4 Sharpe -0.20 / 0.97 / -0.01; low-vol 1.45 %/mo but 2 losing years, DD 28 %; uncorrelated with G2 | 2026-12-24
+- `neutral5/P` | pair-spread reversion between the 5 majors (z 2.5, 30 days; all pairs / short half-life pairs) | CLOSED (decisively) | -2.80 / -0.11 %/mo, spreads continue instead | 2026-12-24
+- `neutral5/H` | hedge every alt dip fill with a BTC short (1x / beta) | CLOSED | keeps only 53-55 % of the dip profit for 26 % less drawdown: the rebound is market-wide | 2026-12-24
+- `neutral5/B` | pair-spread breakout (sign learned from P) | CLOSED | dev4 1.16 %/mo, no real losing year, corr 0.1, but Sharpe 0.69 < 1.0; most recent year not opened | 2026-12-24

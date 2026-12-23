@@ -51,6 +51,8 @@
 ## 7. Ý tưởng về nguồn lợi nhuận thứ ba
 Tôi thử mua nhóm coin mạnh/bán nhóm coin yếu mỗi tuần trên 77 coin (kể cả coin đã bị hủy niêm yết). Cả ba cách đều không đạt; cách tốt nhất 1,45 %/tháng nhưng có hai năm lỗ.
 
+Trong riêng 5 coin lớn, tôi cũng thử đánh chênh lệch giữa các cặp coin và phòng hộ lệnh dip bằng BTC. Tất cả đều không đạt mức đặt trước; cách tốt nhất lãi 1,16 %/tháng nhưng quá dao động.
+
 ## 8. Việc cần bạn quyết định
 1. **Cho dịch vụ tự bật lại sau khi máy khởi động.** Đây là nguyên nhân mất hai tháng dữ liệu. Chạy một lần, trong thư mục dự án:
 ```powershell
