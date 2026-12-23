@@ -62,8 +62,16 @@ def test_books_match_formula():
     np.testing.assert_allclose(wb[~pos_bear], raw[~pos_bear], rtol=0, atol=1e-12)
 
 
-def test_both_z_causal():
+# hours of a Coinbase outage that the exchange published only after the panel was built (first seen in the 2026-12-24 catch-up)
+LATE_CB = pd.to_datetime(["2026-05-08 02:00", "2026-05-08 03:00", "2026-05-08 04:00", "2026-05-08 06:00"], utc=True)
+
+
+def test_both_z_causal(monkeypatch, tmp_path):
     p = _panel()
+    raw = pd.read_parquet(CB)
+    as_built = raw[~pd.to_datetime(raw["open_time"], utc=True).isin(LATE_CB)]
+    as_built.to_parquet(tmp_path / "cb.parquet", index=False)
+    monkeypatch.setattr(S, "CB", tmp_path / "cb.parquet")
     usdt = S.load_usdt()
     cb = S.load_cbpremium()
     grid = p["T"].drop_duplicates().sort_values().to_numpy()

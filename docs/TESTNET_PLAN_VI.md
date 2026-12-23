@@ -110,6 +110,11 @@ Select-String -Path artifacts/bot/testnet_tnetg2c/actions.jsonl -Pattern 'unprot
 8. Ghi chú parity paper-vs-testnet: số fills/maker-taker/fees khác nhau là BÌNH THƯỜNG (testnet cross thành taker ở GTC cũ / PostOnly reject ở bản mới, minima/tick/lot khác, basis/quarterly khác, Bybit rẻ hơn Binance ở BNB ~10 bps). Chỉ so cơ chế (link, kind, reduceOnly, positionIdx, stop/TP đầy đủ), không so P&L.
 9. Preflight `--mode testnet` PASS suốt tuần (chạy lại sau mỗi lần đổi key/settings); `BOT_ALLOW_LIVE` chưa từng được set.
 
+### Bổ sung 2026-12-24 (bắt buộc, sau sự cố máy tắt 12/10-23/12)
+10. **Người gác** `scripts/deadman.py` chạy suốt tuần trên một thiết bị KHÁC: `python deadman.py --testnet --act --every 300`. Thử thật một lần: tắt bot khi còn lệnh mua treo; trong vòng 4 giờ 05 phút người gác phải hủy hết lệnh vào, còn stop/TP giữ nguyên.
+11. **Stop đi kèm lệnh vào:** mở chi tiết một lệnh mua dip trên sàn, phải thấy Stop Loss toàn vị thế; khi lệnh khớp lúc bot đã tắt, vị thế phải có Stop Loss ngay.
+12. **Tối đa 10 lệnh điều kiện mỗi coin:** không có lỗi vượt giới hạn trong `actions.jsonl`; `op=stops_capped` là bình thường.
+
 ## 8. Làm gì khi FAIL từng mục (bảng tra nhanh)
 
 | Triệu chứng | Nguyên nhân thường gặp | Xử lý |

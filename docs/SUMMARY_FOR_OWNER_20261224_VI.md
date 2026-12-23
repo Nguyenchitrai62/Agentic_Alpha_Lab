@@ -1,0 +1,62 @@
+# Tóm tắt cho chủ tài khoản - 24/12/2026
+
+## Kết luận
+**Chưa nên chạy tiền thật.** Hệ thống vẫn có lãi trong mô phỏng 5 năm, nhưng 75 ngày gần nhất (dữ liệu nó chưa từng thấy) cho kết quả lỗ, và đêm nay tôi tìm ra một lỗi vận hành có thể làm mất sạch tài khoản nếu máy tắt. Lỗi đó đã sửa.
+
+## 1. Chuyện gì đã xảy ra từ tháng 10
+- Máy tắt ngày 12/10 và không dịch vụ nào tự bật lại, nên **không có dữ liệu chạy thử (paper) nào từ 12/10 đến 23/12**. Kế hoạch 26 tuần chạy thử phải tính lại từ đầu.
+- Tôi đã bù dữ liệu còn thiếu, bật lại các dịch vụ và đưa sổ paper về đúng trạng thái trước khi máy tắt. Khoảng trống được ghi rõ trong nhật ký; bản gốc còn trong `artifacts/bot/_outage_20261224`.
+
+## 2. Kết quả trên 75 ngày chưa từng thấy (09/10 - 23/12)
+Đây là phát lại luật đã đóng băng trên giá thật, có tính phí, không phải chạy trực tiếp.
+
+| Hệ thống | Lãi/lỗ | Sụt giảm lớn nhất |
+|---|---|---|
+| BOT đang chọn (G2: lệnh theo xu hướng + mua khi giá sập) | **-8,1 %** | 15,2 % |
+| - riêng phần lệnh theo xu hướng | +14,9 % | 5,9 % |
+| - riêng phần mua khi giá sập ("dip") | -9,7 % | 12,7 % |
+| Thủ công M1 (không mua dip) | **+6,7 %** | 10,0 % |
+| Thủ công M2 (một lệnh dip) | -4,1 % | 9,7 % |
+| Thủ công M3 / M4 / M5 | khoảng -13 % | 18,2 % |
+
+- Bối cảnh: trong 75 ngày này 5 coin lớn giảm trung bình **41 %** (BTC từ 81.700 xuống 48.000 USDT). BOT lỗ ít hơn hẳn việc giữ coin, nhưng đây **không phải lời giải thích đủ tốt**: ở các đợt giảm tương tự trong 5 năm trước, mô phỏng thường lãi khoảng 9 %, tệ nhất là -5,4 %.
+- Phần lỗ đến từ mua dip, nặng nhất ở cú sập ngày 04/12. Theo mức định trước, đây là **cảnh báo**, chưa phải mức dừng hẳn.
+- App xếp M5 lên đầu vì thành tích năm trước. Nếu muốn theo tay để thử, hãy dùng **M1 hoặc M2**.
+
+## 3. Kỳ vọng thật
+- Mô phỏng 5 năm: 5,4 %/tháng. Cộng thêm giai đoạn mới: khoảng 4,8 %/tháng.
+- Lợi nhuận tập trung ở vài quý thị trường tăng mạnh. Nếu chỉ một nửa lợi thế là thật: khoảng **2,2 %/tháng** khi dùng toàn bộ vốn, với 18 % khả năng lỗ sau một năm và 37 % khả năng sụt giảm quá 20 %.
+- Dùng 50 % vốn: khoảng 1,1 %/tháng, khả năng sụt giảm quá 20 % chỉ còn 2 %.
+- Bỏ hẳn phần dip và dùng toàn bộ vốn cho phần theo xu hướng không tốt hơn: cũng khoảng 1,1 %/tháng nhưng 19 % khả năng sụt giảm quá 20 %. Cách an toàn nhất là giữ nguyên BOT và **giảm vốn**.
+- Mục tiêu 5 %/tháng **chưa được chứng minh** trên dữ liệu mới.
+
+## 4. Lỗi nghiêm trọng đã sửa: máy chết khi còn lệnh treo
+- Ngày 12/10 có 76 lệnh mua dip đang treo, không kèm cắt lỗ. Phát lại bằng giá thật: tất cả khớp, vị thế gấp 4 lần vốn, **tài khoản mất sạch**.
+- Đã sửa: mỗi lệnh vào đều kèm cắt lỗ đặt sẵn trên sàn. Riêng việc này vẫn có thể lỗ khoảng 43 % nếu máy chết nhiều tuần, nên tôi làm thêm "người gác" `scripts/deadman.py`: chạy trên **một thiết bị khác**, tự hủy lệnh vào khi bot im quá 4 giờ. Cách này đã thử bằng sàn giả lập, chưa thử với sàn Bybit thật.
+
+## 5. Ý tưởng mới đã thử trong đêm (đều không dùng)
+- Giảm/tăng phần dip, đổi cách nghiêng theo xu hướng, chỉ đặt lệnh khi giá tới gần: đều kém hơn bản hiện tại.
+- Chỉ mua khi giá rơi nhanh: có tín hiệu thật (năm gần nhất 5,15 so với 4,65 %/tháng), nhưng tính cả 5 năm không hơn việc chỉ tăng khối lượng. Theo tiêu chí đặt trước nên không dùng; sẽ chấm lại trên dữ liệu sau 24/12.
+
+## 6. Mốc quyết định cho đợt chạy thử mới (đặt trước, tính từ 24/12)
+| Sau | Dừng nếu tổng kết quả dưới | Đi tiếp nếu trên |
+|---|---|---|
+| 13 tuần (cuối tháng 3) | -7 % | +12 % |
+| 26 tuần (cuối tháng 6) | -3,5 % | +17,5 % |
+
+- Ở giữa hai mốc: chạy thử tiếp, chưa dùng tiền thật.
+- Nếu lợi thế là thật như mô phỏng, chỉ 5 % khả năng bị dừng oan. Nếu hoàn toàn không có lợi thế, vẫn có 20 % khả năng lọt mốc đi tiếp, nên khi đạt mốc cũng chỉ bắt đầu với vốn nhỏ.
+- Kết quả -8,1 % của 75 ngày vừa rồi đã nằm ở vùng "dừng" của bảng này. Vì vậy đợt chạy thử mới là bắt buộc.
+
+## 7. Ý tưởng về nguồn lợi nhuận thứ ba
+Tôi thử mua nhóm coin mạnh/bán nhóm coin yếu mỗi tuần trên 77 coin (kể cả coin đã bị hủy niêm yết). Cả ba cách đều không đạt; cách tốt nhất 1,45 %/tháng nhưng có hai năm lỗ.
+
+## 8. Việc cần bạn quyết định
+1. **Cho dịch vụ tự bật lại sau khi máy khởi động.** Đây là nguyên nhân mất hai tháng dữ liệu. Chạy một lần, trong thư mục dự án:
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\register_keepalive.ps1 -Register
+```
+2. Nếu muốn tiến tới tiền thật: tạo khóa **testnet** Bybit rồi tự điền vào `.env` (xem `docs/TESTNET_PLAN_VI.md`), và chuẩn bị một thiết bị thứ hai cho người gác.
+3. Khi chạy thật, bắt đầu tối đa 50 % vốn, và chỉ sau 26 tuần paper liên tục.
+
+Chi tiết và cách tính: `research/diagnostics/oos_20261224/REPORT.md`, `docs/BOT_RUNBOOK_VI.md`.

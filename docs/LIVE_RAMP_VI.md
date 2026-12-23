@@ -8,6 +8,9 @@
 - Tuan 0-4: 5%. Tuan 4-8: 25%. Tuan 8-12: 100%. Len bac chi khi tuan truoc KHONG dung.
 - V2 = V1 + luat giam mot nua (muc 4): DD chien luoc 90 ngay >19% -> giam von mot nua ngay.
 
+- **Cap nhat 2026-12-24:** bac cao nhat la 50 % (khong phai 100 %) cho toi khi du 26 tuan paper lien tuc; 75 ngay moi cho G2 -8,1 % (DD 15,2 %).
+- Dieu kien them truoc MOI bac: nguoi gac `scripts/deadman.py` dang chay tren thiet bi khac.
+
 ## 2. Nguong DUNG (dong bang mo moi, giu SL/TP)
 
 - (H1) Lech live-vs-replay 4 tuan: |m_live - m_replay| > 0,5%/thang thi DUNG.
