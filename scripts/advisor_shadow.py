@@ -127,7 +127,7 @@ def backfill() -> int:
         if not missing:
             continue
         m = _member(mod, "_bf")
-        for t in missing:
+        for i, t in enumerate(missing, 1):
             previous_asof = os.environ.get("ADVISOR_ASOF")
             os.environ["ADVISOR_ASOF"] = str(t)
             try:
@@ -151,7 +151,7 @@ def backfill() -> int:
             rec["mode"] = "prospective" if lag <= PROSPECTIVE_MAX_LAG else "backfill"
             _write_row(rec)
             n_new += _valid_row(rec)
-            print("backfilled", cand, t, "ok" if "perp_weight" in rec else rec.get("error"), flush=True)
+            print(f"[{i}/{len(missing)}] backfilled {cand} {t} {'ok' if 'perp_weight' in rec else rec.get('error')}", flush=True)
     print(f"backfill: {n_new} rows added, {n_err} errors")
     return 1 if n_err else 0
 

@@ -69,17 +69,22 @@ def _request(client_host, headers):
     return Request(scope)
 
 
-def test_every_host_requires_header_authentication(backend):
+def test_local_requests_skip_login_but_tunnel_does_not(backend, monkeypatch):
     _, _, auth = backend
     local = auth.current_user(_request("127.0.0.1", {"host": "127.0.0.1:8724"}))
-    assert local is None
-    assert auth.current_user(_request("127.0.0.1", {"host": "localhost:8724"})) is None
+    assert local and local["role"] == "admin" and local["email"] == "admin@example.com" and local["local"] is True
+    assert auth.current_user(_request("127.0.0.1", {"host": "localhost:8724"}))["role"] == "admin"
+    assert auth.current_user(_request("127.0.0.1", {"host": "localhost:8724", "origin": "http://localhost:5500"}))["role"] == "admin"
     # via cloudflared: loopback client but Cloudflare headers and the public host
     assert auth.current_user(_request("127.0.0.1", {"host": "api-crypto.nguyenchitrai.id.vn", "cf-connecting-ip": "1.2.3.4",
                                                     "cf-ray": "x"})) is None
     assert auth.current_user(_request("127.0.0.1", {"host": "api-crypto.nguyenchitrai.id.vn"})) is None  # public host
     assert auth.current_user(_request("127.0.0.1", {"host": "evil.example:8724"})) is None  # DNS rebinding
     assert auth.current_user(_request("192.168.1.5", {"host": "127.0.0.1:8724"})) is None  # LAN client
+    assert auth.current_user(_request("127.0.0.1", {"host": "127.0.0.1:8724", "origin": "https://evil.example"})) is None
+    # When WEB_LOCAL_NO_AUTH is disabled, local requests also require login
+    monkeypatch.setattr(auth, "SETTINGS", replace(auth.SETTINGS, local_no_auth=False))
+    assert auth.current_user(_request("127.0.0.1", {"host": "127.0.0.1:8724"})) is None
 
 
 def test_build_orders_episodes(backend):

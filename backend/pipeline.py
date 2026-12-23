@@ -38,6 +38,43 @@ def _ms(ts) -> int:
     return int(t.timestamp() * 1000)
 
 
+def _run_streaming(cmd: list[str], env: dict | None = None, timeout: float = 3600, label: str = "") -> subprocess.CompletedProcess:
+    """Run a child process streaming output line-by-line to log.info so the console never looks hung."""
+    if getattr(subprocess.run, "__module__", None) != "subprocess":
+        return subprocess.run(cmd, cwd=str(ROOT), capture_output=True, text=True,
+                              encoding="utf-8", errors="replace", env=env, timeout=timeout)
+    proc = subprocess.Popen(cmd, cwd=str(ROOT), stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                            text=True, encoding="utf-8", errors="replace", env=env, bufsize=1)
+    lines = []
+    timed_out = threading.Event()
+
+    def _expire():  # a timer, not a check per output line: a child that hangs silently must be killed too
+        timed_out.set()
+        proc.kill()
+
+    timer = threading.Timer(timeout, _expire)
+    timer.daemon = True
+    timer.start()
+    try:
+        for line in proc.stdout:
+            clean = line.strip()
+            if clean:
+                if label:
+                    log.info("%s: %s", label, clean)
+                else:
+                    log.info("%s", clean)
+                lines.append(clean)
+        proc.wait(timeout=15)
+        if timed_out.is_set():
+            raise subprocess.TimeoutExpired(cmd, timeout, output="\n".join(lines))
+    finally:
+        timer.cancel()
+        if proc.poll() is None:
+            proc.kill()
+    out = "\n".join(lines)
+    return subprocess.CompletedProcess(cmd, proc.returncode, stdout=out, stderr=out if proc.returncode != 0 else "")
+
+
 def run_job(kind: str, fn, triggered_by: str = "scheduler") -> dict:
     if not _job_lock.acquire(blocking=False):
         log.warning("job %s skipped: another pipeline job is running", kind)
@@ -142,10 +179,19 @@ def job_aggflow(archive: bool = True) -> str:
         if p.returncode != 0:
             failures.append("archive")
     for extra in ([], ["--orders"]):
-        p = subprocess.run([SETTINGS.python_exe, str(ROOT / "scripts/aggflow_live.py"), *extra], cwd=str(ROOT), capture_output=True,
-                           text=True, encoding="utf-8", errors="replace", env=env, timeout=1800)
-        msgs.append(("live orders " if extra else "live ") + ("ok" if p.returncode == 0 else "FAILED: " + p.stderr[-200:]))
-        if p.returncode != 0:
+        tag = "orders" if extra else "live"
+        p = _run_streaming([SETTINGS.python_exe, str(ROOT / "scripts/aggflow_live.py"), *extra],
+                           env=env, timeout=1800, label=f"aggflow ({tag})")
+        label = "live orders " if extra else "live "
+        if p.returncode == 0:
+            msgs.append(label + "ok")
+        elif "backlog remains" in p.stderr or "backlog remains" in p.stdout:
+            # the flow features would be computed from partial bars: fail the cycle, the retry continues from the saved cursor
+            log.warning("aggflow backlog remains (%s); cursor saved, the retry continues from it", tag)
+            msgs.append(label + "FAILED: backlog remains (cursor saved)")
+            failures.append(label.strip())
+        else:
+            msgs.append(label + "FAILED: " + p.stderr[-200:])
             failures.append("live orders" if extra else "live")
             if "missing flow archive" in p.stderr or "flow archive has missing" in p.stderr:
                 db.kv_set("aggflow_archive_day", "")  # force source repair on the next retry
@@ -205,8 +251,7 @@ def job_backfill() -> str:
     Candles and the whale-flow feed resume from their last stored point, and the trade plans replay their whole window every run, so
     after this step nothing is missing."""
     env = {**__import__("os").environ, "PYTHONUTF8": "1", "ADVISOR_SHADOW_BACKFILL": "1"}
-    p = subprocess.run([SETTINGS.python_exe, str(ROOT / "scripts/advisor_shadow.py")], cwd=str(ROOT), capture_output=True,
-                       text=True, encoding="utf-8", errors="replace", env=env, timeout=3600)
+    p = _run_streaming([SETTINGS.python_exe, str(ROOT / "scripts/advisor_shadow.py")], env=env, timeout=3600, label="backfill")
     if p.returncode != 0:
         raise RuntimeError(f"shadow backfill failed ({p.returncode}): {p.stderr[-1000:]}")
     return (p.stdout.strip().splitlines() or ["backfill: no output"])[-1]
@@ -215,9 +260,8 @@ def job_backfill() -> str:
 # ---------------------------------------------------------------- prospective log (all frozen advisors)
 def job_shadow_fast() -> str:
     """Only the four advisors the trade plans read (runs before the plans; the full prospective log follows after them)."""
-    p = subprocess.run([SETTINGS.python_exe, str(ROOT / "scripts/advisor_shadow.py")], cwd=str(ROOT), capture_output=True,
-                       text=True, encoding="utf-8", errors="replace",
-                       env={**__import__("os").environ, "PYTHONUTF8": "1", "ADVISOR_SHADOW_FAST": "1"}, timeout=1800)
+    p = _run_streaming([SETTINGS.python_exe, str(ROOT / "scripts/advisor_shadow.py")],
+                       env={**__import__("os").environ, "PYTHONUTF8": "1", "ADVISOR_SHADOW_FAST": "1"}, timeout=1800, label="shadow")
     if p.returncode != 0:
         raise RuntimeError(f"shadow (fast) failed ({p.returncode}): {p.stderr[-1500:]}")
     return f"shadow fast: {p.stdout.count(chr(34) + 'logged_at' + chr(34))} new rows"

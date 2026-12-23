@@ -188,18 +188,30 @@ def is_local_request(request: Request) -> bool:
     client = request.client.host if request.client else ""
     if client not in _LOOPBACK:
         return False
-    if request.headers.get("sec-fetch-site") == "cross-site":
-        return False
     if any(h in request.headers for h in ("cf-connecting-ip", "cf-ray", "cf-visitor", "x-forwarded-for")):
         return False
     host = request.headers.get("host", "").lower()
     host = host.rsplit(":", 1)[0] if not host.endswith("]") else host
-    return host in _LOCAL_HOSTS
+    if host not in _LOCAL_HOSTS:
+        return False
+    origin = request.headers.get("origin", "").lower()
+    if origin:
+        from urllib.parse import urlparse
+        if urlparse(origin).hostname not in _LOOPBACK:
+            return False
+    if request.headers.get("sec-fetch-site") == "cross-site":
+        from urllib.parse import urlparse
+        if not origin or urlparse(origin).hostname not in _LOOPBACK:
+            return False
+    return True
 
 
 def current_user(request: Request) -> dict | None:
     auth = request.headers.get("Authorization", "")
     if not auth.lower().startswith("bearer "):
+        if SETTINGS.local_no_auth and is_local_request(request):
+            admin_email = SETTINGS.admin_emails[0] if SETTINGS.admin_emails else "local@admin.local"
+            return catalog.with_permissions({"email": admin_email, "role": "admin", "name": "Local admin", "picture": None, "local": True})
         return None
     payload = _session_payload(auth[7:].strip())
     if not isinstance(payload.get("sid"), str) or len(payload["sid"]) > 128:

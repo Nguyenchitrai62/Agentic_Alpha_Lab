@@ -30,7 +30,9 @@ SYMS = ("BTCUSDT", "ETHUSDT", "SOLUSDT", "BNBUSDT", "XRPUSDT")
 TIERS = (0.0, 1e4, 1e5, 1e6, np.inf)
 TNAME = ("lt10k", "10k_100k", "100k_1m", "ge1m")
 COLS = [f"{a}_{b}" for a in ("buy", "sell", "n") for b in TNAME]
-MAX_CALLS = 400  # per symbol per run (weight 20 each; a backlog continues on the next run)
+# per symbol per run (weight 20 each); a backlog continues on the next run. One 4h BTC bar alone needs ~260 calls on average
+# (up to ~1400), so a small cap never catches up.
+MAX_CALLS = int(os.environ.get("AGGFLOW_MAX_CALLS", "400"))
 WEIGHT_PAUSE = 1200  # pause until the next minute when the IP's used weight (limit 2400/min) passes this, so the advisors never hit 429
 # Earliest frozen paper decision: 2026-09-28; its member features use 120 days of recent rows
 # plus 540 x 4h bars of flow warmup. Older research archive gaps must not block current paper runs.
@@ -110,7 +112,9 @@ def update(sym: str, session: requests.Session, orders: bool = False) -> str:
             continue
         r.raise_for_status()
         if int(r.headers.get("X-MBX-USED-WEIGHT-1M", 0) or 0) > WEIGHT_PAUSE:
-            time.sleep(61 - time.time() % 60)
+            pause_s = int(61 - time.time() % 60)
+            print(f"  {sym}: weight pause {pause_s}s (quota {WEIGHT_PAUSE}/2400 reached)...", flush=True)
+            time.sleep(pause_s)
         j = r.json()
         if not j:
             exhausted = True
@@ -135,6 +139,13 @@ def update(sym: str, session: requests.Session, orders: bool = False) -> str:
         st["last_id"] = int(d["a"].iloc[-1])
         st["last_trade_ms"] = int(d["T"].iloc[-1])
         n_new += len(d)
+        if calls % 50 == 0:
+            b_kept = {k: v for k, v in buckets.items() if k >= arch_end}
+            st["buckets"] = {str(k): v for k, v in sorted(b_kept.items())}
+            st["updated_at"] = pd.Timestamp.now(tz="UTC").isoformat()
+            st["closed_coverage_complete"] = False  # checkpoint only: the run may still be killed
+            _save_state(sp, st)
+            print(f"  {sym}: {calls}/{MAX_CALLS} calls (+{n_new} aggTrades, up to {pd.to_datetime(st['last_trade_ms'], unit='ms', utc=True)})...", flush=True)
         if len(d) < 1000:
             exhausted = True
             break
@@ -175,8 +186,17 @@ def main():
     import sys
     orders = "--orders" in sys.argv
     s = requests.Session()
+    prefix = "orders " if orders else ""
+    errs = []
     for sym in SYMS:
-        print(("orders " if orders else "") + update(sym, s, orders), flush=True)
+        try:
+            print(prefix + update(sym, s, orders), flush=True)
+        except Exception as e:
+            msg = f"{prefix}{sym} update failed: {e}"
+            print(msg, file=sys.stderr, flush=True)
+            errs.append(msg)
+    if errs:
+        sys.exit(1)
 
 
 if __name__ == "__main__":

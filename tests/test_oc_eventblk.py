@@ -15,6 +15,7 @@ sys.path.insert(0, str(OC))
 sys.path.insert(0, str(ROOT / "research" / "tournament" / "ext"))
 import harness5 as H5
 import analyze_eventblk as A
+import build_calendar as _B  # at collection: other research folders own a module of the same name
 
 MAJORS = ["BTCUSDT", "ETHUSDT", "SOLUSDT", "BNBUSDT", "XRPUSDT"]
 R2 = (2.5, 3.0, 3.5, 4.0, 5.0)
@@ -65,7 +66,6 @@ def test_calendar_utc():
     for m in man:
         blob = (OC / m["file"]).read_bytes()
         assert blob and len(blob) > 0, m["file"]
-    import build_calendar as _B
     fomc = set()
     for p in ("fed_fomccalendars.htm", "fed_fomccalendars_20201224.htm"):
         fomc |= _B.parse_fed(OC / "raw" / p)

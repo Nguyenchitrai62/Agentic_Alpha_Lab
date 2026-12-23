@@ -322,6 +322,33 @@ def test_pid_liveness_query_does_not_terminate_current_process():
     assert script("advisor_shadow")._pid_alive(os.getpid())
 
 
+def test_flow_backlog_fails_the_job_so_no_plan_uses_partial_flow(backend, monkeypatch):
+    _, db, _ = backend
+    from backend import pipeline as pipe
+
+    monkeypatch.setattr(pipe, "_run_streaming", lambda cmd, **kw: pipe.subprocess.CompletedProcess(
+        cmd, 1, "", "BTCUSDT update failed: BTCUSDT: live flow backlog remains after 400 calls; cursor saved for retry"))
+    with pytest.raises(RuntimeError, match="aggflow incomplete.*backlog remains"):
+        pipe.job_aggflow(archive=False)
+
+
+def test_streaming_child_that_hangs_silently_is_killed_at_the_timeout():
+    import sys
+    import time
+    from backend import pipeline as pipe
+
+    t0 = time.time()
+    with pytest.raises(pipe.subprocess.TimeoutExpired):
+        pipe._run_streaming([sys.executable, "-c", "import time; time.sleep(60)"], timeout=2)
+    assert time.time() - t0 < 20
+    ok = pipe._run_streaming([sys.executable, "-c", "print('a'); print('b')"], timeout=30)
+    assert ok.returncode == 0 and ok.stdout == "a\nb"
+
+
+def test_flow_call_cap_covers_a_normal_4h_bar():
+    assert script("aggflow_live").MAX_CALLS >= 400
+
+
 def test_flow_backlog_persists_cursor_and_fails_until_closed_data_is_reached(tmp_path, monkeypatch):
     mod = script("aggflow_live")
     monkeypatch.setattr(mod, "OUT", tmp_path)
