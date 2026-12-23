@@ -65,4 +65,11 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\register_keepalive
 3. Nếu muốn tiến tới tiền thật: tạo khóa **testnet** Bybit rồi tự điền vào `.env` (xem `docs/TESTNET_PLAN_VI.md`), và chuẩn bị một thiết bị thứ hai cho người gác.
 4. Khi chạy thật, bắt đầu tối đa 50 % vốn, và chỉ sau khi mốc 26 tuần đạt "đi tiếp".
 
+## 9. Lỗi vận hành khác đã tìm và sửa trong đêm
+- Mã trên kho Git **không chạy được ở máy khác**: ba tệp cần thiết bị bỏ sót từ trước, không có cảnh báo. Đã bổ sung và thử lại trong thư mục sạch: tín hiệu trùng khít.
+- Bộ chấm mốc 13/26 tuần in ra con số sai (-10,04 thay vì -8,13 %) khi thiếu nến cũ mà không báo lỗi. Giờ nó tự tải đủ nến và từ chối chấm nếu còn lỗ hổng.
+- Người gác từng có thể hủy nhầm lệnh xu hướng của một bot đang khỏe. Đã sửa.
+- Mỗi bot giữ chỗ 542 MB bộ nhớ dù chỉ cần 61 MB, khiến máy gần cạn. Đã sửa; 11 bot giờ tốn khoảng 1,2 GB thay vì hơn 6 GB.
+- Kế hoạch lệnh mỗi 4h giờ xong sau khoảng 3 phút, trước đây gần 9 phút.
+
 Chi tiết và cách tính: `research/diagnostics/oos_20261224/REPORT.md`, `docs/BOT_RUNBOOK_VI.md`.
