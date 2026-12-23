@@ -178,23 +178,20 @@ def job_aggflow(archive: bool = True) -> str:
         msgs.append(f"archive {'ok' if p.returncode == 0 else 'FAILED: ' + p.stderr[-200:]}")
         if p.returncode != 0:
             failures.append("archive")
-    for extra in ([], ["--orders"]):
-        tag = "orders" if extra else "live"
-        p = _run_streaming([SETTINGS.python_exe, str(ROOT / "scripts/aggflow_live.py"), *extra],
-                           env=env, timeout=1800, label=f"aggflow ({tag})")
-        label = "live orders " if extra else "live "
-        if p.returncode == 0:
-            msgs.append(label + "ok")
-        elif "backlog remains" in p.stderr or "backlog remains" in p.stdout:
+    # fill-level and order-level stores from one download of every trade page
+    p = _run_streaming([SETTINGS.python_exe, str(ROOT / "scripts/aggflow_live.py"), "--both"], env=env, timeout=3600, label="aggflow")
+    if p.returncode == 0:
+        msgs.append("live + orders ok")
+    else:
+        failures.append("live")
+        if "backlog remains" in p.stderr or "backlog remains" in p.stdout:
             # the flow features would be computed from partial bars: fail the cycle, the retry continues from the saved cursor
-            log.warning("aggflow backlog remains (%s); cursor saved, the retry continues from it", tag)
-            msgs.append(label + "FAILED: backlog remains (cursor saved)")
-            failures.append(label.strip())
+            log.warning("aggflow backlog remains; cursor saved, the retry continues from it")
+            msgs.append("live FAILED: backlog remains (cursor saved)")
         else:
-            msgs.append(label + "FAILED: " + p.stderr[-200:])
-            failures.append("live orders" if extra else "live")
-            if "missing flow archive" in p.stderr or "flow archive has missing" in p.stderr:
-                db.kv_set("aggflow_archive_day", "")  # force source repair on the next retry
+            msgs.append("live FAILED: " + p.stderr[-200:])
+        if "missing flow archive" in p.stderr or "flow archive has missing" in p.stderr:
+            db.kv_set("aggflow_archive_day", "")  # force source repair on the next retry
     if failures:
         raise RuntimeError("aggflow incomplete: " + ", ".join(msgs))
     return "aggflow: " + ", ".join(msgs)

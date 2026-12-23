@@ -7,6 +7,7 @@ stored bar and fully closed (end <= now) are fetched. Safe to run every 4h (idem
 from __future__ import annotations
 
 import importlib.util
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import pandas as pd
@@ -19,24 +20,36 @@ fd = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(fd)
 
 
+CHUNK = 24  # 4h bars fetched and saved together: a long catch-up that is interrupted keeps every finished chunk
+WORKERS = 3
+
+
+def _window(cur: str, w0: pd.Timestamp) -> pd.DataFrame:
+    tr = fd.fetch_window(requests.Session(), cur, int(w0.timestamp() * 1000), int((w0 + pd.Timedelta(hours=4)).timestamp() * 1000) - 1)
+    return fd.aggregate(tr)
+
+
 def update(cur: str = "BTC") -> int:
-    old = pd.read_parquet(FILE)
-    old["bar"] = pd.to_datetime(old["bar"], utc=True)
-    last = old["bar"].max()
+    full = pd.read_parquet(FILE)
+    full["bar"] = pd.to_datetime(full["bar"], utc=True)
     now = pd.Timestamp.now(tz="UTC")
-    s = requests.Session()
-    new = []
-    for w0 in pd.date_range(last + pd.Timedelta(hours=4), now.floor("4h") - pd.Timedelta(hours=4), freq="4h"):
-        tr = fd.fetch_window(s, cur, int(w0.timestamp() * 1000), int((w0 + pd.Timedelta(hours=4)).timestamp() * 1000) - 1)
-        a = fd.aggregate(tr)
-        if len(a):
-            new.append(a.reset_index(names="bar"))
-    if new:
-        full = pd.concat([old] + new, ignore_index=True)
+    todo = list(pd.date_range(full["bar"].max() + pd.Timedelta(hours=4), now.floor("4h") - pd.Timedelta(hours=4), freq="4h"))
+    n_new = 0
+    for i in range(0, len(todo), CHUNK):
+        with ThreadPoolExecutor(WORKERS) as ex:  # ordered; any failed window raises before its chunk is saved (no silent gap)
+            new = [a.reset_index(names="bar") for a in ex.map(lambda w: _window(cur, w), todo[i:i + CHUNK]) if len(a)]
+        if not new:
+            continue
+        full = pd.concat([full] + new, ignore_index=True)
         full["bar"] = pd.to_datetime(full["bar"], utc=True)
         full = full.drop_duplicates("bar", keep="last").sort_values("bar").reset_index(drop=True)
-        full.to_parquet(FILE, index=False)
-    return sum(len(x) for x in new)
+        tmp = FILE.with_suffix(".tmp")
+        full.to_parquet(tmp, index=False)
+        tmp.replace(FILE)
+        n_new += sum(len(x) for x in new)
+        if len(todo) > CHUNK:
+            print(f"options catch-up: {min(i + CHUNK, len(todo))}/{len(todo)} bars", flush=True)
+    return n_new
 
 
 if __name__ == "__main__":

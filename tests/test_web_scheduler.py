@@ -155,7 +155,7 @@ def test_backfill_and_flow_nonzero_exit_propagate(backend, monkeypatch):
         pipe.job_backfill()
     with pytest.raises(RuntimeError, match="aggflow incomplete"):
         pipe.job_aggflow()
-    assert len(calls) == 4  # backfill, archive and both live feeds
+    assert len(calls) == 3  # backfill, archive and the live feed (fill + order level in one process)
     assert not db.kv_get("aggflow_archive_day")
 
 
@@ -343,6 +343,55 @@ def test_streaming_child_that_hangs_silently_is_killed_at_the_timeout():
     assert time.time() - t0 < 20
     ok = pipe._run_streaming([sys.executable, "-c", "print('a'); print('b')"], timeout=30)
     assert ok.returncode == 0 and ok.stdout == "a\nb"
+
+
+def test_both_flow_stores_use_one_download_and_equal_separate_runs(tmp_path, monkeypatch):
+    import numpy as np
+    import requests
+    mod = script("aggflow_live")
+    closed = pd.Timestamp.now(tz="UTC").floor("4h")
+    arch = pd.DataFrame(0.0, index=[closed - pd.Timedelta(hours=8)], columns=mod.COLS)
+    monkeypatch.setattr(mod, "FLOW_CHECK_START", arch.index.min())
+    monkeypatch.setattr(mod, "_archive", lambda *a: arch)
+    monkeypatch.setattr(mod, "MAX_CALLS", 2)
+    rng, t0 = np.random.default_rng(1), int((closed - pd.Timedelta(hours=4)).timestamp() * 1000)
+    step = 4 * 3600_000 // 5300  # 5600 trades: the last ones are after the bar close, so the closed bar is complete
+    trades = [{"a": i, "T": t0 + (i // 3) * 3 * step, "p": "100", "q": str(float(rng.integers(1, 30000))), "m": bool(rng.integers(0, 2))} for i in range(5600)]
+    calls = []
+
+    class Session:
+        def get(self, url, params=None, **kw):
+            r = requests.Response()
+            r.status_code = 200
+            if "fromId" in params:
+                calls.append(params["fromId"])
+                r._content = json.dumps(trades[params["fromId"]:params["fromId"] + 1000]).encode()
+            else:
+                r._content = json.dumps(trades[:1]).encode()
+            return r
+
+    def states(folder):
+        return [json.loads((folder / d / "live_state_BTCUSDT.json").read_text()) for d in ("fills", "orders")]
+
+    got = {}
+    for name in ("both", "separate"):
+        for d, attr in (("fills", "OUT"), ("orders", "OUT_ORDERS")):
+            (tmp_path / name / d).mkdir(parents=True)
+            monkeypatch.setattr(mod, attr, tmp_path / name / d)
+        calls.clear()
+        if name == "both":
+            mod.update_both("BTCUSDT", Session())
+        else:
+            for orders in (False, True):
+                for _ in range(8):
+                    try:
+                        mod.update("BTCUSDT", Session(), orders)
+                        break
+                    except RuntimeError as e:
+                        assert "backlog remains" in str(e)
+        got[name] = ([{k: s[k] for k in ("last_id", "buckets", "closed_coverage_complete")} for s in states(tmp_path / name)], len(calls))
+    assert got["both"][0] == got["separate"][0] and all(s["closed_coverage_complete"] for s in got["both"][0])
+    assert got["separate"][1] == 12 and got["both"][1] == 7  # 5 full pages once + the short last page twice
 
 
 def test_flow_call_cap_covers_a_normal_4h_bar():

@@ -109,6 +109,14 @@ def _member(mod, suffix=""):
     return member
 
 
+def _asof_cache():
+    import importlib.util as util
+    spec = util.spec_from_file_location("asof_cache", Path(__file__).parent / "asof_cache.py")
+    mod = util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
 def backfill() -> int:
     """Gap check + backfill of the advisors the trade plans read: every required 4h decision bar (from each candidate's paper start or
     first row) that has no valid row gets one, computed AS OF that bar (ADVISOR_ASOF: only bars closed by then, funding up to then;
@@ -127,6 +135,14 @@ def backfill() -> int:
         if not missing:
             continue
         m = _member(mod, "_bf")
+        if len(missing) > 3:  # long catch-up: one download of the closed history serves every bar (hours -> minutes)
+            if cand == "v285_CB":  # its advise() loads the v154 module anew on every call: keep one, patched, instance
+                keep, load = {}, m._load
+                m._load = lambda n, p: keep.setdefault(n, load(n, p)) if n not in keep else keep[n]
+                target = m._load("v154_for_v285", Path(__file__).resolve().parents[1] / "scripts/v154_advisor.py")
+            else:
+                target = m
+            _asof_cache().install(target, missing[0], missing[-1])
         for i, t in enumerate(missing, 1):
             previous_asof = os.environ.get("ADVISOR_ASOF")
             os.environ["ADVISOR_ASOF"] = str(t)

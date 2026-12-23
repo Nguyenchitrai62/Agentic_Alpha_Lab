@@ -10,6 +10,7 @@ reaches the features).
   python scripts/aggflow_live.py            # update all majors (fill-level, v236 W2)
   python scripts/aggflow_live.py --orders   # order-level tiers (v240 O1: consecutive aggTrades with the same time and side = one
                                             # taker order; an order cut by a page boundary is carried over to the next page / run)
+  python scripts/aggflow_live.py --both     # both stores from ONE download of every trade page (what the backend runs)
 """
 
 from __future__ import annotations
@@ -33,7 +34,7 @@ COLS = [f"{a}_{b}" for a in ("buy", "sell", "n") for b in TNAME]
 # per symbol per run (weight 20 each); a backlog continues on the next run. One 4h BTC bar alone needs ~260 calls on average
 # (up to ~1400), so a small cap never catches up.
 MAX_CALLS = int(os.environ.get("AGGFLOW_MAX_CALLS", "400"))
-WEIGHT_PAUSE = 1200  # pause until the next minute when the IP's used weight (limit 2400/min) passes this, so the advisors never hit 429
+WEIGHT_PAUSE = int(os.environ.get("AGGFLOW_WEIGHT_PAUSE", "1200"))  # pause until the next minute when the IP's used weight (limit 2400/min) passes this, so the advisors never hit 429
 # Earliest frozen paper decision: 2026-09-28; its member features use 120 days of recent rows
 # plus 540 x 4h bars of flow warmup. Older research archive gaps must not block current paper runs.
 FLOW_CHECK_START = pd.Timestamp("2026-03-01", tz="UTC")
@@ -182,8 +183,56 @@ def combined_flow(sym: str, now: pd.Timestamp | None = None, orders: bool = Fals
     return pd.concat([arch, live[arch.columns.intersection(live.columns)]]).sort_index()
 
 
+class PageCache:
+    """requests.Session look-alike that keeps every FULL aggTrades page (1000 consecutive ids never change), so the fill-level and the
+    order-level pass over the same ids cost one download instead of two (Binance weight is what limits a catch-up)."""
+
+    def __init__(self, session):
+        self.session, self.pages, self.hits = session, {}, 0
+
+    def get(self, url, params=None, **kw):
+        key = (params.get("symbol"), params["fromId"]) if params and "fromId" in params else None
+        if key in self.pages:
+            self.hits += 1
+            r = requests.Response()
+            r.status_code, r._content = 200, self.pages.pop(key)  # each page is read once more, then freed
+            return r
+        r = self.session.get(url, params=params, **kw)
+        if key and r.status_code == 200 and len(r.json()) == 1000:
+            self.pages[key] = r.content
+        return r
+
+
+def update_both(sym: str, session, rounds: int = 8) -> list[str]:
+    """Fill- and order-level stores of one symbol; a backlog longer than MAX_CALLS continues here, saved after every round."""
+    out = []
+    for i in range(rounds):
+        cache, out, backlog = PageCache(session), [], False
+        for orders in (False, True):
+            try:
+                out.append(("orders " if orders else "") + update(sym, cache, orders))
+            except RuntimeError as e:
+                if "backlog remains" not in str(e):
+                    raise
+                backlog = True
+                out.append(f"{'orders ' if orders else ''}{e}")
+        if not backlog:
+            return out
+        print(f"  {sym}: catch-up round {i + 1}/{rounds} saved", flush=True)
+    raise RuntimeError(" | ".join(out))
+
+
 def main():
     import sys
+    if "--both" in sys.argv:
+        s, errs = requests.Session(), []
+        for sym in SYMS:
+            try:
+                print(" | ".join(update_both(sym, s)), flush=True)
+            except Exception as e:  # noqa: BLE001 - the other symbols still advance; the exit code reports the failure
+                errs.append(f"{sym} update failed: {e}")
+                print(errs[-1], file=sys.stderr, flush=True)
+        sys.exit(1 if errs else 0)
     orders = "--orders" in sys.argv
     s = requests.Session()
     prefix = "orders " if orders else ""
