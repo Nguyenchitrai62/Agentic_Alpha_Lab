@@ -97,3 +97,17 @@ def test_damaged_cache_is_rebuilt(tmp_path):
     (tmp_path / "BTCUSDT_1m.parquet").write_bytes(b"not parquet")
     got = bu.fetch_klines_cached("BTCUSDT", "1m", ts(T0), ts(T0 + 100 * STEP), session=ex, cache_dir=tmp_path)
     assert len(got) == 101
+
+
+def test_trade_plan_agents_read_klines_through_the_shared_store(monkeypatch):
+    """forward_trade re-downloaded every 1m candle since the paper start for each plan of each cycle (2026-12-24)."""
+    import importlib.util
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[1]
+    spec = importlib.util.spec_from_file_location("forward_trade_cache_test", root / "scripts/forward_trade.py")
+    ft = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(ft)
+    seen = []
+    monkeypatch.setattr(bu, "fetch_klines_cached", lambda *a, **kw: seen.append((a, kw)) or "frame")
+    assert ft.fetch_klines("BTCUSDT", "1m", 1, 2, session="s") == "frame"
+    assert seen == [(("BTCUSDT", "1m", 1, 2), {"session": "s", "cache_dir": root / "data/raw/binance_klines_cache"})]

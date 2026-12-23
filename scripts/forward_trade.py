@@ -23,6 +23,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 RD = ROOT / "research/parallel/rounds/parallel-20260906-r2"
+KLINE_CACHE = ROOT / "data/raw/binance_klines_cache"
 FREEZE = pd.Timestamp("2026-09-28T08:00:00Z")  # first traded holding bar of the deployed rules (v218 D2, frozen 2026-09-28 ~05 UTC)
 OUT = ROOT / "artifacts/research/advisor_shadow/trade_plan.json"
 SYMS = ["BNBUSDT", "BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT"]
@@ -40,9 +41,15 @@ def _load(name, path):
 CS_START = pd.Timestamp("2026-09-30T00:00:00Z")  # v295 CS paper window (first bar after deployment)
 
 
+def fetch_klines(sym, iv, a, b, session):
+    """Closed klines from the shared on-disk store, only the new tail is downloaded (as forward_v205.market). Without it every plan of
+    every 4h cycle downloaded all 1m candles since its paper start again: minutes of rate-limited requests, growing every day."""
+    from agentic_alpha_lab.data.binance_usdm import fetch_klines_cached
+    return fetch_klines_cached(sym, iv, a, b, session=session, cache_dir=KLINE_CACHE)
+
+
 def cs_size_hook(grid, cur_bar, start, now):
     """sleeve_fill_size hook of the v295 CS pipeline + the current bar's size per coin and rung (for the plan)."""
-    from agentic_alpha_lab.data.binance_usdm import fetch_klines
     from agentic_alpha_lab.data.coverage import require_closed_coverage
     import requests
     sa = _load("v295_size_agent_tm", ROOT / "scripts/v295_size_agent.py")
@@ -87,7 +94,6 @@ M4_START = pd.Timestamp("2026-10-03T16:00:00Z")  # M4 / M5 / M2 MANUAL paper win
 
 def live_state(start, now, cls=None):
     """4h opens (200 days) + 1m klines (2 days) of the majors -> v295 LiveState (shared by the CS and G2 agents)."""
-    from agentic_alpha_lab.data.binance_usdm import fetch_klines
     from agentic_alpha_lab.data.coverage import require_closed_coverage
     import requests
     sa = _load("v295_size_agent_ls", ROOT / "scripts/v295_size_agent.py")
