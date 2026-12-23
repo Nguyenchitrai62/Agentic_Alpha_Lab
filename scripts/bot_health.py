@@ -258,6 +258,7 @@ def check_dir(d: Path, plan: dict | None, now: datetime, interval: float) -> dic
         if not isinstance(pc, dict) or not pc.get("qty", 0) > 0:
             continue
         stop_ok, tp_ok = open_piece_exits(pid, links, ex_orders)
+        stop_ok = stop_ok or bool(pc.get("stop_shared"))  # over the per-symbol limit: covered by the attached whole-position stop
         if not (stop_ok and tp_ok):
             missing = "/".join(x for x, ok in (("stop", stop_ok), ("tp", tp_ok)) if not ok)
             unprotected.append(f"{pid}({pc.get('symbol')}:no-{missing})")

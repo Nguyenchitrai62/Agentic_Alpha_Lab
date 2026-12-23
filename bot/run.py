@@ -342,6 +342,70 @@ def to_exchange(o: mirror.Order, inst: dict) -> dict | None:
     return p
 
 
+MAX_COND_STOPS = 8  # Bybit: at most 10 active conditional orders per symbol and account; keep 2 free (carry / manual)
+POSITION_STOP_GAP = 0.005  # the attached whole-position stop sits 0.5 % beyond the deepest piece stop: never first while the bot lives
+
+
+def position_stops(want: dict, ledger: dict) -> dict:
+    """(symbol, positionIdx) -> price of the exchange-side stop attached to every entry (2026-12-24).
+
+    Piece stops are separate orders the bot places AFTER a fill; a dead machine leaves resting entries that fill without any stop. The
+    attached stop (Bybit stopLoss, tpslMode Full) needs no bot. Level = deepest native stop of all open pieces and wanted entries on that
+    side, moved POSITION_STOP_GAP further away, so in normal operation the piece stops always act first.
+    """
+    lv: dict = {}
+
+    def note(sym, idx, v):
+        if mirror._finite_pos(v):
+            lv.setdefault((sym, idx), []).append(float(v))
+    for pc in (ledger or {}).values():
+        if isinstance(pc, dict) and mirror._finite_pos(pc.get("qty")):
+            note(pc.get("symbol"), 1 if pc.get("side", 1) > 0 else 2, pc.get("sl") if pc.get("kind") == "book" else mirror._dip_native_stop(pc))
+    for o in want.values():
+        if o.kind == "stop":
+            note(o.symbol, o.position_idx, o.trigger)
+        elif o.kind == "entry":
+            m = o.meta or {}
+            note(o.symbol, o.position_idx, m.get("sl") if m.get("kind") == "book" else mirror._dip_native_stop(m))
+    return {k: (min(v) * (1 - POSITION_STOP_GAP) if k[1] == 1 else max(v) * (1 + POSITION_STOP_GAP)) for k, v in lv.items()}
+
+
+def with_position_stop(p: dict, o, stops: dict, inst: dict) -> dict:
+    """Exchange payload p of an opening order o plus the attached whole-position stop."""
+    sl = stops.get((o.symbol, o.position_idx))
+    if o.kind not in ("entry", "add") or o.reduce_only or not sl or not p.get("price"):
+        return p
+    long_ = o.position_idx == 1
+    if (sl >= float(p["price"])) if long_ else (sl <= float(p["price"])):
+        return p  # never an invalid stop: the exchange would reject the whole entry
+    return dict(p, stopLoss=round_step(sl, inst[o.symbol]["tick"], up=not long_), slTriggerBy="LastPrice", tpslMode="Full", slOrderType="Market")
+
+
+def cap_conditional_stops(want: dict, ledger: dict, limit: int = MAX_COND_STOPS) -> tuple[dict, list]:
+    """At most `limit` piece stops per symbol (the exchange rejects more; the bot would then flatten healthy pieces at market in a crash).
+
+    Kept: book stops first, then the dip stops nearest to the market. The others stay covered by the attached whole-position stop and by the
+    bot's own 5-minute close stop; their pieces are flagged stop_shared."""
+    by: dict = {}
+    for k, o in want.items():
+        if o.kind == "stop":
+            by.setdefault(o.symbol, []).append((k, o))
+    drop = []
+    for rows in by.values():
+        def rank(ko):
+            pc = (ledger or {}).get(ko[1].piece) or {}
+            return (0 if pc.get("kind") == "book" else 1, -float(ko[1].trigger or 0), ko[0])
+        drop += [k for k, _ in sorted(rows, key=rank)[limit:]]
+    shared = {want[k].piece for k in drop}
+    for pid, pc in (ledger or {}).items():
+        if isinstance(pc, dict):
+            if pid in shared:
+                pc["stop_shared"] = True
+            else:
+                pc.pop("stop_shared", None)
+    return ({k: o for k, o in want.items() if k not in set(drop)} if drop else want), drop
+
+
 def _is_postonly_reject_msg(msg: str) -> bool:
     """True when an exchange error message means a PostOnly order would cross.
 
@@ -842,8 +906,8 @@ class Runner:
                 continue
             open_pids.append(pid)
             stop_ok = tp_ok = False
-            if (pid + "S") in (have or {}):
-                stop_ok = True
+            if (pid + "S") in (have or {}) or pc.get("stop_shared"):
+                stop_ok = True  # stop_shared: over the per-symbol limit, covered by the attached whole-position stop
             if (pid + "T") in (have or {}):
                 tp_ok = True
             if not (stop_ok and tp_ok):
@@ -1227,6 +1291,24 @@ class Runner:
         seen = set(self.state.setdefault("seen_exec", [])[-500:])
         for e in sorted(ex, key=lambda r: int(r["execTime"])):
             link = e.get("orderLinkId") or ""
+            if e["execId"] not in seen and not link and "StopLoss" in str(e.get("stopOrderType") or "") and e.get("symbol") in SYMS:
+                # the attached whole-position stop fired (no orderLinkId): take the quantity out of the pieces of that side
+                left, side = float(e["execQty"]), 1 if e.get("side") == "Sell" else -1
+                hit = []
+                for pid, pc in self.state["ledger"].items():
+                    q = float(pc.get("qty", 0.0) or 0.0) if isinstance(pc, dict) else 0.0
+                    if left <= 0 or q <= 0 or pc.get("symbol") != e["symbol"] or (1 if pc.get("side", 1) > 0 else -1) != side:
+                        continue
+                    take = min(q, left)
+                    mirror.apply_fill(self.state["ledger"], mirror.Order(pid + "P", e["symbol"], e["side"], take, "stop", reduce_only=True,
+                                      position_idx=1 if side > 0 else 2, piece=pid), take, float(e["execPrice"]),
+                                      pd.Timestamp(int(e["execTime"]), unit="ms", tz="UTC"))
+                    left -= take
+                    hit.append(pid)
+                seen.add(e["execId"])
+                self.log(dict(op="position_stop", symbol=e["symbol"], side=e["side"], qty=e["execQty"], price=e["execPrice"], pieces=hit))
+                self.state["last_exec_ms"] = max(int(self.state.get("last_exec_ms") or 0), int(e["execTime"]))
+                continue
             if e["execId"] in seen or link not in self.state["links"]:
                 continue
             if link.startswith(carry_mod.LINK_PREFIX):
@@ -1702,6 +1784,7 @@ class Runner:
                     except NameError:
                         _lp = {}
                     want = self._apply_risk_guard(want, equity, self._guard_prices(None, _lp, {"coins": {}}))
+                want, _ = cap_conditional_stops(want, led)
                 rounded, skipped = {}, []
                 for k, o in want.items():
                     p = to_exchange(o, self.inst)
@@ -1987,12 +2070,18 @@ class Runner:
                 self.log(dict(op="maint_cancel", blocked_new=sorted(_maint_blocked),
                               cancel_resting=sorted(_maint_cancels)))
         _t = _cycle_now()
+        _pos_sl = position_stops(want, led)
+        want, _capped = cap_conditional_stops(want, led)
+        if _capped and set(_capped) != getattr(self, "_capped_logged", None):
+            self.log(dict(op="stops_capped", links=sorted(_capped), limit=MAX_COND_STOPS))
+        self._capped_logged = set(_capped)
         rounded, skipped = {}, []
         for k, o in want.items():
             p = to_exchange(o, self.inst)
             if p is None:
                 skipped.append(k)
             else:
+                p = with_position_stop(p, o, _pos_sl, self.inst)
                 o = replace(o, qty=float(p["qty"]), price=float(p["price"]) if "price" in p else None,
                             trigger=float(p["triggerPrice"]) if "triggerPrice" in p else None)  # compare / amend in exchange units
                 rounded[k] = (o, p)

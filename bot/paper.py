@@ -15,6 +15,10 @@ Fill rules (as the research engine, stated conservatively):
   cancelled by the exchange at placement (no resting order, no fill);
 - reduce-only orders are capped at the position size (cancelled when the position is flat);
 - funding (gate rule, adverse): longs pay 0.0001 x notional at 00 / 08 / 16 UTC, shorts receive nothing.
+- attached stop (Bybit order field stopLoss with tpslMode Full): from the entry fill on, the whole position (symbol, positionIdx) has one
+  exchange-side market stop at that price (the latest filled entry sets it); it works without the bot, is checked after the orders of the
+  minute, and its execution carries no orderLinkId (stopOrderType StopLoss), as on Bybit;
+- after downtime every missed minute is replayed in order (what the real exchange would have done with the resting orders).
 Hedge mode: positions keyed (symbol, positionIdx), idx 1 = long, idx 2 = short.
 """
 from __future__ import annotations
@@ -229,16 +233,31 @@ class PaperExchange:
             tot = p["qty"] + qty
             p["avg"] = (p["avg"] * p["qty"] + px * qty) / tot
             p["qty"] = tot
+            if o.get("stopLoss") and o.get("tpslMode", "Full") == "Full":
+                p["sl"] = float(o["stopLoss"])
         else:
             qty = min(qty, p["qty"])
             if qty <= 0:
                 return
             self.s["cash"] += (px - p["avg"]) * qty * sgn
             p["qty"] -= qty
+            if p["qty"] <= 1e-12:
+                p.pop("sl", None)
         fee = fee_rate * qty * px
         self.s["cash"] -= fee
         self.s["fees"] += fee
-        self.s["execs"].append(dict(execId=uuid.uuid4().hex, orderLinkId=link, execQty=str(qty), execPrice=str(px), execTime=str(t_ms)))
+        self.s["execs"].append(dict(execId=uuid.uuid4().hex, orderLinkId=link, execQty=str(qty), execPrice=str(px), execTime=str(t_ms),
+                                    **({"symbol": sym, "side": o["side"], "stopOrderType": "StopLoss"} if o.get("position_stop") else {})))
+
+    def _position_stops(self, sym, t_ms, o_, h, l):
+        for idx, side in ((1, "Sell"), (2, "Buy")):
+            p = self.s["pos"].get(f"{sym}|{idx}") or {}
+            sl = p.get("sl")
+            if not sl or not p.get("qty", 0) > 0:
+                continue
+            if (idx == 1 and l <= sl) or (idx == 2 and h >= sl):
+                px = min(sl, o_) if idx == 1 else max(sl, o_)
+                self._fill("", dict(symbol=sym, side=side, positionIdx=idx, position_stop=True), p["qty"], px, TAKER, t_ms)
 
     def _minute(self, sym, t_ms, o_, h, l, c):
         mine = [(k, o) for k, o in self.s["orders"].items() if o["symbol"] == sym and o["t_ms"] < t_ms]
@@ -276,6 +295,7 @@ class PaperExchange:
                 else:
                     continue
             self.s["orders"].pop(k, None)
+        self._position_stops(sym, t_ms, o_, h, l)
         self.s["last_close"][sym] = c
         ts = pd.Timestamp(t_ms, unit="ms", tz="UTC")
         if ts.minute == 0 and ts.hour % 8 == 0:  # funding settlement (gate rule: longs pay, shorts receive nothing)
@@ -309,6 +329,16 @@ class PaperExchange:
             if start >= now_ms:
                 continue
             cache_dir = getattr(self, "cache_dir", None)
+            # one kline page holds 1000 minutes and Bybit returns the NEWEST ones of a longer range: after downtime walk forward page by
+            # page, else the missed days are skipped and old orders fill at old prices against today's market (2026-12-24)
+            while now_ms - start > 1000 * 60_000:
+                end = start + 1000 * 60_000
+                page = self.pub.public("/v5/market/kline", category="linear", symbol=sym, interval="1", start=start, end=end - 1,
+                                       limit=1000)["list"]
+                for r in sorted(page, key=lambda r: int(r[0])):
+                    if start <= int(r[0]) < end:
+                        self._minute(sym, int(r[0]), *(float(x) for x in r[1:5]))
+                self.s["last_ms"][sym] = start = end
 
             def _fetch(s=start, e=now_ms - 1, _sym=sym):
                 return self.pub.public("/v5/market/kline", category="linear", symbol=_sym,

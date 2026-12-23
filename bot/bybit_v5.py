@@ -393,11 +393,19 @@ class Bybit:
             cat = str(category or "linear")
         except Exception:
             cat = "linear"
-        if cat == "spot":
-            return self.get("/v5/order/realtime", category="spot", limit=50)["list"]
-        if cat == "inverse":
-            return self.get("/v5/order/realtime", category="inverse", limit=50)["list"]
-        return self.get("/v5/order/realtime", category="linear", settleCoin="USDT", limit=50)["list"]
+        kw: dict = dict(category=cat, limit=50) if cat in ("spot", "inverse") else dict(category="linear", settleCoin="USDT", limit=50)
+        # One page holds at most 50 orders while the bot rests up to ~120 (4 clocks x 5 coins x 5 rungs + exits): follow the cursor, or the
+        # bot would not see its own stops (2026-12-24). Pages are read until empty; a failing page raises (a partial list is not "have").
+        out, seen = [], set()
+        for _ in range(20):
+            res = self.get("/v5/order/realtime", **kw)
+            out.extend(res.get("list") or [])
+            cur = res.get("nextPageCursor")
+            if not cur or cur in seen or len(res.get("list") or []) < 50:
+                break
+            seen.add(cur)
+            kw["cursor"] = cur
+        return out
 
     def executions(self, start_ms: int, category: str = "linear", limit: int = 100,
                    max_pages: int = 10):
@@ -418,9 +426,24 @@ class Bybit:
         except (TypeError, ValueError):
             pages = 10
         out: list = []
+        # Bybit returns at most 7 days from startTime: after a longer downtime read the window week by week up to now (2026-12-24)
+        week, now_ms = 7 * 86_400_000, int(time.time() * 1000)
+        if week < now_ms - int(start_ms) < 2 * 365 * 86_400_000:  # the exchange keeps 2 years
+            s0 = int(start_ms)
+            while now_ms - s0 > week:
+                out.extend(self._executions_page_run(cat, s0, lim, pages, end_ms=s0 + week - 1))
+                s0 += week
+            start_ms = s0
+        out.extend(self._executions_page_run(cat, int(start_ms), lim, pages))
+        return out
+
+    def _executions_page_run(self, cat, start_ms, lim, pages, end_ms=None):
+        out: list = []
         cursor = None
         for _ in range(pages):
             kw: dict = dict(category=cat, startTime=int(start_ms), limit=lim)
+            if end_ms is not None:
+                kw["endTime"] = int(end_ms)
             if cursor:
                 kw["cursor"] = cursor
             try:
