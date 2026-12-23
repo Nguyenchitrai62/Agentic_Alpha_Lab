@@ -339,6 +339,7 @@ class PaperExchange:
                     if start <= int(r[0]) < end:
                         self._minute(sym, int(r[0]), *(float(x) for x in r[1:5]))
                 self.s["last_ms"][sym] = start = end
+            self.save()  # a failing later page must not repeat this work
 
             def _fetch(s=start, e=now_ms - 1, _sym=sym):
                 return self.pub.public("/v5/market/kline", category="linear", symbol=_sym,

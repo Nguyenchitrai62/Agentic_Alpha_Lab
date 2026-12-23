@@ -119,3 +119,18 @@ def test_position_stop_execution_closes_the_ledger_pieces(tmp_path, monkeypatch)
     assert q == dict(d1=0, d2=0, s=0.03, e=0.5)
     ops = [json.loads(x)["op"] for x in (tmp_path / "actions.jsonl").read_text().splitlines()]
     assert ops == ["position_stop"]
+
+
+def test_random_kline_server_error_is_retried(monkeypatch):
+    from bot import bybit_v5
+    c, n = Bybit(), [0]
+    monkeypatch.setattr(bybit_v5.time, "sleep", lambda s: None)
+    monkeypatch.setattr(c.s, "get", lambda *a, **k: None)
+
+    def check(r):
+        n[0] += 1
+        if n[0] < 4:
+            raise bybit_v5.BybitError("10016: svc error: Get kline failed")
+        return dict(list=[1])
+    monkeypatch.setattr(c, "_check", check)
+    assert c.public("/x")["list"] == [1] and n[0] == 4
