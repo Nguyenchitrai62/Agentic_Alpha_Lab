@@ -4,6 +4,9 @@ import json
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+import pandas as pd
+import pytest
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -71,3 +74,27 @@ def test_decision_thresholds():
     assert f(91, -7.0).startswith("DUNG") and f(120, 12.0).startswith("DI TIEP") and f(120, 0).startswith("TIEP TUC")
     assert f(182, -3.5).startswith("DUNG") and f(182, 12.0).startswith("TIEP TUC") and f(200, 17.5).startswith("DI TIEP")
     assert f(None, None).startswith("n/a")
+
+
+def test_scorer_refuses_candles_with_a_hole(tmp_path, monkeypatch):
+    s = importlib.util.spec_from_file_location("pg_hole", ROOT / "scripts/prospective_g2.py")
+    pg = importlib.util.module_from_spec(s)
+    s.loader.exec_module(pg)
+    monkeypatch.setattr(pg, "CACHE", tmp_path / "a")
+    monkeypatch.setattr(pg, "OLDER", tmp_path / "b")
+    t0, t1 = pd.Timestamp("2026-12-01", tz="UTC"), pd.Timestamp("2026-12-03", tz="UTC")
+    full = pd.DataFrame({"open_time": pd.date_range(t0, t1, freq="1min", inclusive="left"), "open": 1.0, "high": 1.0, "low": 1.0, "close": 1.0})
+    (tmp_path / "a").mkdir()
+    (tmp_path / "b").mkdir()
+    f = tmp_path / "a/X_1m.parquet"
+    full.iloc[600:].to_parquet(f)  # the warm-up is missing
+    with pytest.raises(RuntimeError, match="missing"):
+        pg.candles("X", t0, t1)
+    full.iloc[:700].to_parquet(tmp_path / "b/X_1m.parquet")  # overlapping older part completes it
+    assert len(pg.candles("X", t0, t1)) == len(full)
+    full.iloc[600:-300].to_parquet(f)  # stale end
+    with pytest.raises(RuntimeError, match="missing"):
+        pg.candles("X", t0, t1)
+    full.drop(range(1000, 1200)).to_parquet(f)  # hole in the middle
+    with pytest.raises(RuntimeError, match="missing"):
+        pg.candles("X", t0, t1)

@@ -1,5 +1,8 @@
 """Replay the frozen rules on 2026-10-09 .. 2026-12-23 (see PLAN.md).  score.py check | run"""
-import torch  # noqa: F401
+try:
+    import torch  # noqa: F401
+except ImportError:  # a server without torch: only the DLL load order on the research PC needs it
+    pass
 import importlib.util, json, sys, time
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path

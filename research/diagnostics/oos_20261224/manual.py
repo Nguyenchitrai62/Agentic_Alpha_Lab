@@ -1,6 +1,9 @@
 """Test 3 of PLAN.md: the app's MANUAL pipelines on 2026-10-09 .. 2026-12-23. Runs scripts/forward_trade.py itself; only the clock, the kline source (local
 1m archive) and the output folder are replaced, so nothing the app reads is touched.  manual.py <candidate,...>"""
-import torch  # noqa: F401
+try:
+    import torch  # noqa: F401
+except ImportError:  # a server without torch: only the DLL load order on the research PC needs it
+    pass
 import importlib.util, json, sys
 from datetime import datetime
 from pathlib import Path

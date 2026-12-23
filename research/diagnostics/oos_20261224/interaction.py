@@ -1,5 +1,8 @@
 """Why G2 lost more than BOOK + DIP: per-bar scale s, governor g, dip notional and dip P&L of each run (post-hoc diagnostic)."""
-import torch  # noqa
+try:
+    import torch  # noqa
+except ImportError:  # a server without torch: only the DLL load order on the research PC needs it
+    pass
 import sys, json, pandas as pd, numpy as np
 from concurrent.futures import ProcessPoolExecutor
 import score as S

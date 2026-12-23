@@ -10,19 +10,23 @@ The drawdown governor starts from 75 days of warm-up before the start date, as a
   python scripts/prospective_g2.py                                       # 2026-12-24 .. last closed 4h bar -> prospective_g2.json
   python scripts/prospective_g2.py --start 2026-10-09 --end 2026-12-23 --no-save      # check: must give -8.13 % / DD 15.17 %
 """
-import torch  # noqa: F401  (before pandas on this host)
+try:
+    import torch  # noqa: F401  (before pandas on this host; not needed on a server without it)
+except ImportError:
+    pass
 import argparse
 import importlib.util
 import json
 import sys
-from concurrent.futures import ProcessPoolExecutor
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
-CACHE = ROOT / "data/raw/binance_klines_cache"
+CACHE, OLDER = ROOT / "data/raw/binance_klines_cache", ROOT / "data/raw/binance_klines_older"
+MIN, MAX_HOLE = pd.Timedelta(minutes=1), pd.Timedelta(hours=2)
 OUT = ROOT / "artifacts/research/advisor_shadow/prospective_g2.json"
 START = pd.Timestamp("2026-12-24", tz="UTC")
 H4 = pd.Timedelta(hours=4)
@@ -36,26 +40,42 @@ def _load(name, rel):
     return m
 
 
+def candles(sym, start, end):
+    """1m candles start .. end from the shared store plus its older part. Raises on a hole: the engine would fill it silently and still
+    print a score (a missing warm-up moved the 75-day result from -8.13 to -10.04 %, 2026-12-24)."""
+    d = pd.concat([pd.read_parquet(p, columns=["open_time", "open", "high", "low", "close"])
+                   for p in (OLDER / f"{sym}_1m.parquet", CACHE / f"{sym}_1m.parquet") if p.exists()])
+    d = d.assign(open_time=pd.to_datetime(d.open_time, utc=True)).set_index("open_time").sort_index().astype(float)
+    d = d[~d.index.duplicated(keep="last")].loc[start:]
+    t = d.index[d.index < end]
+    edges = t.insert(0, start - MIN).append(pd.DatetimeIndex([end]))
+    hole = (edges[1:] - edges[:-1]).max()
+    if hole > MAX_HOLE:
+        raise RuntimeError(f"{sym}: {hole} of 1m candles missing between {start} and {end}, not scored")
+    return d
+
+
+def fetch(syms, start, end):
+    """Bring the shared store up to `end`; what it lacks at the front goes to a separate store (the live plans read the shared one often)."""
+    from agentic_alpha_lab.data.binance_usdm import fetch_klines_cached as get
+
+    def one(s):
+        get(s, "1m", (end - pd.Timedelta(days=1)).to_pydatetime(), end.to_pydatetime(), cache_dir=CACHE)
+        first = pd.to_datetime(pd.read_parquet(CACHE / f"{s}_1m.parquet", columns=["open_time"]).open_time, utc=True).min()
+        if start < first:
+            get(s, "1m", start.to_pydatetime(), (first - MIN).to_pydatetime(), cache_dir=OLDER)
+    with ThreadPoolExecutor(3) as ex:
+        list(ex.map(one, syms))
+
+
 def harness():
-    """The out-of-sample scorer, reading the 1m candles of the shared store (older archives only when the warm-up needs them)."""
+    """The out-of-sample scorer, reading 1m candles from the public-price stores."""
     sc = _load("score_oos_20261224", "research/diagnostics/oos_20261224/score.py")
     base = sc.scorer
 
     def scorer(start):
         so = base(start)
-        archive = so.load_minutes
-
-        def minutes(end):
-            new = {}
-            for s in so.SYMS:
-                k = pd.read_parquet(CACHE / f"{s}_1m.parquet", columns=["open_time", "open", "high", "low", "close"])
-                new[s] = k.assign(open_time=pd.to_datetime(k.open_time, utc=True)).set_index("open_time").sort_index().astype(float)
-            warm = start - pd.Timedelta(days=so.WARM_DAYS)
-            if warm < max(d.index[0] for d in new.values()):
-                old = archive(end)
-                new = {s: pd.concat([old[s], d]) for s, d in new.items()}
-            return {s: d[~d.index.duplicated(keep="last")].sort_index().loc[warm:] for s, d in new.items()}
-        so.load_minutes = minutes
+        so.load_minutes = lambda end: {s: candles(s, start - pd.Timedelta(days=so.WARM_DAYS), end) for s in so.SYMS}
         return so
     sc.scorer = scorer
     return sc
@@ -83,11 +103,9 @@ def _phase(args):
 
 
 def run(start, end, workers=2):
-    from agentic_alpha_lab.data.binance_usdm import fetch_klines_cached
     sc = harness()
     so = sc.scorer(start)
-    for s in so.SYMS:
-        fetch_klines_cached(s, "1m", (end - pd.Timedelta(days=1)).to_pydatetime(), end.to_pydatetime(), cache_dir=CACHE)
+    fetch(so.SYMS, start - pd.Timedelta(days=so.WARM_DAYS), end)
     w, bear = books(end, start)
     with ProcessPoolExecutor(workers) as ex:
         ph = dict(ex.map(_phase, [(k, start, end, w, {}, ROWS) for k in range(4)]))

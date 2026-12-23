@@ -1,7 +1,10 @@
 """Frozen-model member rows AS OF every 4h bar of the window (ADVISOR_ASOF). Writes ONLY members_<cand>_<k>.jsonl in this folder.
   member_replay.py update <cand>            refresh the append-only input stores once (run alone)
   member_replay.py run <cand> <k> <n>       every n-th bar starting at k; stores are not touched, so workers can run in parallel"""
-import torch  # noqa: F401  (load before pandas on this host)
+try:
+    import torch  # noqa: F401  (load before pandas on this host)
+except ImportError:  # a server without torch: only the DLL load order on the research PC needs it
+    pass
 import importlib.util, json, os, sys, time
 from pathlib import Path
 import pandas as pd

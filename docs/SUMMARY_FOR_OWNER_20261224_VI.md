@@ -61,7 +61,7 @@ Trong riêng 5 coin lớn, tôi cũng thử đánh chênh lệch giữa các c�
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\register_keepalive.ps1 -Register
 ```
-2. **Trước khi dùng tiền thật cần một máy bật 24/7** (máy nhỏ để riêng hoặc máy chủ thuê). Máy đang dùng bị tắt thường xuyên, không phù hợp để chạy bot thật.
+2. **Trước khi dùng tiền thật cần một máy bật 24/7** (máy nhỏ để riêng hoặc máy chủ thuê). Máy đang dùng bị tắt thường xuyên, không phù hợp để chạy bot thật. Đã có công cụ đóng gói và hướng dẫn chuyển máy: `docs/MAY_24_7_VI.md` (đã thử trong thư mục sạch, chưa thử trên máy khác).
 3. Nếu muốn tiến tới tiền thật: tạo khóa **testnet** Bybit rồi tự điền vào `.env` (xem `docs/TESTNET_PLAN_VI.md`), và chuẩn bị một thiết bị thứ hai cho người gác.
 4. Khi chạy thật, bắt đầu tối đa 50 % vốn, và chỉ sau khi mốc 26 tuần đạt "đi tiếp".
 

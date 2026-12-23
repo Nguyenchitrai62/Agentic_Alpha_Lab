@@ -23,7 +23,7 @@ reports/**/*.parquet
 !reports/.gitkeep
 
 # Local-only outputs (user rule 2026-09-26: commit code only; models and logs stay local)
-models/
+/models/
 *.log
 research/parallel/rounds/**/*.csv
 research/parallel/rounds/**/*.parquet
