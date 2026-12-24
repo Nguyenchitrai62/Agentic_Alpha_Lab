@@ -200,3 +200,9 @@ Mô phỏng sau phí và funding bất lợi, chưa phải tiền thật. G2 = b
 - **Một mô hình lớn: thua.** Lãi/tháng của G2 ở 4 năm chọn lựa: 6 mô hình nhỏ 5,5 %; gộp mọi dữ liệu 4,9 %; đúng một mô hình cây lớn 2,6 %; transformer 4,8 triệu tham số học trên 669 coin 1,4 %. Mô hình gộp đoán thứ hạng nhỉnh hơn nhưng kiếm ít tiền hơn, vì các mô hình nhỏ sai ở những lúc khác nhau.
 - **Bài test sát thực tế:** 75 ngày mới trên giá Bybit, đặt trễ 15 phút, khó khớp hơn, cắt lỗ bị trượt giá: G2 −11,0 % (trước báo −7,7 %). Riêng phần xu hướng +14,5 % (trước +14,9 %), riêng phần bắt đáy −12,0 %. Phần xu hướng gần như không phụ thuộc cách khớp lệnh.
 - **Dễ dùng hơn:** theo M1 chỉ cần xem trang 2 lần mỗi ngày, cách nhau 12 giờ, lãi gần như không đổi (3,41 so với 3,44 %/tháng ở năm gần nhất; +10,1 % so với +11,7 % trong 75 ngày mới).
+
+## 21. Khi tính đủ khó khăn thực tế, G2 còn bao nhiêu? (24/12, 19:15)
+- Mô phỏng lý tưởng: 5,6 %/tháng, DD 17 %. Trên giá Bybit, đặt trễ 15 phút, khó khớp hơn và cắt lỗ trượt giá: **3,8 %/tháng, DD 24 %**. Năm gần nhất 3,7 %/tháng; 75 ngày mới lỗ 11 %.
+- Bản giảm nửa cỡ bắt đáy (HD): 3,2 %/tháng, DD 16 %; năm gần nhất 3,4 %/tháng; 75 ngày mới lãi 2,4 %. Trong các tỷ lệ đã thử, đây là bản có DD dưới 20 % với năm tệ nhất cao nhất.
+- Chỉ giữ phần xu hướng: rất tốt trong 75 ngày mới nhưng yếu nhất ở 4 năm chọn lựa (1,8–3,0 %/tháng, DD 20–28 %). Không chuyển hẳn sang chỉ vì 75 ngày.
+- HD được chấm cạnh G2 trên dữ liệu mới từ 24/12. Nếu sau này dùng tiền thật thì nên bắt đầu với cỡ của HD.

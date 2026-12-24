@@ -102,7 +102,7 @@ def phase(args):
         books = cfg.get("books", books0).reindex(idx, method="ffill").fillna(0.0)[cols] * cfg.get("book", 1.0)
         kw, trade = pof.pipe_setup("v321", hist, v221, v216, idx, cols, False)
         kw.pop("sleeve_fill_size", None)
-        dip, kd = cfg.get("dip", 1.0), 1.7
+        dip, kd = cfg.get("dip", 1.0), cfg.get("kd", 1.7)
         ag = hooks[0] if cfg.get("agents") else (lambda i, a, r, f: 1.0)
         if cfg.get("agents"): kw["sleeve_tp"] = hooks[1]
         sq = cfg.get("square")  # g2conf BD rows: agent size squared x a constant fixed before the window
