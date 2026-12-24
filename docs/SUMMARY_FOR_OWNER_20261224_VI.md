@@ -89,3 +89,16 @@ Chi tiết và cách tính: `research/diagnostics/oos_20261224/REPORT.md`, `docs
 - Huấn luyện thẳng mô hình tăng/giảm trên 415 coin: đoán đúng 50–52 %, xác suất vẫn không hơn tỷ lệ nền.
 - Nâng mô hình khoảng giá (thêm BTC, giờ, cuối tuần, khối lượng): chỉ tốt hơn 0,1–0,6 %. Bản đang chạy lấy được khoảng 54 % mức cải thiện tối đa có thể có nếu biết trước độ biến động.
 - Dùng dự báo biến động để đặt độ sâu lệnh bắt đáy: 3,3 và 4,2 %/tháng so với 5,6 của G2 trên bốn năm chọn mô hình. Dự báo chính xác hơn mà lời ít hơn.
+
+## 11. Cách đặt lệnh cho người (24/12/2026)
+So 5 cách vào và chốt lệnh bằng cùng thước đo, tính cho người chỉ thức 4 trong 6 khung giờ mỗi ngày, cả danh mục đưa về mức sụt vốn 15 %. Lãi mỗi tháng trên 4 năm dùng để chọn:
+
+| Cách | Lãi/tháng | Số lệnh limit/ngày |
+|---|---|---|
+| Phiếu 4 giờ: Entry 1-2, TP 1-2, cắt lỗ chung | 2,79 % | 40 |
+| Cách cũ: hai lệnh rời | 2,60-2,61 % | 40 |
+| Phiếu giữ 24 giờ | 2,46 % | 39 |
+| Phiếu một lần mỗi ngày | 2,20 % | 9 |
+| Chỉ lệnh xu hướng, bỏ bắt đáy | 1,94 % | rất ít |
+
+Trên hai đoạn chưa dùng để chọn, phiếu 4 giờ cũng nhỉnh hơn cách cũ: 4,29 so với 3,99-4,05 (năm gần nhất) và 5,13 so với 4,77-4,83 (09/10-22/12/2026). Trang Manual đã đổi sang phiếu này cho M3, M4, M5. Mức hơn nhỏ, và lệnh bắt đáy lỗ ở mọi cách trong 75 ngày cuối.

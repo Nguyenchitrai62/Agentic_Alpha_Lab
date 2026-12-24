@@ -25,3 +25,14 @@ Choice rule: drop options with a losing year. Take the highest %/month of the H 
 | D trend orders only | 1.94 | 0.52, 1.69, 2.39, 3.18 | - | - | few |
 All six windows (F): A 2.66 / 2.75, T1 3.10, T3 2.52.
 **Chosen by the rule: T1** (highest H row; no option within 10 % of it has fewer bids). The lead over A is small (+0.18). Written before the final run; T1 and A are now scored once.
+
+## Unused periods, scored once (scales frozen on the selection years)
+| option | 2025-09-24 .. 2026-09-23: mix, DD, win of the dips | 2026-10-09 .. 12-22: mix, DD, dips alone, win |
+|---|---|---|
+| A, TP +1.0 | 4.05 %/month, 7.7, 68 % | 4.77, 5.2, -0.51, 59 % |
+| A, TP +1.5 | 3.99, 7.7, 62 % | 4.83, 5.1, -0.45, 53 % |
+| **T1 ticket 4h** | **4.29**, 8.1, 68 % | **5.13**, 5.4, -0.46, 60 % |
+| D trend orders only | 2.88, 6.9 | 4.63, 4.2 |
+**Outcome: T1 is not worse than A, so the Manual page now shows it** (M3, M4, M5: entry 1 leaves at TP1, entry 2 at TP2, one stop). It is a small gain in all three periods, no new edge: in the unseen 75 days the dips lost
+under every option and the trend book made the profit. Limits: the mix uses the G2 book with taker / maker costs as in PLAN, not the exact M5 book; sizes on the page are the plan's own; the M5 paper log still uses the old exits, so its result
+is not the ticket's. Rerun `ordstyle.py` to score the ticket on later data.

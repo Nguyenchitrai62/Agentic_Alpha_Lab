@@ -608,6 +608,8 @@ details.more > summary { padding: 12px 16px; }
 .tk-chk { display: grid; place-items: center; min-height: 32px; cursor: pointer; } .tk-chk input { width: 18px; height: 18px; accent-color: var(--accent); }
 .tk-what, .tk-c { display: flex; flex-direction: column; min-width: 0; font-variant-numeric: tabular-nums; }
 .tk-what b, .tk-c b { color: var(--text-hi); font-size: 15px; } .tk-what > span, .tk-c > span, .tk-c small { font-size: 12px; color: var(--muted); }
+.tk-l { display: grid; grid-template-columns: auto 1fr; column-gap: 8px; align-items: baseline; } .tk-l + .tk-l { margin-top: 6px; }
+.tk-l i { font-style: normal; font-size: 12px; color: var(--muted); } .tk-l small { grid-column: 1 / -1; } .tk-l > b:first-child { grid-column: 1 / -1; }
 .tk-c small.up { color: var(--up); } .tk-c small.down { color: var(--down); }
 .tk-row .copy-btn { min-height: 32px; min-width: 60px; }
 .tk-todo { font-size: 13px; } .tk-sum, .tk-empty { margin: 0; font-size: 13px; } .tk-sum b, .tk-empty b { color: var(--text-hi); }

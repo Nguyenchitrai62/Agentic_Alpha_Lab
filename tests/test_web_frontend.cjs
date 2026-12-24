@@ -607,3 +607,21 @@ test('Manual order list: live orders only, trend orders first, ticks are remembe
   ui.state.view = 'bot'; ui.renderCards();
   assert.equal(ui.$('ticketSec').hidden, true);
 });
+
+test('Manual dip ticket: entry 1-2 with TP1-2 and one stop, one row per coin; other pipelines keep the plan levels', async () => {
+  const iso = (min) => new Date(Date.now() + min * 60e3).toISOString();
+  const dip = (rung, price, extra = {}) => ({ rung, buy_limit: price, tp: price + 1, stop: 50, size_frac: 0.2, agent_size: 1, agent_tp: 1.5, active_from: iso(-60), active_until: iso(90), filled: false, ...extra });
+  const plan = (f = {}) => ({ generated_at: iso(0), decision_bar: 'bar1', next_decision: iso(100), events: [], coins: { SOLUSDT: { state: 'flat', dips: [dip(3, 97, f), dip(4, 96)] } } });  // price 100, sigma 1
+  const ui = app(async () => response(200, {}), storage(fresh));
+  ui.state.user.allowed_pipelines = ['v367']; ui.state.selectedPipeline = 'v367'; ui.state.view = 'todo'; ui.state.live.planLoading = false;
+  ui.state.live.plan = plan(); ui.renderCards();
+  let list = ui.$('tkList').innerHTML;
+  for (const x of ['Entry 1', 'Entry 2', 'TP 1', 'TP 2', 'Cắt lỗ chung', '98.00', '99.00', '88.50', '<b>0/1</b>']) assert.ok(list.includes(x), x);
+  assert.ok(/data-copy="BUY SOLUSDT LIMIT 97\.00 qty [\d.]+ SL 88\.50 TP 98\.00\nBUY SOLUSDT LIMIT 96\.00 qty [\d.]+ SL 88\.50 TP 99\.00"/.test(list));
+  assert.ok(ui.$('todoCards').innerHTML.includes('88.50') && !ui.$('todoCards').innerHTML.includes('50.00'));  // the detail cards show the same levels
+  ui.state.live.plan = plan({ filled: true }); ui.renderCards();
+  list = ui.$('tkList').innerHTML;
+  assert.ok(!list.includes('Entry 1') && list.includes('Entry 2') && ui.$('tkHold').innerHTML.includes('Entry 1: nếu trên sàn còn vị thế này'));
+  ui.state.live.plan = { ...plan(), coins: { SOLUSDT: { state: 'flat', dips: [dip(3, 97)] } } }; ui.renderCards();
+  assert.ok(ui.$('tkList').innerHTML.includes('50.00') && !ui.$('tkList').innerHTML.includes('Entry'));  // a single-bid pipeline is untouched
+});

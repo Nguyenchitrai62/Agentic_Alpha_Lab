@@ -9,11 +9,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=20261011-status" />
+  <link rel="stylesheet" href="styles.css?v=20261224-ticket" />
   <script src="config.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js" defer></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
-  <script src="app.js?v=20261224-warn" defer></script>
+  <script src="app.js?v=20261224-ticket" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -77,9 +77,11 @@
         <div id="tkList"></div>
         <div id="tkHold"></div>
         <details class="steps-d"><summary>Cách đặt trên sàn</summary>
-          <ol class="tk-how"><li>Bật Hedge mode. Với mỗi dòng: chọn coin, mở lệnh <b>Limit</b> đúng chiều MUA hoặc BÁN, nhập giá limit và khối lượng.</li>
-            <li>Bật TP/SL ngay trong lệnh đó và nhập giá chốt lời, cắt lỗ. Đặt xong thì đánh dấu ô ở đầu dòng.</li>
-            <li>Đến giờ hủy, hủy các lệnh chưa khớp rồi mở lại trang này để lấy danh sách mới.</li></ol></details>
+          <ol class="tk-how"><li>Bật Hedge mode. Mỗi Entry là một lệnh <b>Limit</b> riêng: nhập giá limit và khối lượng của Entry đó.</li>
+            <li>Bật TP/SL ngay trong lệnh. Entry 1 dùng TP 1, Entry 2 dùng TP 2, cả hai dùng chung giá cắt lỗ. Xong thì đánh dấu ô ở đầu dòng.</li>
+            <li>Đến giờ hủy: hủy Entry chưa khớp, đóng bằng market phần bắt đáy còn giữ. Sau đó mở lại trang này để lấy phiếu mới.</li>
+            <li>Lệnh xu hướng thì giữ tới khi trang báo đổi, không đóng theo giờ.</li>
+            <li>Giá chốt lời và cắt lỗ của phiếu bắt đáy khác bản đang chạy giấy, nên kết quả chạy giấy chỉ để tham khảo.</li></ol></details>
       </section>
       <details class="more" id="morePipes"><summary><span id="evidTitle">Chọn pipeline</span></summary><div class="more-body">
         <p class="muted" id="productNote"></p>

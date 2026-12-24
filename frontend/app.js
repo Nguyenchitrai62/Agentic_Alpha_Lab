@@ -466,7 +466,20 @@
   }
 
   // ---- executable trade plan (trade mode): what should be on the exchange now
-  const planOf = (sym) => state.live.plan?.coins?.[sym];
+  // MANUAL dip ticket (research/diagnostics/ordstyle T1): entry 1 / 2 are the plan's 3 / 4 sigma bids; entry 1 leaves at TP1 (-2 sigma), entry 2 at TP2
+  // (-1 sigma), one stop at -11.5 sigma. Only the exits differ from the paper runner. Every reader of the plan goes through planOf, so they all agree.
+  const ticketed = new WeakMap();
+  const asTicket = (c) => {
+    if (ticketed.has(c)) return ticketed.get(c);
+    const d = c.dips || [], a = d.find((x) => x.rung === 3), b = d.find((x) => x.rung === 4);
+    let out = c;
+    if (d.length === 2 && a && b && a.buy_limit > b.buy_limit) {
+      const sg = a.buy_limit - b.buy_limit, p = a.buy_limit + 3 * sg, sl = p - 11.5 * sg;
+      if (sl > 0) out = { ...c, dips: [{ ...a, tp: p - 2 * sg, stop: sl, agent_tp: 1, entry: 1 }, { ...b, tp: p - sg, stop: sl, agent_tp: 1, entry: 2 }] };
+    }
+    ticketed.set(c, out); return out;
+  };
+  const planOf = (sym) => { const c = state.live.plan?.coins?.[sym]; return c && product() === "manual" && !isMulti() ? asTicket(c) : c; };
   // multi-phase plans (v376 R2·4P): four clock-shifted sub-books merged into one plan; coins[sym].subs = one single-book-shaped
   // entry per sub-book, coins[sym].dips carry their phase; all weights are fractions of the TOTAL account
   const isMulti = () => !!state.live.plan?.multi_phase;
@@ -804,7 +817,7 @@
   }
   function dipOrders(dips) {
     const m = dipMultOf(planPipe());
-    return (dips || []).filter((d) => !d.filled).map((d) => ({ kind: `Bắt đáy ${d.rung}σ${m !== 1 ? " (plan ×1,7)" : ""}`, side: "BUY", price: d.buy_limit, sl: d.stop, tp: d.tp,
+    return (dips || []).filter((d) => !d.filled).map((d) => ({ kind: d.entry ? `Bắt đáy, Entry ${d.entry}` : `Bắt đáy ${d.rung}σ${m !== 1 ? " (plan ×1,7)" : ""}`, side: "BUY", price: d.buy_limit, sl: d.stop, tp: d.tp,
       w: d.size_frac * m, until: d.active_until, dip: d }));
   }
   function bookOrders(s, c) {  // one book (the single plan, or one sub-book): entry / add / reduce / close / stop move
@@ -817,7 +830,7 @@
     return out;
   }
   // ---- phiếu lệnh (MANUAL): every order to have on the exchange now, one line each; nothing else on top of the page
-  const isOpenDip = (s, d) => d.filled && !(state.live.plan?.events || []).some((e) => e.symbol === s && e.rung === d.rung
+  const isOpenDip = (s, d) => d.filled && !(!d.entry && state.live.plan?.events || []).some((e) => e.symbol === s && e.rung === d.rung
     && ["rung_tp", "rung_sl", "rung_timeout"].includes(e.kind) && Date.parse(e.t) >= Date.parse(d.active_from));
   const orderText = (s, o, l) => o.side ? `${o.side} ${s} LIMIT ${fmtPx(o.price)}${l ? " qty " + l.txt : ""}${o.sl ? " SL " + fmtPx(o.sl) : ""}${o.tp ? " TP " + fmtPx(o.tp) : ""}`
     : `${s} SL ${fmtPx(o.sl)}`;
@@ -827,15 +840,18 @@
   function tkPlaced() { try { return new Set(JSON.parse(localStorage.getItem(tkKey()) || "[]")); } catch { return new Set(); } }
   const distTxt = (s, price) => { const px = state.live.prices[s]?.c; if (!px || !price) return ""; const d = (price / px - 1) * 100;
     return `${d >= 0 ? "cao" : "thấp"} hơn giá ${Math.abs(d).toFixed(1)}%`; };
-  function tickets(now = Date.now()) {
+  function tickets(now = Date.now()) {  // one row per ticket: `lines` = its orders (entry 1 / 2 of a dip ticket, otherwise one)
     const out = [];
     for (const s of SYMS) for (const o of ordersFor(s)) {
       if (o.until && Date.parse(o.until) <= now) continue;  // expired: never shown as something to place
       const l = o.w != null && o.price ? lot(s, o.w, o.price) : null;
-      const usd = (to) => l && to ? (o.side === "BUY" ? 1 : -1) * (to - o.price) * l.q : null;
-      out.push({ s, o, l, id: `${s}|${o.kind}|${o.price ?? o.sl}`, win: usd(o.tp), loss: usd(o.sl), from: o.dip ? Date.parse(o.dip.active_from) : null,
-        rank: o.dip ? 1 : 0, skip: !!l && !l.ok, name: o.dip ? `Bắt đáy, lệnh ${(planOf(s).dips || []).indexOf(o.dip) + 1}` : o.kind });
+      const usd = (to) => l && to ? (o.side === "BUY" ? 1 : -1) * (to - o.price) * l.q : null, n = o.dip?.entry;
+      const line = { o, l, n, win: usd(o.tp), loss: usd(o.sl) }, prev = n && out.find((x) => x.s === s && x.lines[0].n);
+      if (prev) { prev.lines.push(line); continue; }
+      out.push({ s, o, id: n ? `${s}|dip` : `${s}|${o.kind}|${o.price ?? o.sl}`, lines: [line], from: o.dip ? Date.parse(o.dip.active_from) : null,
+        rank: o.dip ? 1 : 0, name: o.dip ? "Bắt đáy" : o.kind });
     }
+    for (const x of out) { x.skip = x.lines.some((i) => i.l && !i.l.ok); const sum = (k) => x.lines.reduce((v, i) => i[k] == null ? v : (v || 0) + i[k], null); x.loss = sum("loss"); }
     return out.sort((a, b) => a.skip - b.skip || a.rank - b.rank);  // trend orders first, then the dip bids coin by coin
   }
   const usdS = (x) => x == null ? "" : `${x >= 0 ? "+" : "−"}${Math.abs(x) >= 10 ? Math.abs(x).toFixed(0) : Math.abs(x).toFixed(1)} USDT`;
@@ -857,23 +873,24 @@
     const t = tickets(now), live = t.filter((x) => !x.skip), done = tkPlaced(), nDone = live.filter((x) => done.has(x.id)).length;
     const until = Math.min(...live.map((x) => x.o.until ? Date.parse(x.o.until) : Infinity)), from = Math.max(0, ...live.map((x) => x.from || 0));
     set("tkWhen", live.length && isFinite(until) ? `${from > now ? `đặt từ <b>${hhmm(from)}</b>, ` : ""}hủy nếu chưa khớp lúc <b>${hhmm(until)}</b> (còn ${leftTxt(until - now)})` : "");
-    const row = (x) => { const { s, o, l } = x, ok = done.has(x.id), dir = o.side === "BUY" ? "MUA" : "BÁN";
+    const row = (x) => { const { s, o, lines } = x, ok = done.has(x.id), dir = o.side === "BUY" ? "MUA" : "BÁN", l0 = lines[0].l;
+      const each = (f) => lines.map((i) => `<div class="tk-l">${f(i)}</div>`).join(""), no = (i, t) => i.n ? `<i>${t} ${i.n}</i>` : "";
       return `<li class="tk-row${ok ? " done" : ""}${x.skip ? " skip" : ""}">
-        <label class="tk-chk"><input type="checkbox" data-tk="${esc(x.id)}"${ok ? " checked" : ""}${x.skip ? " disabled" : ""} aria-label="Đã đặt lệnh ${esc(o.kind)} ${coin(s)}" /></label>
+        <label class="tk-chk"><input type="checkbox" data-tk="${esc(x.id)}"${ok ? " checked" : ""}${x.skip ? " disabled" : ""} aria-label="Đã đặt phiếu ${esc(x.name)} ${coin(s)}" /></label>
         <div class="tk-what"><b>${o.side ? `<span class="${o.side === "BUY" ? "up" : "down"}">${dir}</span> ` : ""}${coin(s)}</b><span>${esc(x.name)}</span></div>
-        <div class="tk-c"><span>Giá limit</span><b>${o.price ? fmtPx(o.price) : "—"}</b><small data-tk-dist="${s}" data-px="${o.price ?? ""}">${distTxt(s, o.price)}</small></div>
-        <div class="tk-c"><span>Khối lượng</span><b>${l ? `${l.txt} ${coin(s)}` : "—"}</b><small>${x.skip ? `sàn cần tối thiểu ${l.min} ${coin(s)}, bỏ qua lệnh này` : l ? `≈ ${Math.round(l.q * o.price).toLocaleString("en-US")} USDT` : ""}</small></div>
-        <div class="tk-c"><span>Chốt lời</span><b>${o.tp ? fmtPx(o.tp) : "—"}</b><small class="up">${x.skip ? "" : usdS(x.win)}</small></div>
-        <div class="tk-c"><span>Cắt lỗ</span><b>${o.sl ? fmtPx(o.sl) : "—"}</b><small class="down">${x.skip ? "" : usdS(x.loss)}</small></div>
-        <button type="button" class="btn sm copy-btn" data-copy="${esc(orderText(s, o, l))}" aria-label="Copy lệnh ${esc(o.kind)} ${coin(s)}">Copy</button></li>`; };
-    const notional = live.reduce((a, x) => a + (x.l ? x.l.q * x.o.price : 0), 0), worst = live.reduce((a, x) => a + Math.min(0, x.loss || 0), 0);
+        <div class="tk-c"><span>Giá limit</span>${each((i) => `${no(i, "Entry")}<b>${i.o.price ? fmtPx(i.o.price) : "—"}</b><small data-tk-dist="${s}" data-px="${i.o.price ?? ""}">${distTxt(s, i.o.price)}</small>`)}</div>
+        <div class="tk-c"><span>Khối lượng</span>${each((i) => `<b>${i.l ? `${i.l.txt} ${coin(s)}` : "—"}</b><small>${!x.skip && i.l ? `≈ ${Math.round(i.l.q * i.o.price).toLocaleString("en-US")} USDT` : ""}</small>`)}${x.skip ? `<small>sàn cần tối thiểu ${l0.min} ${coin(s)}, bỏ qua lệnh này</small>` : ""}</div>
+        <div class="tk-c"><span>Chốt lời</span>${each((i) => `${no(i, "TP")}<b>${i.o.tp ? fmtPx(i.o.tp) : "—"}</b><small class="up">${x.skip ? "" : usdS(i.win)}</small>`)}</div>
+        <div class="tk-c"><span>Cắt lỗ${lines.length > 1 ? " chung" : ""}</span><b>${o.sl ? fmtPx(o.sl) : "—"}</b><small class="down">${x.skip ? "" : usdS(x.loss)}</small></div>
+        <button type="button" class="btn sm copy-btn" data-copy="${esc(lines.map((i) => orderText(s, i.o, i.l)).join("\n"))}" aria-label="Copy phiếu ${esc(x.name)} ${coin(s)}">Copy</button></li>`; };
+    const notional = live.reduce((a, x) => a + x.lines.reduce((v, i) => v + (i.l ? i.l.q * i.o.price : 0), 0), 0), worst = live.reduce((a, x) => a + Math.min(0, x.loss || 0), 0);
     set("tkList", t.length ? `<div class="tk-row tk-cols" aria-hidden="true"><span></span><span>Lệnh</span><span>Giá limit</span><span>Khối lượng</span><span>Chốt lời</span><span>Cắt lỗ</span><span></span></div>
       <ul class="tk-list">${t.map(row).join("")}</ul>
-      <p class="tk-sum"><b>${nDone}/${live.length}</b> lệnh đã đặt. Nếu khớp hết: tổng vị thế ≈ ${Math.round(notional).toLocaleString("en-US")} USDT; nếu tất cả đều chạm cắt lỗ: <span class="down">${usdS(worst)}</span> (${(100 * -worst / equity()).toFixed(1)}% vốn).</p>`
+      <p class="tk-sum"><b>${nDone}/${live.length}</b> phiếu đã đặt. Nếu khớp hết: tổng vị thế ≈ ${Math.round(notional).toLocaleString("en-US")} USDT; nếu tất cả đều chạm cắt lỗ: <span class="down">${usdS(worst)}</span> (${(100 * -worst / equity()).toFixed(1)}% vốn).</p>`
       : `<p class="tk-empty"><b>Không có lệnh nào cần đặt.</b> Xem lại lúc ${isFinite(next) ? hhmm(next) : "chu kỳ 4 giờ kế tiếp"}.</p>`);
     const hold = SYMS.flatMap((s) => { const c = planOf(s), r = [];
       if (c?.state === "position" && c.position) { const p = c.position; r.push([s, p.side, p.avg_entry, p.tp, p.sl, c.order ? "Có lệnh mới ở danh sách trên" : "Giữ nguyên, không cần làm gì"]); }
-      for (const d of c?.dips || []) if (isOpenDip(s, d)) r.push([s, "LONG", d.buy_limit, d.tp, d.stop, `Bắt đáy ${d.rung}σ: đóng bằng lệnh market lúc ${hhmm(isFinite(next) ? next : Date.parse(d.active_until))} nếu chưa chạm chốt lời hoặc cắt lỗ`]);
+      for (const d of c?.dips || []) if (isOpenDip(s, d)) r.push([s, "LONG", d.buy_limit, d.tp, d.stop, `Bắt đáy${d.entry ? `, Entry ${d.entry}` : ` ${d.rung}σ`}: nếu trên sàn còn vị thế này lúc ${hhmm(Date.parse(d.active_until))} thì đóng bằng lệnh market`]);
       return r; });
     set("tkHold", hold.length ? `<h3>Đang giữ (theo kế hoạch)</h3><ul class="tk-list">${hold.map(([s, side, e, tp, sl, todo]) => `<li class="tk-row hold">
         <div class="tk-what"><b><span class="${side === "LONG" ? "up" : "down"}">${side}</span> ${coin(s)}</b></div>
