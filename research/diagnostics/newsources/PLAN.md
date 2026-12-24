@@ -16,3 +16,13 @@ the equity, at most 10 at once. O: 2 bps in, 5.5 bps out (gate); 2 + 2 and 5.5 +
 the same dates (40 draws, 95th percentile of the mean); O = names ranked at random (20 draws); W = none (sign test over weekends); N = fills shuffled within the month; F = none.
 Known weaknesses, written down now: the stock list comes from memory and Yahoo has no dead tickers (BBBYQ etc. may be missing), so level returns of long rows are flattered, long-minus-short rows less; Yahoo's open is the official auction, not a
 perp price; the stock perps exist only since 2025-12.
+
+## Results so far (selection periods)
+| id | result | verdict |
+|---|---|---|
+| O1 | gross 3.1 bps a day (random names: 95 % below 0.25), net at gate costs -0.94 %/month, Sharpe -1.9; even at 2 + 2 bps -0.21 | CLOSED: real, smaller than the fees |
+| O2 | -2.17 %/month, Sharpe -2.5 | CLOSED |
+| F1 | gross 0.98, net 0.23 %/month, Sharpe 1.27, DD 7.0, years -0.2 / -1.5 / 12.7 / 0.2 | CLOSED (2 of 4 years positive) |
+| N1 | fills after heavy news +12.2 bps, otherwise +22.6; difference -10.4, 31st percentile of shuffles, sign 3 / 1 by year. Decision time = start of the 4h window, because the stored fills carry only the exit time (deviation) | CLOSED |
+Descriptive (`shock.py`): 113 BTC shocks above 5 sigma in an hour; headlines run at 0.86x normal in the hour before, 1.25x in the hour itself, 1.75x in the hour after. No reliable continuation or reversal afterwards. News source: The Block
+(Cointelegraph's sitemap was re-stamped in August 2026, so its times are useless).

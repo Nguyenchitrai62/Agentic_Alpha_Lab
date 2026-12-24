@@ -14,10 +14,10 @@ def get(u, **p):
     return None
 def ann():
     rows = []
-    for c, n in ((48, "listing"), (161, "delisting"), (49, "news")):
+    for c, n in ((48, "listing"), (161, "delisting")):
         for p in range(1, 200):
             j = get("https://www.binance.com/bapi/composite/v1/public/cms/article/list/query", type=1, catalogId=c, pageNo=p, pageSize=50); q = (j or {}).get("data", {}).get("catalogs") or []; a = q[0]["articles"] if q else []
-            rows += [(n, x["releaseDate"], x["title"], x["code"]) for x in a]; time.sleep(.5)
+            rows += [(n, x["releaseDate"], x["title"], x["code"]) for x in a]; time.sleep(4)
             if len(a) < 50 and not a: break
         print(n, len(rows), flush=True)
     d = pd.DataFrame(rows, columns=["cat", "ms", "title", "code"]).drop_duplicates("code"); d["t"] = pd.to_datetime(d.ms, unit="ms", utc=True); d.to_parquet(O / "ann.parquet"); print(d.groupby("cat").t.agg(["size", "min", "max"]))
@@ -36,14 +36,14 @@ def yahoo():
 def one(x):
     s, on = x; rows, a = [], on
     while True:
-        j = get("https://fapi.binance.com/fapi/v1/klines", symbol=s, interval="1h", startTime=a, limit=1500); time.sleep(.3)
+        j = get("https://fapi.binance.com/fapi/v1/klines", symbol=s, interval="1h", startTime=a, limit=1500); time.sleep(1.2)
         if not j: break
         rows += j; a = j[-1][0] + 3600000
         if len(j) < 1500: break
-    f = get("https://fapi.binance.com/fapi/v1/fundingRate", symbol=s, startTime=on, limit=1000) or []; time.sleep(.5)
+    f = get("https://fapi.binance.com/fapi/v1/fundingRate", symbol=s, startTime=on, limit=1000) or []; time.sleep(1)
     k = pd.DataFrame([r[:8] for r in rows], columns=["t", "open", "high", "low", "close", "vol", "ct", "qv"]).astype(float); k["s"] = s; f = pd.DataFrame(f); return k, f
 def tradfi():
     j = [x for x in get("https://fapi.binance.com/fapi/v1/exchangeInfo")["symbols"] if x["contractType"] == "TRADIFI_PERPETUAL"]; pd.DataFrame([(x["symbol"], x["onboardDate"], x["underlyingType"]) for x in j], columns=["s", "on", "type"]).to_parquet(O / "tradfi_list.parquet")
-    with ThreadPoolExecutor(3) as p: z = list(p.map(one, [(x["symbol"], x["onboardDate"]) for x in j]))
+    with ThreadPoolExecutor(1) as p: z = list(p.map(one, [(x["symbol"], x["onboardDate"]) for x in j]))
     k = pd.concat([a for a, _ in z]); f = pd.concat([b for _, b in z if len(b)]); k["t"] = pd.to_datetime(k.t, unit="ms", utc=True); f["t"] = pd.to_datetime(f.fundingTime, unit="ms", utc=True); f["fundingRate"] = f.fundingRate.astype(float); k.to_parquet(O / "tradfi_1h.parquet"); f[["symbol", "t", "fundingRate"]].to_parquet(O / "tradfi_funding.parquet"); print(k.s.nunique(), len(k), len(f), f.groupby("symbol").t.diff().median())
 {"ann": ann, "yahoo": yahoo, "tradfi": tradfi}[sys.argv[1]]()
