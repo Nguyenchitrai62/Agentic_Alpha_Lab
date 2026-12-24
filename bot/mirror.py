@@ -698,9 +698,9 @@ def desired(plan: dict, now, equity: float, ledger: dict, budget: float = BUDGET
             if used.get(ph, 0.0) + cost > budget * caps.get(ph, 0.25) + 1e-12:
                 continue
             used[ph] = used.get(ph, 0.0) + cost
-            out[pid + "E"] = Order(pid + "E", sym, "Buy", frac * equity / lv * rk * mult * float(dip_mult), "entry", price=lv, position_idx=1, piece=pid,
+            out[pid + "E"] = Order(pid + "E", sym, "Buy", frac * equity / lv * rk * mult * float(dip_mult) * float(d.get("qty_mult", 1.0)), "entry", price=lv, position_idx=1, piece=pid,
                                    meta=dict(kind="dip", phase=ph, tp=float(d["tp"]), stop=stop_px, backstop=d.get("backstop"),
-                                             t_exit=str(bar + pd.Timedelta(hours=4)), frac=frac * mult, dist=dist))
+                                             t_exit=str(bar + pd.Timedelta(hours=4)), frac=frac * mult * float(d.get("qty_mult", 1.0)), dist=dist))
         except Exception as e:
             _emit_reject(on_reject, op="plan_reject", reason=f"dip_bid_error:{type(e).__name__}",
                          symbol=sym, phase=ph, pid=str(pid), note=str(e)[:160])

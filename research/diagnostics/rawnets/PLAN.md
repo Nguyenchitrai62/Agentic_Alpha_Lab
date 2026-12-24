@@ -86,3 +86,14 @@ Rank correlation on the majors' fills, anchors 2021-2024: 25 % of the alts 0.00 
 One difference from the research rows, chosen from the training inputs before any live result: the network only saw bids about to fill (95 % of the fills had the price within 1.8 sigma one minute before), so farther bids keep x1; the research rows used the factor on every fill. `tests/test_crash_shadow.py` rebuilds stored
 fills with the live code: same inputs.
 Not modelled in the replay: up to 25 s between a new factor and the amended order.
+
+D. NEAR (check of what the bot really does, written before its run, 2026-12-25 about 00:55 VN): SEQ's factor only where the price was within 2 sigma of the bid one minute before the fill, x1 otherwise; kd 1.2 as K12S. Reported next to K12S on the selection years and the most recent year; it replaces K12S as the quoted figure of the paper bot whatever it shows.
+
+## D, result, and a correction of the live rule
+NEAR against K12S: 4.022 vs 4.162 %/month on the selection years, 3.791 vs 3.842 in the most recent year: the 2-sigma limit gives away a third of the gain. The reason given for it was wrong: a far bid that fills is a sudden crash, the training data contain such fills (7 % with a gap above 1.5 sigma, mean result +0.47 sigma), and the research
+rows used the factor there. The bot now applies the factor to every bid as K12S does; far bids only count at normal size in the bot's budget of RESTING bids (the engine's budget counts fills), otherwise the deepest bids would be dropped in quiet markets. Restarted 2026-12-25 00:48 VN.
+
+E. HOLD: a network that decides whether an open dip is kept (registered 2026-12-25 about 01:00 VN, before any training)
+Checkpoints 15, 45 and 105 minutes after the fill, while the position is open (at most minute 234 of the bar). Input: the same 96 steps ending with the checkpoint minute, the 15 summary values with the open result in sigma in place of the distance to the bar's open, the take-profit multiple (1 or 1.5) and the time since the fill. Target:
+net result of keeping it under the rules minus net result of selling at the next minute's open (0.055 % + 2 bps), in sigma, clipped to +-6. Same 77 coins, embargo, anchors; 3 seeds, 6 epochs. Decision, fixed: sell at market when the forecast is below -0.10 sigma, otherwise keep. The engine is asked at the three checkpoints only.
+Row K12H = K12S + HOLD against K12S under the usual rule (gain >= 0.10, t >= 3, >= 3 of 4 years, worst year not lower, yearly DD not higher by more than 0.5), then the most recent year as a veto and the 75 unseen days. No other threshold, no other checkpoints.

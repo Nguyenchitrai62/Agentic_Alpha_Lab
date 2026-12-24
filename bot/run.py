@@ -125,10 +125,11 @@ def _k2_bar_of_dip(d):
 
 
 CRASH_MAX_AGE = pd.Timedelta(minutes=3)
+CRASH_NEAR = 2.0  # sigma between the price and the bid (95 % of the research fills had less than 1.8 one minute before)
 
 
 def _crash_load_map(path, now):
-    """{(sym, clock, T_ns, rung): factor} of scripts/crash_shadow.py, or ({}, reason) when the file is missing, unreadable or older than 3 minutes."""
+    """{(sym, clock, T_ns, rung): (factor, near)} of scripts/crash_shadow.py, or ({}, reason) when the file is missing, unreadable or older than 3 minutes."""
     try:
         with open(path, encoding="utf-8") as fh:
             d = json.load(fh)
@@ -139,7 +140,7 @@ def _crash_load_map(path, now):
         for r in d["rows"]:
             m = float(r["mult"])
             if m in (0.5, 1.0, 1.5):
-                out[(str(r["sym"]), int(r["clock"]), _k2_norm_T(r["T"]).value, round(float(r["rung"]), 3))] = m
+                out[(str(r["sym"]), int(r["clock"]), _k2_norm_T(r["T"]).value, round(float(r["rung"]), 3))] = (m, float(r.get("gap", 0.0)) <= CRASH_NEAR)
         return out, None
     except (OSError, ValueError, KeyError, TypeError, AttributeError) as e:
         return {}, f"{type(e).__name__}: {e}"[:200]
@@ -793,8 +794,10 @@ class Runner:
         """Plan copy with the crash network's size factor on every resting dip bid (--crash-tilt, default OFF).
 
         Re-read every cycle; the bid is amended when its factor changes. A filled piece is never touched. Missing or stale feed = x1 for
-        every bid (op=crash_missing once per bar), so the bot falls back to its normal sizes. Applied before desired(): the dip budget and
-        the gross cap count the resulting size, as in the research engine."""
+        every bid (op=crash_missing once per bar), so the bot falls back to its normal sizes.
+        The dip budget counts the resulting size of bids near the price. Far bids keep their factor on the order but count at normal size:
+        in a quiet market the network raises all of them, and the budget (which here counts resting bids, in the engine only fills) would
+        otherwise drop the deepest ones. The gross cap always counts the real size."""
         cmap, why = _crash_load_map(self.crash_tilt, now)
         if why is not None:
             bar = self._skip_bar(pd.Timestamp(now))
@@ -810,11 +813,13 @@ class Runner:
                     if bar is None or mirror.dip_pid(int(d["phase"]), _k2_norm_sym(coin), d["rung"], bar) in (led or {}):
                         continue
                     key = (_k2_norm_sym(coin), int(d["phase"]), bar.value, round(float(d["rung"]), 3))
-                    m = cmap.get(key, 1.0)
-                    size = float(d["size_frac"]) * m
+                    m, near = cmap.get(key, (1.0, True))
+                    size = float(d["size_frac"]) * (m if near else 1.0)
                 except (KeyError, TypeError, ValueError, AttributeError):
                     continue
                 d["size_frac"] = size
+                if not near:
+                    d["qty_mult"] = m
                 if self._crash_last.get(key, 1.0) != m:
                     self._crash_last[key] = m
                     self.log(dict(op="crash_mult", sym=key[0], phase=key[1], bar=str(bar), rung=key[3], mult=m))

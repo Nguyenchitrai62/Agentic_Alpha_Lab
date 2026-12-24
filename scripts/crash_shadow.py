@@ -30,7 +30,6 @@ LOG = ROOT / "artifacts/research/crash_shadow/changes.jsonl"
 SYMS = ("BNBUSDT", "BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT")
 RUNGS = (2.5, 3.0, 3.5, 4.0, 5.0)
 MIN = pd.Timedelta(minutes=1)
-REACH = 2.0  # sigma: the model only knows bids about to fill (95 % of the training fills had the price within 1.8 sigma a minute before); farther bids keep x1
 KEEP = 8 * 1440  # minutes kept in memory: 7-day volume mean + the 4 hours before
 COLS = ["open", "high", "low", "close", "q", "tk"]
 
@@ -67,9 +66,8 @@ def load_model(path=MODEL):
     return forecast, tuple(m["cut"])
 
 
-def factor(p, cut, gap=0.0):
-    """gap = distance of the price above the bid in sigma."""
-    return np.where(np.asarray(gap) > REACH, 1.0, np.where(p >= cut[1], 1.5, np.where(p <= cut[0], 0.5, 1.0)))
+def factor(p, cut):
+    return np.where(p >= cut[1], 1.5, np.where(p <= cut[0], 0.5, 1.0))
 
 
 def steps(m):
@@ -188,7 +186,7 @@ class Feed:
 
 def write(now, key, p, cut, last, gap):
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    f = factor(p, cut, gap)
+    f = factor(p, cut)
     rows = [dict(sym=s, clock=c, T=b.isoformat(), rung=RUNGS[r], mult=float(m), pred=round(float(v), 4), gap=round(float(d), 3))
             for (s, c, b, r), m, v, d in zip(key, f, p, gap)]
     tmp = OUT.with_suffix(".tmp")

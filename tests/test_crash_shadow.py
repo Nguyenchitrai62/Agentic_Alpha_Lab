@@ -24,15 +24,14 @@ def feed(path, asof, rows):
     return path
 
 
-def test_factor_only_for_bids_the_price_can_reach():
-    p, cut = np.array([-1.0, 0.0, 1.0, -1.0, 1.0]), (-0.1, 0.4)
-    assert cs.factor(p, cut, [0.5, 0.5, 0.5, 2.5, 3.0]).tolist() == [0.5, 1.0, 1.5, 1.0, 1.0]
+def test_factor_by_the_cut_points():
+    assert cs.factor(np.array([-1.0, 0.0, 1.0]), (-0.1, 0.4)).tolist() == [0.5, 1.0, 1.5]
 
 
 def test_stale_missing_or_odd_feeds_are_ignored(tmp_path):
     row = dict(sym="BTCUSDT", clock=0, T="2026-12-24T08:00:00+00:00", rung=2.5, mult=0.5)
     ok, why = _crash_load_map(feed(tmp_path / "a.json", NOW.floor("min"), [row, {**row, "rung": 3.0, "mult": 7.0}]), NOW)
-    assert why is None and list(ok.values()) == [0.5]  # a factor outside 0.5 / 1 / 1.5 is never used
+    assert why is None and list(ok.values()) == [(0.5, True)]  # a factor outside 0.5 / 1 / 1.5 is never used
     assert _crash_load_map(feed(tmp_path / "b.json", NOW - pd.Timedelta(minutes=5), [row]), NOW)[1].startswith("stale")
     assert _crash_load_map(feed(tmp_path / "c.json", NOW + pd.Timedelta(minutes=5), [row]), NOW)[1].startswith("stale")
     assert _crash_load_map(tmp_path / "none.json", NOW)[1]
@@ -98,3 +97,21 @@ def test_bot_amends_a_resting_bid_when_its_factor_changes(monkeypatch, tmp_path)
         assert len(o) == 1  # amended in place, never a second bid
         qty.append(float(o[0]["qty"]))
     assert qty[1] == pytest.approx(qty[0] * 0.5, rel=0.1) and qty[2] == pytest.approx(qty[0] * 1.5, rel=0.1)
+
+
+def test_far_bids_get_the_factor_on_the_order_but_not_in_the_budget(monkeypatch, tmp_path):
+    """Five raised bids would not fit the 26 % budget together; far from the price they must all stay on the exchange."""
+    import bot.mirror as mirror
+    now = pd.Timestamp.now(tz="UTC")
+    dips = [_dip_row(rung=k, lv=80000.0 - 500 * i, frac=0.21) for i, k in enumerate((2.5, 3.0, 3.5, 4.0, 5.0))]
+    plan = _plan({"BTCUSDT": dips})
+    bar = _k2_bar_of_dip(dips[0])
+    rows = lambda gap: [dict(sym="BTCUSDT", clock=0, T=bar.isoformat(), rung=d["rung"], mult=1.5, gap=gap) for d in dips]
+    r = _runner(monkeypatch, tmp_path, plan, MockBybitV5(), crash_tilt=str(tmp_path / "f.json"))
+    qty = {}
+    for name, gap in (("normal", None), ("far", 3.0), ("near", 1.0)):
+        feed(tmp_path / "f.json", now, rows(gap) if gap else [])
+        want = mirror.desired(r._crash_scaled_plan(plan, now, {}), now, 10000.0, {})
+        qty[name] = sorted(o.qty for o in want.values() if o.kind == "entry")
+    assert len(qty["normal"]) == len(qty["far"]) > len(qty["near"])
+    assert qty["far"] == [pytest.approx(1.5 * q) for q in qty["normal"]]
