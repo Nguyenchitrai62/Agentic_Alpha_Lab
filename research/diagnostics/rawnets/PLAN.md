@@ -107,3 +107,6 @@ The learning curve (C) says more coins no longer help; what is missing is indepe
 Added rows: ladder fills on about 30 USDT spot pairs of that time (dead ones included), fills with the bar open before 2020-03-01, built by the code of `data_crash.py`. One change only: same network, seeds, epochs, embargo, anchors; the cut points still come from the majors' training fills since 2020, as in SEQ.
 Row SEQH (kd 1.2, C2) against K12S = SEQ under the usual rule: paired gain >= 0.10 %/month with t >= 3, positive in >= 3 of 4 years, worst year not lower, yearly DD not higher by more than 0.5; then the most recent year as a veto (gain > 0, t >= 2), then a frozen model on the 75 unseen days. Rank correlation and result by fifth are
 reported next to SEQ's. This is the sixth row built on SEQ and judged on the same four years: a narrow pass would be weak evidence. No other row.
+
+G. SEQ2, a repeat of SEQ (registered 2026-12-25 about 01:55 VN, before its training): identical data and code, seeds 5-9 instead of 0-4. Question: how much of K12S's gain is the luck of its five seeds? Reported as a control for F and for K12S; |SEQ - SEQ2| is the smallest difference between two networks that means anything, so F also has to beat the
+mean of SEQ and SEQ2 by 0.10. SEQ stays the network of the paper bot whichever of the two is higher.
