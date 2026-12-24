@@ -20,3 +20,14 @@ max(0.03 % a day, actual), a short receives nothing and pays when actual funding
 Gate 1 (2021-09-24 .. 2025-09-23): net Sharpe >= 1.0, at most one losing year, |daily correlation with G2| < 0.3, net above the 95th percentile of 20 runs with labels
 shuffled within each day. The best passing row (higher worst year) is scored ONCE on 2025-09-24 .. 2026-09-23 and 2026-09-24 .. 2026-11-23. Otherwise closed.
 Reported anyway: IC per year, long and short leg separately, top-60 vs top-30 universe, costs x2 (robustness, not selectable).
+
+Before any result (2026-12-24 08:2x VN): a coin must also have traded volume on the last day (halted perps keep flat zero-volume candles). ANTUSDT (old coin) is lost: its symbol now belongs to a stock.
+
+## Outcome (2021-09-24 .. 2025-09-23): ALL THREE FAIL, the last year was never opened
+| row | %/month | Sharpe | DD % | years %/month | rank IC by year |
+|---|---|---|---|---|---|
+| RIDGE | -0.22 | -0.08 | 27.2 | -0.12, -0.03, -1.09, 0.36 | 0.04 0.10 0.04 0.11 |
+| GBM | 0.11 | 0.16 | 22.1 | 0.03, 0.54, -0.35, 0.23 | 0.06 0.09 0.05 0.10 |
+| ENS | 0.05 | 0.12 | 24.8 | 0.21, 0.50, -0.89, 0.38 | 0.05 0.10 0.05 0.11 |
+The ranks are predicted well in every year and earn nothing: the target is a median (log return over volatility), while a short of volatile coins pays for their rare
+jumps. Likely reading, not separately tested. Lesson: a rank IC is not evidence of profit. Placebo not run (gate already failed). Closed.
