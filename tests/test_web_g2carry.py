@@ -149,7 +149,7 @@ def test_frontend_g2c_strings():
     assert "plan ×1,7" in app or "× 1,7" in app or "1.7" in app
     assert "corr-size" in app and "dip-gross-cap" in app and "bear-book" in app
     assert "paper_d17bfg2c" in app
-    assert "3,7" in app and "FINAL_REPORT_VI" in app  # honest MANUAL estimate note
+    assert "chỉ đạt khoảng 3%/tháng" in app and "FINAL_REPORT_VI" in app  # honest MANUAL estimate note (four clocks, research/diagnostics/manual4c)
 
 
 def test_older_order_without_g2c_appends_instead_of_400(backend):
