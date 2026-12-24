@@ -14,3 +14,14 @@ Execution: 1m candles, bids live from minute 16, fill only when the price trades
 Mix = 0.75 x book (4-clock mean of the G2 book) + dips scaled so that every dip option alone has the drawdown of A alone; then the whole mix scaled to a 15 % drawdown. Compared on %/month, 2021-09-24 .. 2025-09-23.
 Choice rule: drop options with a losing year. Take the highest %/month of the H rows; an option within 10 % (relative) of it with fewer orders per day is preferred. The winner and A are then scored ONCE on 2025-09-24 .. 2026-09-23 and on
 2026-10-09 .. 12-22. The page changes only if the winner is not worse than A on the most recent year.
+
+## Selection years (2021-09-24 .. 2025-09-23), whole mix at 15 % drawdown
+| option (H = awake 4 of 6 windows) | mix %/month | years | dips alone %/month, DD | win | bids to place per day |
+|---|---|---|---|---|---|
+| A current, TP +1.0 / +1.5 | 2.61 / 2.60 | 0.34, 2.27, 3.54, 4.34 / 0.31, 2.21, 3.61, 4.31 | 0.25, 4.8 / 0.30, 6.0 | 74 / 68 % | 40 |
+| **T1 ticket 4h** | **2.79** | 0.35, 2.34, 3.99, 4.55 | 0.33, 5.7 | 74 % | 40 (20 tickets) |
+| T3 ticket 24h | 2.46 | 0.34, 2.05, 3.31, 4.17 | 0.34, 7.4 | 80 % | 39 |
+| T2 ticket once a day | 2.20 | 0.41, 2.19, 2.60, 3.63 | 0.43, 12.7 | 78 % | 9 (5 tickets) |
+| D trend orders only | 1.94 | 0.52, 1.69, 2.39, 3.18 | - | - | few |
+All six windows (F): A 2.66 / 2.75, T1 3.10, T3 2.52.
+**Chosen by the rule: T1** (highest H row; no option within 10 % of it has fewer bids). The lead over A is small (+0.18). Written before the final run; T1 and A are now scored once.
