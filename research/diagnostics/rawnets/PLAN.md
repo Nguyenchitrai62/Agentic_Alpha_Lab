@@ -22,3 +22,10 @@ As `adaptmem`: paired gain over K12C >= 0.10 %/month with t >= 3, positive in >=
 FLOW closed (rank correlation -0.11, 0.03, 0.06, 0.10: it needs more years of data than exist). GBM fails on the worst year. SEQ passes every condition. Rank correlation of SEQ with the result of the majors' fills: 0.16, 0.37, 0.35, 0.35 (GBM 0.06, 0.16, 0.26, 0.27).
 `leakcheck.py`: 75 random fills of three coins, every input rebuilt from candles that stop at the minute before the fill: largest difference 0.008 (16-bit rounding).
 Next: the most recent year for SEQ as a veto (gain > 0, t >= 2).
+
+## Most recent year (veto): SEQ passes
+K12C 3.652 -> SEQ 3.842 %/month, gain +0.189, t 12.7, better in 5 of 5; yearly DD 12.0 -> 12.4, full path 16.0 -> 15.1.
+
+## 75 unseen days, written before the frozen model is trained (2026-12-24 about 22:20 VN)
+One frozen SEQ: same network, 5 seeds, all fills with exits at least 7 days before 2026-09-24; cut points from its training rows. Majors' fills of 2026-10-09 .. 12-22 are built by the same code from public candles. One run of `scorecard/realistic.py` conditions BOT: K12C against K12C + SEQ. It decides nothing alone (75 days are
+short, and K12C itself was seen there); reported as it comes. SEQ becomes the paper candidate unless it lowers the return by more than 2 points or raises the drawdown by more than 2 points there.
