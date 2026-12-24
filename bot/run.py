@@ -26,6 +26,7 @@ if __name__ == "__main__":  # the maths library reserves about 480 MB per bot fo
 import pandas as pd  # noqa: E402
 
 from bot import mirror
+from bot.atomic import write_atomic
 from bot import carry as carry_mod
 from bot import risk_guard
 from bot.bybit_v5 import (
@@ -1636,7 +1637,7 @@ class Runner:
         except Exception:
             pass
         try:
-            self.state_f.write_text(json.dumps(self.state, indent=1, default=str))
+            write_atomic(self.state_f, json.dumps(self.state, indent=1, default=str))
         except Exception:
             pass
         if self.mode == "paper":
@@ -1664,7 +1665,7 @@ class Runner:
         except Exception:
             pass
         try:
-            self.state_f.write_text(json.dumps(self.state, indent=1, default=str))
+            write_atomic(self.state_f, json.dumps(self.state, indent=1, default=str))
         except Exception:
             pass
         try:

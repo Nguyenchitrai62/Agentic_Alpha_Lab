@@ -29,6 +29,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from bot.atomic import write_atomic
 from bot.bybit_v5 import cached_1m_rows
 
 MAKER, TAKER, FUNDING = 0.0002, 0.00055, 0.0001
@@ -47,7 +48,7 @@ class PaperExchange:
     # ---- persistence ---------------------------------------------------------------------------------------------------------
     def save(self):
         self.s["execs"] = self.s["execs"][-2000:]
-        self.path.write_text(json.dumps(self.s, indent=1))
+        write_atomic(self.path, json.dumps(self.s, indent=1))
 
     # ---- Bybit-like interface ------------------------------------------------------------------------------------------------
     def instruments(self, symbols):

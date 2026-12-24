@@ -179,8 +179,10 @@ def check_dir(d: Path, plan: dict | None, now: datetime, interval: float) -> dic
     sp = d / "state.json"
     if sp.exists():
         mt = datetime.fromtimestamp(sp.stat().st_mtime, tz=timezone.utc)
-        if mt <= now:  # ignore when an explicit --now lies before the file write (tests / replays)
-            times.append(mt)
+        # a write just after `now` was taken is the freshest heartbeat (ignoring it raised a false CRITICAL, 2026-12-24);
+        # only an explicit --now long before the write (tests / replays) is skipped
+        if (mt - now).total_seconds() < 300:
+            times.append(min(mt, now))
     last_t = max(times) if times else None
     rep["last_cycle"] = last_t.isoformat() if last_t else None
     age_s = (now - last_t).total_seconds() if last_t else None
