@@ -13,3 +13,11 @@ position is changed only when the target differs by more than 20 % of the full-s
 Costs: 0.055 % + 0.05 % slippage per side; longs pay max(0.03 % a day, actual funding), shorts receive nothing and pay when funding is negative.
 Gate on 2021-09-24 .. 2025-09-23: (a) net Sharpe >= 1.0; (b) at most one losing year; (c) G2 + 0.5 x sleeve beats G2 scaled by a constant to the same drawdown, in %/month over the four years and in the
 worst year. Best passing row (higher worst year of the combination) is scored ONCE on 2025-09-24 .. 2026-09-23, then on 2026-09-24 .. 2026-11-23. Otherwise closed.
+
+## Outcome (2021-09-24 .. 2025-09-23): ALL ROWS FAIL, the last year was never opened
+| row | %/month | Sharpe | DD % | years %/month | G2 + 0.5 x row | G2 scaled to the same DD |
+|---|---|---|---|---|---|---|
+| T1 | -0.08 | 0.06 | 28.5 | 0.40, -0.37, 0.48, -0.81 | 5.36 | 5.74 |
+| T2 | 0.23 | 0.23 | 38.9 | -2.89, 0.41, 2.52, 0.93 | 5.51 | 7.04 |
+| T3 | -0.07 | 0.07 | 31.3 | -0.76, -0.70, 1.35, -0.14 | 5.35 | 6.62 |
+Control on the 5 majors (not selectable): T1 0.08, T2 1.64 (Sharpe 0.91, one losing year), T3 0.67; none beats scaled G2. Breadth does not help: alts trend worse than majors. Closed.
