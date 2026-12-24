@@ -272,3 +272,9 @@ Mô phỏng sau phí và funding bất lợi, chưa phải tiền thật. G2 = b
 | G2S + carry | 4,9 % (trước ghi 5,0) | 4,0 % | 4,7 % | 18 % |
 
 - Học thêm 505 ngày có cú sập từ 2017–2019: đoán khá hơn cho năm 2021 nhưng không ra thêm tiền. Loại.
+
+## 31. Phần xu hướng có phải may mắn không? Không (25/12, 5:35)
+- Sáu mô hình của phần xu hướng luôn dùng một hạt giống ngẫu nhiên. Đã huấn luyện lại tất cả với 5 hạt giống khác, trên Kaggle.
+- Lãi/tháng của K12S (điều kiện thực tế, chưa có carry): 4 năm chọn lựa 4,16 % với bản đang dùng, trung bình 4,10 % với 5 bản mới (3,9–4,3). Năm gần nhất 3,84 % so với 3,89 % (3,8–4,1). Không bản nào có năm lỗ, DD cao nhất 17 %.
+- Lấy trung bình dự báo của 5 bản: 3,99 %, không tốt hơn. Loại.
+- Kỳ vọng trung thực của K12S sau khi trừ mọi phần may mắn khi huấn luyện: khoảng 4,0 %/tháng ở 4 năm chọn lựa, 3,9 % ở năm gần nhất.
