@@ -48,3 +48,20 @@ M5 by clock without noise: 6.03 / 2.32 / 4.28 / 3.71 %/month, DD 18.0 / 33.2 / 2
 One finalist, BD85 (book |w|^1.5 x 0.85, dips agent squared). It is an interpolation after two looks at the selection years, so passing them is necessary but proves little. Control REF85 = G2 with book x0.85. No other factor will be tried.
 Candidate for paper only if ALL hold: (1) the rule of round 1 on the selection years; (2) better than REF85 there; (3) most recent year: gain > 0 with t >= 2 and DD not above REF by more than 0.5; (4) 75 unseen days (2026-10-09 .. 12-22, frozen replay, one run): return not lower and DD not higher than G2 by
 more than 0.5 point each.
+
+## Result of the final check: CLOSED
+| row | selection years | most recent year | 75 unseen days (with the deployed dip agents) |
+|---|---|---|---|
+| REF (G2) | 5.519, worst 2.640, DD 17.15 | 4.557, DD 12.83 | -7.67 %, DD 15.71 |
+| REF85 | +0.285 (t 15.6) | -0.432 (t -13.8) | -10.85 %, DD 17.15 |
+| BD85 | +0.661 (t 14.2), worst 2.666, DD 17.04 | **-0.731 (t -12.0)**, DD 14.07 | **-13.91 %**, DD 17.74 |
+BD85 passes the selection years and fails both unseen sets clearly. The present proportional sizing stays. A t of 14 over noise draws says nothing about other years: three looks at the selection years were enough to find a slope that does not travel.
+What stands: equal sizes lose 1.09 %/month (selection years), so size must follow confidence, in proportion.
+
+## Side finding: the scorer of new data left out the dip agents
+`score.py` / `prospective_g2.py` gave every dip bid size x1 and the default take-profit, while the deployed plan uses the frozen v321 agents. Fixed 2026-12-24 16:40 VN, before any trade had been scored from the start date; the agents now used equal the live plans on 100 of 100 bids.
+75 days: G2 -8.13 % / DD 15.17 -> -7.67 % / 15.71; C2 -8.19 / 16.96 -> -6.96 / 17.11; dips alone -9.67 -> -10.22. The reading (WARNING) does not change.
+
+## Page
+Trend orders carry a label from the size the model asked for: strong >= 20 % of equity, medium 10-20 %, weak below. Stronger groups were better in 3 of 4 selection years (the display rule); most recent year +2.72 / +2.46 / +0.61 % per trade. Dip bids show the agent's size factor only, no claim: in the most recent year x1.5
+bids did worse than x1 (+0.09 vs +0.45 %).

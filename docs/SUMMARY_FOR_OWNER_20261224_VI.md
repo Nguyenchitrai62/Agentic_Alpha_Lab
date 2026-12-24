@@ -168,3 +168,12 @@ Quy tắc mới của chủ dự án: chỉ giao dịch crypto; cổ phiếu, v�
 - D1 (chỉnh theo tỷ trọng biến động giảm): hơn 0,18 ở 4 năm chọn lựa nhưng kém 0,06 ở năm gần nhất. Loại.
 - Trong 75 ngày dữ liệu mới, C2 không giúp gì: −8,19 % so với −8,13 % của G2, sụt giảm sâu hơn (16,96 % so với 15,17 %).
 - Bảng chấm dữ liệu mới từ 24/12 nay có thêm dòng C2 cạnh G2, tính cả giờ máy tắt.
+
+## 18. Khối lượng theo độ tin cậy (24/12, buổi chiều, theo góp ý của bạn)
+- Hệ thống đã làm đúng ý này: mỗi tín hiệu kèm sẵn khối lượng, mạnh thì nhiều, yếu thì ít, quá yếu thì không có lệnh. Nếu vào mọi lệnh cùng cỡ, G2 mất khoảng 1,1 %/tháng.
+- Trong mô phỏng 2021–2025 của M5, lệnh xu hướng có tín hiệu mạnh lãi trung bình 4,6 % mỗi lệnh, vừa 2,0 %, yếu 0,2 %. Lệnh yếu chiếm 74 % số lệnh nhưng chỉ 9 % lợi nhuận.
+- Nghiêng mạnh hơn nữa về tín hiệu mạnh: tốt hơn 0,66 %/tháng ở 4 năm chọn lựa, nhưng kém 0,73 ở năm gần nhất và lỗ 13,9 % trong 75 ngày mới (G2 lỗ 7,7 %). Loại.
+- Bỏ hẳn tín hiệu yếu trên Manual: ít hơn 47 % lệnh xu hướng, lãi gần như giữ nguyên (−0,07 %/tháng), nhưng năm tệ nhất kém hơn 0,25 và sụt giảm sâu hơn 0,8 điểm. Không áp dụng.
+- Trang Manual nay ghi độ mạnh cạnh mỗi lệnh và ghi rõ coin nào không vào lệnh vì tín hiệu quá yếu.
+- Sửa lỗi bảng chấm dữ liệu mới: trước đây thiếu mô hình chọn cỡ lệnh dip mà bot đang dùng. Sửa xong, 75 ngày mới của G2 là −7,67 % (trước ghi −8,13 %), sụt giảm 15,71 %.
+- M5 phụ thuộc nhiều vào khung giờ: khung trên trang đạt 6,0 %/tháng ở 4 năm chọn lựa, ba khung lệch 1–3 giờ chỉ đạt 2,3 / 4,3 / 3,7. Con số của M5 trên trang vì vậy là phía may mắn.

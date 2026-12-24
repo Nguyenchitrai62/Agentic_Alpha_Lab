@@ -598,6 +598,11 @@ test('Manual order list: live orders only, trend orders first, ticks are remembe
   assert.ok(list.indexOf('BÁN</span> SOL') > 0 && list.indexOf('BÁN</span> SOL') < list.indexOf('MUA</span> ETH'));  // trend order before the dip bids
   assert.ok(!list.includes('96.00') && list.includes('bỏ qua lệnh này') && list.includes('<b>0/2</b>'));  // expired bid gone, BTC below the exchange minimum
   assert.ok(list.includes('+54 USDT') && list.includes('−27 USDT'));  // short 2.7 SOL: 20 down = profit, 10 up = loss
+  assert.ok(list.includes('Tín hiệu mạnh') && !list.includes('Không vào lệnh xu hướng'));  // 0.3 of equity = strong; no target weights in this plan
+  const p2 = make(); p2.coins.SOLUSDT.order.weight = 0.11; p2.policy = { book_mult: 0.75 };  // the grade uses the size before the pipeline's own multiplier
+  p2.coins.ETHUSDT = { state: 'flat', target_weight: -0.03, dips: [dip(3, { agent_size: 1.5 })] }; p2.coins.BTCUSDT.target_weight = 0; ui.state.live.plan = p2; ui.renderCards();
+  assert.ok(ui.$('tkList').innerHTML.includes('Tín hiệu vừa') && ui.$('tkList').innerHTML.includes('Cỡ ×1,5') && ui.$('tkList').innerHTML.includes('ETH (tín hiệu quá yếu); BTC (không có tín hiệu)'));
+  ui.state.live.plan = make(); ui.renderCards();
   const hold = ui.$('tkHold').innerHTML;
   assert.ok(hold.includes('XRP') && !hold.includes('BNB') && hold.includes('đóng bằng lệnh market'));  // BNB already took profit
   ui.$('tkList').onchange({ target: { dataset: { tk: 'SOLUSDT|Vào lệnh xu hướng|110' }, checked: true } });

@@ -62,6 +62,25 @@ def feeds():
     return out
 
 
+def agent_hooks(shift, idx, cols, live0, M):
+    """Size and take-profit of every dip bid from the frozen v321 agents, as the deployed plan (added 2026-12-24: the first replays left them out).
+    State = shifted bar opens (200 days of 1h klines) + 1m candles; bars before the window get 1.0."""
+    sys.path.insert(0, str(ROOT / "src"))
+    from agentic_alpha_lab.data.binance_usdm import fetch_klines_cached
+    fp, ft = _load(f"ftp{shift}", ROOT / "scripts/forward_trade_phase.py"), _load(f"ft{shift}", ROOT / "scripts/forward_trade.py")
+    end = max(m.index[-1] for m in M.values()) + pd.Timedelta(minutes=1); k1h = {}
+    for s in fp.SYMS:
+        h = fetch_klines_cached(s, "1h", (live0 - fp.OPEN_HISTORY).to_pydatetime(), end.to_pydatetime(), cache_dir=ROOT / "data/raw/binance_klines_cache")
+        h["open_time"] = pd.to_datetime(h["open_time"], utc=True)
+        k1h[s] = h.drop_duplicates("open_time").set_index("open_time")[["open"]].astype(float)
+    k1 = {s: M[s][M[s].index >= live0 - fp.K1_HISTORY][["open", "high", "low", "close"]].astype(float) for s in fp.SYMS}
+    opens, _ = fp.merge_opens(fp.opens_from_hours(k1h, shift), fp.opens_from_minutes(k1, shift))
+    opens = opens[opens.index < end]
+    size, tp, _ = ft.g2_hooks(idx, fp.phase_floor(end - pd.Timedelta(minutes=1), shift), live0, end, "v321_r2_dip_agents", market=(opens, k1))
+    pos = {a: list(fp.SYMS).index(c) for a, c in enumerate(cols)}
+    return lambda i, a, r, f: size(i, pos[a], r, f), lambda i, a, r, f: tp(i, pos[a], r, f)
+
+
 def phase(args):
     shift, start, end, books0, fd, rows = args
     so = scorer(start); syms = so.SYMS
@@ -78,11 +97,15 @@ def phase(args):
     grid = pd.date_range(w0.floor("4h") + pd.Timedelta(hours=shift), live1 + H4, freq="4h")
     opens, prep = pof.prep_idx(M, grid, shift, syms)
     idx, cols = prep["idx"], list(prep["cols"]); O, C, sg = prep["O"], prep["C"], prep["sig4"]
+    hooks = agent_hooks(shift, idx, cols, live0, M) if any(c.get("agents") for c in rows.values()) else None
     for name, cfg in rows.items():
-        books = books0.reindex(idx, method="ffill").fillna(0.0)[cols] * cfg.get("book", 1.0)
+        books = cfg.get("books", books0).reindex(idx, method="ffill").fillna(0.0)[cols] * cfg.get("book", 1.0)
         kw, trade = pof.pipe_setup("v321", hist, v221, v216, idx, cols, False)
         kw.pop("sleeve_fill_size", None)
         dip, kd = cfg.get("dip", 1.0), 1.7
+        ag = hooks[0] if cfg.get("agents") else (lambda i, a, r, f: 1.0)
+        if cfg.get("agents"): kw["sleeve_tp"] = hooks[1]
+        sq = cfg.get("square")  # g2conf BD rows: agent size squared x a constant fixed before the window
         kw["sleeve_risk_budget"] = kw.get("sleeve_risk_budget", 0.26) * kd; kw["risk_mult"] = lambda i, e: 1.0; kw["sleeve_gross_cap"] = 2.0
         fm = fd.get(cfg.get("feed"), {}); const = cfg.get("const", 1.0); miss = set()
 
@@ -93,7 +116,9 @@ def phase(args):
                     n += float(C[i, m, b]) <= float(O[i, 0, b]) * (1 - 2.5 * float(sg[i][b]))
             k = (cols[a], shift, idx[i] + H4)
             if fm and k not in fm and idx[i] + H4 >= live0: miss.add(k)
-            return dip * (1.0 / (1 + n)) * kd * const * fm.get(k, 1.0)
+            z = ag(i, a, r, f)
+            if sq: z = z * z * sq
+            return z * dip * (1.0 / (1 + n)) * kd * const * fm.get(k, 1.0)
 
         kw["sleeve_fill_size"] = size; ev = []
         eu.simulate(books, opens, prep, trade=trade, win_start=5, events=ev, **kw)

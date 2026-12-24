@@ -853,6 +853,17 @@
     for (const x of out) { x.skip = x.lines.some((i) => i.l && !i.l.ok); const sum = (k) => x.lines.reduce((v, i) => i[k] == null ? v : (v || 0) + i[k], null); x.loss = sum("loss"); }
     return out.sort((a, b) => a.skip - b.skip || a.rank - b.rank);  // trend orders first, then the dip bids coin by coin
   }
+  // signal strength of a new trend order = the size the model asked for (share of equity, before the pipeline's own multiplier); the amount already
+  // follows it. Average result per order in the 2021-2025 replay: strong +4.6 %, medium +2.0 %, weak +0.2 % (research/diagnostics/g2conf)
+  const signalOf = (o) => { if (o.kind !== "Vào lệnh xu hướng" || !o.w) return ""; const w = Math.abs(o.w) / (state.live.plan?.policy?.book_mult || 1);
+    const [cls, t] = w >= .2 ? ["hi", "Tín hiệu mạnh"] : w >= .1 ? ["mid", "Tín hiệu vừa"] : ["lo", "Tín hiệu yếu"]; return `<em class="tk-sig ${cls}">${t}</em>`; };
+  const dipSize = (lines) => { const v = [...new Set(lines.map((i) => i.o.dip?.agent_size).filter((x) => x != null))]; return v.length && !(v.length === 1 && v[0] === 1)
+    ? `<em class="tk-sig">Cỡ ${lines.map((i) => `×${String(i.o.dip.agent_size).replace(".", ",")}`).join(" / ")}</em>` : ""; };
+  function quietCoins() {  // coins without a trend order: no signal, or one too weak to trade
+    const weak = [], none = [];
+    for (const s of SYMS) { const c = planOf(s); if (!c || c.state !== "flat" || c.target_weight == null) continue; (Math.abs(c.target_weight) >= .004 ? weak : none).push(coin(s)); }
+    return weak.length || none.length ? `<p class="tk-quiet">Không vào lệnh xu hướng: ${[weak.length ? `${weak.join(", ")} (tín hiệu quá yếu)` : "", none.length ? `${none.join(", ")} (không có tín hiệu)` : ""].filter(Boolean).join("; ")}.</p>` : "";
+  }
   const usdS = (x) => x == null ? "" : `${x >= 0 ? "+" : "−"}${Math.abs(x) >= 10 ? Math.abs(x).toFixed(0) : Math.abs(x).toFixed(1)} USDT`;
   function renderTickets() {
     const sec = $("ticketSec"); if (!sec) return;
@@ -876,17 +887,17 @@
       const each = (f) => lines.map((i) => `<div class="tk-l">${f(i)}</div>`).join(""), no = (i, t) => i.n ? `<i>${t} ${i.n}</i>` : "";
       return `<li class="tk-row${ok ? " done" : ""}${x.skip ? " skip" : ""}">
         <label class="tk-chk"><input type="checkbox" data-tk="${esc(x.id)}"${ok ? " checked" : ""}${x.skip ? " disabled" : ""} aria-label="Đã đặt phiếu ${esc(x.name)} ${coin(s)}" /></label>
-        <div class="tk-what"><b>${o.side ? `<span class="${o.side === "BUY" ? "up" : "down"}">${dir}</span> ` : ""}${coin(s)}</b><span>${esc(x.name)}</span></div>
+        <div class="tk-what"><b>${o.side ? `<span class="${o.side === "BUY" ? "up" : "down"}">${dir}</span> ` : ""}${coin(s)}</b><span>${esc(x.name)}</span>${signalOf(o)}${o.dip ? dipSize(lines) : ""}</div>
         <div class="tk-c"><span>Giá limit</span>${each((i) => `${no(i, "Entry")}<b>${i.o.price ? fmtPx(i.o.price) : "—"}</b><small data-tk-dist="${s}" data-px="${i.o.price ?? ""}">${distTxt(s, i.o.price)}</small>`)}</div>
         <div class="tk-c"><span>Khối lượng</span>${each((i) => `<b>${i.l ? `${i.l.txt} ${coin(s)}` : "—"}</b><small>${!x.skip && i.l ? `≈ ${Math.round(i.l.q * i.o.price).toLocaleString("en-US")} USDT` : ""}</small>`)}${x.skip ? `<small>sàn cần tối thiểu ${l0.min} ${coin(s)}, bỏ qua lệnh này</small>` : ""}</div>
         <div class="tk-c"><span>Chốt lời</span>${each((i) => `${no(i, "TP")}<b>${i.o.tp ? fmtPx(i.o.tp) : "—"}</b><small class="up">${x.skip ? "" : usdS(i.win)}</small>`)}</div>
         <div class="tk-c"><span>Cắt lỗ</span>${each((i) => `${no(i, "SL")}<b>${i.o.sl ? fmtPx(i.o.sl) : "—"}</b><small class="down">${x.skip ? "" : usdS(i.loss)}</small>`)}</div>
         <button type="button" class="btn sm copy-btn" data-copy="${esc(lines.map((i) => orderText(s, i.o, i.l)).join("\n"))}" aria-label="Copy phiếu ${esc(x.name)} ${coin(s)}">Copy</button></li>`; };
     const notional = live.reduce((a, x) => a + x.lines.reduce((v, i) => v + (i.l ? i.l.q * i.o.price : 0), 0), 0), worst = live.reduce((a, x) => a + Math.min(0, x.loss || 0), 0);
-    set("tkList", t.length ? `<div class="tk-row tk-cols" aria-hidden="true"><span></span><span>Lệnh</span><span>Giá limit</span><span>Khối lượng</span><span>Chốt lời</span><span>Cắt lỗ</span><span></span></div>
+    set("tkList", (t.length ? `<div class="tk-row tk-cols" aria-hidden="true"><span></span><span>Lệnh</span><span>Giá limit</span><span>Khối lượng</span><span>Chốt lời</span><span>Cắt lỗ</span><span></span></div>
       <ul class="tk-list">${t.map(row).join("")}</ul>
       <p class="tk-sum"><b>${nDone}/${live.length}</b> phiếu đã đặt. Nếu khớp hết: tổng vị thế ≈ ${Math.round(notional).toLocaleString("en-US")} USDT; nếu tất cả đều chạm cắt lỗ: <span class="down">${usdS(worst)}</span> (${(100 * -worst / equity()).toFixed(1)}% vốn).${manualPlan()?.cut < 1 ? ` Khối lượng bắt đáy đã giảm còn ${Math.round(100 * manualPlan().cut)}% so với kế hoạch gốc để giới hạn khoản lỗ này.` : ""}</p>`
-      : `<p class="tk-empty"><b>Không có lệnh nào cần đặt.</b> Xem lại lúc ${isFinite(next) ? hhmm(next) : "chu kỳ 4 giờ kế tiếp"}.</p>`);
+      : `<p class="tk-empty"><b>Không có lệnh nào cần đặt.</b> Xem lại lúc ${isFinite(next) ? hhmm(next) : "chu kỳ 4 giờ kế tiếp"}.</p>`) + (isMulti() ? "" : quietCoins()));
     const hold = SYMS.flatMap((s) => { const c = planOf(s), r = [];
       if (c?.state === "position" && c.position) { const p = c.position; r.push([s, p.side, p.avg_entry, p.tp, p.sl, c.order ? "Có lệnh mới ở danh sách trên" : "Giữ nguyên, không cần làm gì"]); }
       for (const d of c?.dips || []) if (isOpenDip(s, d)) r.push([s, "LONG", d.buy_limit, d.tp, d.stop, `Bắt đáy${d.entry ? `, Entry ${d.entry}` : ` ${d.rung}σ`}: nếu trên sàn còn vị thế này lúc ${hhmm(Date.parse(d.active_until))} thì đóng bằng lệnh market`]);

@@ -8,7 +8,7 @@ only the check of the execution, not the source of the evidence. A replay, not l
 Rules = research/diagnostics/oos_20261224/score.py (4 clocks, gate costs, fills from minute 5, stop first, adverse funding, bear rule).
 The drawdown governor starts from 75 days of warm-up before the start date, as a real account that follows the plan.
   python scripts/prospective_g2.py                                       # 2026-12-24 .. last closed 4h bar -> prospective_g2.json
-  python scripts/prospective_g2.py --start 2026-10-09 --end 2026-12-23 --no-save      # check: must give -8.13 % / DD 15.17 %
+  python scripts/prospective_g2.py --start 2026-10-09 --end 2026-12-23 --no-save      # check: must give -7.67 % / DD 15.71 %
 """
 try:
     import torch  # noqa: F401  (before pandas on this host; not needed on a server without it)
@@ -31,10 +31,12 @@ MIN, MAX_HOLE = pd.Timedelta(minutes=1), pd.Timedelta(hours=2)
 OUT = ROOT / "artifacts/research/advisor_shadow/prospective_g2.json"
 START = pd.Timestamp("2026-12-24", tz="UTC")
 H4 = pd.Timedelta(hours=4)
-ROWS = {"G2": {}, "BOOK": {"dip": 0.0}, "DIP": {"book": 0.0}}
+# agents = the frozen size / take-profit models of the dip bids, as in the deployed plan. Missing here until 2026-12-24 16:40 VN (no trade had been scored
+# from the start date yet); with them the 75-day check gives -7.67 % / DD 15.71 % instead of -8.13 % / 15.17 %.
+ROWS = {"G2": {"agents": True}, "BOOK": {"dip": 0.0}, "DIP": {"book": 0.0, "agents": True}}
 # C2 = G2 with the frozen Chronos dip-size tilt: the only tilt that beat G2 beyond engine noise on the selection years AND the most recent year
 # (research/diagnostics/g2noise, 2026-12-24). Scored next to G2; the go / stop decision stays on G2.
-C2_ROW = {"C2": {"feed": "c2"}}
+C2_ROW = {"C2": {"feed": "c2", "agents": True}}
 C2_LIVE = ROOT / "artifacts/research/chronos_shadow/chronos_features_live.parquet"
 C2_FILL = ROOT / "artifacts/research/chronos_shadow/chronos_features_backfill.parquet"
 
