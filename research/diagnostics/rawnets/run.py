@@ -79,7 +79,7 @@ def bybit_minutes(M):
     return out
 
 
-SPLIT = {k: (1., 1.2) for k in ("K12C", "FLOW_20", "FLOW_50", "SEQ", "GBM", "SHUF", "MEAN")}
+SPLIT = {k: (1., 1.2) for k in ("K12C", "FLOW_20", "FLOW_50", "SEQ", "GBM", "SHUF", "MEAN", "TP")} | {"K15S": (1., 1.5), "G2S": (1., 1.7)}
 
 
 def member_books(kind, eu, opens, std, bear, idx):
@@ -96,6 +96,12 @@ def crash_mult(kind, shift, cols):
         if kind == "SHUF":  # timing control: the same factors, whole days swapped at random inside the year (same swap on every clock)
             dd = z["T"][k] // 1440; days = np.unique(z["T"] // 1440); to = dict(zip(days, np.random.default_rng(50 + a).permutation(days))); pool = {d: w[dd == d] for d in np.unique(dd)}; rg = np.random.default_rng(shift); w = np.array([rg.choice(pool[to[d]]) if to[d] in pool else rg.choice(w) for d in dd])
         m.update({(int(t), names[c], int(g)): float(q) for t, c, g, q in zip(z["T"][k], z["coin"][k], z["rung"][k], w)})
+    return m
+
+
+def tp_levels(shift):
+    m, names = {}, ["BNBUSDT", "BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT"]
+    for a in range(5): z = dict(np.load(ROOT / f"artifacts/kaggle_tp/out/tp_{a}.npz")); k = z["clock"] == shift; m.update({(int(t), names[c], int(g)): (.5, 1., 1.5, 2.)[b] for t, c, g, b in zip(z["T"][k], z["coin"][k], z["rung"][k], z["pred"][k].argmax(1))})
     return m
 
 
@@ -174,7 +180,7 @@ def run_shift(shift, variants, stage, fits_d1, fits_c2):
         kw, trade = pof.pipe_setup("v321", hist, v221, v216, idx, cols, True)
         bm, kd = SPLIT[variant]; trade["book_mult"] = bm; kw["sleeve_start"] = 16
         O, C, sg = prep["O"], prep["C"], prep["sig4"]
-        base_size = kw["sleeve_fill_size"]; cm = crash_mult(variant, shift, cols) if variant in ("SEQ", "GBM", "SHUF", "MEAN") else None
+        base_size = kw["sleeve_fill_size"]; cm = crash_mult("SEQ" if variant in ("K15S", "G2S", "TP") else variant, shift, cols) if variant in ("SEQ", "GBM", "SHUF", "MEAN", "K15S", "G2S", "TP") else None
         if cm is not None: bs0, used = base_size, []; base_size = lambda i, a, r, f: bs0(i, a, r, f) * used_mult(cm, used, (T_list[i].value // 60_000_000_000, cols[a], r))
         msum = [0.0] * 5
         mcnt = [0] * 5
@@ -200,6 +206,7 @@ def run_shift(shift, variants, stage, fits_d1, fits_c2):
             return mult * kd * nd_[i, a] * tilt(i, a) * base_size(i, a, r, f)
 
         kw["sleeve_fill_size"] = corr_size
+        if variant == "TP": tl, tp0 = tp_levels(shift), kw["sleeve_tp"]; kw["sleeve_tp"] = lambda i, a, r, f: tl.get((T_list[i].value // 60_000_000_000, cols[a], r)) or tp0(i, a, r, f)
         kw["risk_mult"] = lambda i, e: 1.0
         kw["sleeve_risk_budget"] = kw.get("sleeve_risk_budget", 0.26) * max(kd, .01)
         kw["sleeve_gross_cap"] = 2.0

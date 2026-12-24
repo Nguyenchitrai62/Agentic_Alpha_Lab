@@ -49,3 +49,8 @@ MEAN = every fill gets the year's average factor (is SEQ only a change of exposu
 | SHUF (same factors, days swapped) | 3.700 | -0.077 | -3.4 | 1.250 | 15.3 |
 The claim stands. One shuffle only, so SHUF is one draw of luck, not a distribution. t measures the engine's noise, not the luck of the years.
 Limits: the ladder's fills cluster in few days (1,101 of 1,893 days have any), so four good years are fewer independent events than they look; the size must be refreshed every minute, which the paper bot cannot do yet; one network design was tried, none was tuned.
+
+# Two next steps on SEQ (registered 2026-12-24 about 23:30 VN, before any run)
+A. Risk level. SEQ lowered the drawdown, so part of the dip size may come back. Rows: K15S = kd 1.5 and G2S = kd 1.7, both with C2 and SEQ, against K12S. Choice: yearly AND full-path DD <= 20 %, no losing year, then the highest worst year; differences below 0.10 go to the higher mean. A choice of risk, not new skill.
+B. TPNET. Same network, inputs and training rows as SEQ, four outputs: the net result with the take-profit at 0.5 / 1 / 1.5 / 2 sigma. At the fill the take-profit with the highest forecast is used instead of the old agent's; the size stays SEQ's. Row K12ST against K12S. Rule as before: gain >= 0.10 with t >= 3, >= 3 of 4 years, worst year not lower,
+yearly DD not higher by more than 0.5; then the most recent year as a veto (gain > 0, t >= 2) and the 75 unseen days reported. No other row; if both pass, their combination is scored once, labelled.
