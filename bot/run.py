@@ -124,6 +124,27 @@ def _k2_bar_of_dip(d):
         return None
 
 
+CRASH_MAX_AGE = pd.Timedelta(minutes=3)
+
+
+def _crash_load_map(path, now):
+    """{(sym, clock, T_ns, rung): factor} of scripts/crash_shadow.py, or ({}, reason) when the file is missing, unreadable or older than 3 minutes."""
+    try:
+        with open(path, encoding="utf-8") as fh:
+            d = json.load(fh)
+        age = pd.Timestamp(now) - _k2_norm_T(d["asof"])
+        if not pd.Timedelta(minutes=-1) <= age <= CRASH_MAX_AGE:
+            return {}, f"stale: {age}"
+        out = {}
+        for r in d["rows"]:
+            m = float(r["mult"])
+            if m in (0.5, 1.0, 1.5):
+                out[(str(r["sym"]), int(r["clock"]), _k2_norm_T(r["T"]).value, round(float(r["rung"]), 3))] = m
+        return out, None
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as e:
+        return {}, f"{type(e).__name__}: {e}"[:200]
+
+
 def _k2_load_map(path):
     """Read the K2 parquet once into {(sym, shift, T_ns): (mult, mode)}.
 
@@ -632,7 +653,7 @@ class Runner:
                  tag: str | None = None, dip_mult: float = 1.0, bear_book: bool = False,
                  dip_cooldown_h: float = 0.0, dip_sl_coin: dict | None = None, dip_gross_cap: float | None = None,
                  adopt_fresh: bool = False, no_risk_guard: bool = False, carry_f: float = 0.0,
-                 maint_start=None, maint_end=None, k2_tilt=None):
+                 maint_start=None, maint_end=None, k2_tilt=None, crash_tilt=None):
         self.mode, self.plan_path = mode, plan_path
         self.risk_mult, self.corr, self.tag, self.dip_mult = float(risk_mult), bool(corr), tag or None, float(dip_mult)
         self.bear_book = bool(bear_book)
@@ -658,6 +679,8 @@ class Runner:
         self.maint_end = _parse_maint_ts(maint_end)
         self._maint_active = False
         # bot_k2flag (default OFF = None -> bit-identical behaviour, no extra logs).
+        self.crash_tilt = Path(crash_tilt) if crash_tilt else None  # scripts/crash_shadow.py feed, default OFF
+        self._crash_last, self._crash_missing_logged = {}, set()
         try:
             self.k2_tilt = Path(k2_tilt) if k2_tilt else None
         except (TypeError, ValueError):
@@ -764,6 +787,37 @@ class Runner:
                 continue
             if kind == "entry":
                 out.append(link)
+        return out
+
+    def _crash_scaled_plan(self, plan, now, led):
+        """Plan copy with the crash network's size factor on every resting dip bid (--crash-tilt, default OFF).
+
+        Re-read every cycle; the bid is amended when its factor changes. A filled piece is never touched. Missing or stale feed = x1 for
+        every bid (op=crash_missing once per bar), so the bot falls back to its normal sizes. Applied before desired(): the dip budget and
+        the gross cap count the resulting size, as in the research engine."""
+        cmap, why = _crash_load_map(self.crash_tilt, now)
+        if why is not None:
+            bar = self._skip_bar(pd.Timestamp(now))
+            if bar not in self._crash_missing_logged:
+                self._crash_missing_logged.add(bar)
+                self.log(dict(op="crash_missing", bar=bar, note=why))
+            return plan
+        out = copy.deepcopy(plan)
+        for coin, c in (out.get("coins") or {}).items():
+            for d in (c.get("dips") or []) if isinstance(c, dict) else []:
+                try:
+                    bar = _k2_bar_of_dip(d)
+                    if bar is None or mirror.dip_pid(int(d["phase"]), _k2_norm_sym(coin), d["rung"], bar) in (led or {}):
+                        continue
+                    key = (_k2_norm_sym(coin), int(d["phase"]), bar.value, round(float(d["rung"]), 3))
+                    m = cmap.get(key, 1.0)
+                    size = float(d["size_frac"]) * m
+                except (KeyError, TypeError, ValueError, AttributeError):
+                    continue
+                d["size_frac"] = size
+                if self._crash_last.get(key, 1.0) != m:
+                    self._crash_last[key] = m
+                    self.log(dict(op="crash_mult", sym=key[0], phase=key[1], bar=str(bar), rung=key[3], mult=m))
         return out
 
     def _k2_scaled_plan(self, plan, now, led):
@@ -1966,6 +2020,11 @@ class Runner:
                 plan = self._k2_scaled_plan(plan, now, led)
         except Exception:
             pass
+        try:
+            if getattr(self, "crash_tilt", None):
+                plan = self._crash_scaled_plan(plan, now, led)
+        except Exception as e:
+            self.log(dict(op="crash_missing", note=f"{type(e).__name__}: {e}"[:200]))
 
         try:
             want = mirror.desired(plan, now, equity, led, risk_mult=self.risk_mult, corr=self.corr,
@@ -2336,6 +2395,7 @@ def main():
     ap.add_argument("--maint-start", default=None, metavar="ISO", help="opt-in maintenance window start, UTC ISO (default off; suppression runs from start-30min until --maint-end)")
     ap.add_argument("--maint-end", default=None, metavar="ISO", help="opt-in maintenance window end, UTC ISO (default off; or use <state dir>/maintenance.json, read each cycle)")
     ap.add_argument("--k2-tilt", default=None, metavar="PATH", help="opt-in Kronos K2 dip-size tilt parquet (default off = unchanged; e.g. artifacts/research/kronos_shadow/kronos_features_live.parquet)")
+    ap.add_argument("--crash-tilt", default=None, metavar="PATH", help="opt-in crash-network dip sizes, re-read every cycle (default off = unchanged; e.g. artifacts/research/crash_shadow/crash_live.json)")
     a = ap.parse_args()
     if a.mode == "live" and os.environ.get("BOT_ALLOW_LIVE") != "yes-real-money":
         sys.exit("live trading is locked: the account owner must set BOT_ALLOW_LIVE=yes-real-money")
@@ -2346,7 +2406,7 @@ def main():
              bear_book=a.bear_book, dip_cooldown_h=a.dip_cooldown_h, dip_sl_coin=parse_dip_sl_coin(a.dip_sl_coin),
              dip_gross_cap=a.dip_gross_cap, adopt_fresh=a.adopt_fresh,
              no_risk_guard=a.no_risk_guard or (a.mode in ("paper", "dry") and not a.risk_guard),
-             carry_f=a.carry_f, maint_start=a.maint_start, maint_end=a.maint_end, k2_tilt=a.k2_tilt)
+             carry_f=a.carry_f, maint_start=a.maint_start, maint_end=a.maint_end, k2_tilt=a.k2_tilt, crash_tilt=a.crash_tilt)
     while True:
         # bot_hang: cycle watchdog (10 min, frozen). A cycle that never
         # returns (blocked wait deep in a refresh) is logged op=cycle_stall

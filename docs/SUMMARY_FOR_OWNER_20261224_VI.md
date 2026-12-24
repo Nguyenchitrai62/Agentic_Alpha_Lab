@@ -241,3 +241,9 @@ Mô phỏng sau phí và funding bất lợi, chưa phải tiền thật. G2 = b
 - Cả hai đều có DD dưới 20 % và không năm nào lỗ. G2S lãi hơn khi thị trường thuận, K12S chịu cú sập tốt hơn. Cả hai được chấm trên giá mới từ 24/12.
 - Cho mạng chọn luôn mức chốt lời: không giúp. Thêm nhiều coin hơn để học: không còn giúp rõ, vì giới hạn là số ngày sập khác nhau chứ không phải số coin.
 - **Máy tắt nguồn đột ngột hai lần (23:29 và 23:47)**, nhiều khả năng do quá nóng khi chạy nặng cả ngày. Từ nay việc nặng trên máy chạy qua `scripts/cool_run.py` (một luồng, tự dừng khi nóng) hoặc chuyển lên Kaggle.
+
+## 27. CRASH đã chạy trong bot giấy (25/12, 0:40)
+- Dịch vụ `scripts/crash_shadow.py` tính lại cỡ của cả 100 lệnh bắt đáy mỗi phút; bot giấy mới `paper_k12s` đọc và sửa lệnh đang chờ trong vòng 25 giây.
+- Chốt an toàn: nếu dữ liệu cũ quá 3 phút, thiếu hoặc hỏng thì bot dùng cỡ bình thường.
+- Test dựng lại các lệnh cũ bằng mã chạy thật và ra đúng đầu vào của bản nghiên cứu.
+- Hai thứ này được `scripts\restart_all.ps1` bật cùng các bot khác. Máy khởi động lại thì phải chạy lại lệnh đó.

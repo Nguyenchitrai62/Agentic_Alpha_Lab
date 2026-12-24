@@ -48,13 +48,17 @@ $bots = @(
   @{ tag = "d17bfg2ch"; dir = "artifacts/bot/paper_d17bfg2ch"; args = @("-m", "bot.run", "--mode", "paper", "--equity", "5000", "--corr-size", "--dip-mult", "1.7", "--dip-gross-cap", "2.0", "--bear-book", "--adopt-fresh", "--interval", "25", "--k2-tilt", "artifacts/research/chronos_shadow/chronos_features_live.parquet", "--tag", "d17bfg2ch") }
   # 2026-10-08: G2 + cascade boost B7 and G2 + B7 x C2 (prospective evidence; feeds = scripts/cascade_shadow.py loop)
   @{ tag = "d17bfg2b7"; dir = "artifacts/bot/paper_d17bfg2b7"; args = @("-m", "bot.run", "--mode", "paper", "--equity", "5000", "--corr-size", "--dip-mult", "1.7", "--dip-gross-cap", "2.0", "--bear-book", "--adopt-fresh", "--interval", "25", "--k2-tilt", "artifacts/research/cascade_shadow/b7_live.parquet", "--tag", "d17bfg2b7") }
-  @{ tag = "d17bfg2b7c2"; dir = "artifacts/bot/paper_d17bfg2b7c2"; args = @("-m", "bot.run", "--mode", "paper", "--equity", "5000", "--corr-size", "--dip-mult", "1.7", "--dip-gross-cap", "2.0", "--bear-book", "--adopt-fresh", "--interval", "25", "--k2-tilt", "artifacts/research/cascade_shadow/b7c2_live.parquet", "--tag", "d17bfg2b7c2") }
+  @{ tag = "d17bfg2b7c2"; dir = "artifacts/bot/paper_d17bfg2b7c2"; args = @("-m", "bot.run", "--mode", "paper", "--equity", "5000", "--corr-size", "--dip-mult", "1.7", "--dip-gross-cap", "2.0", "--bear-book", "--adopt-fresh", "--interval", "25", "--k2-tilt", "artifacts/research/cascade_shadow/b7c2_live.parquet", "--tag", "d17bfg2b7c2") },
+  # 2026-12-25: K12S = dips x1.2 + Chronos tilt + crash network sizes every minute (feed = scripts/crash_shadow.py, x1 when older than 3 minutes)
+  @{ tag = "k12s"; dir = "artifacts/bot/paper_k12s"; args = @("-m", "bot.run", "--mode", "paper", "--equity", "5000", "--corr-size", "--dip-mult", "1.2", "--dip-gross-cap", "2.0", "--bear-book", "--adopt-fresh", "--interval", "25", "--k2-tilt", "artifacts/research/chronos_shadow/chronos_features_live.parquet", "--crash-tilt", "artifacts/research/crash_shadow/crash_live.json", "--tag", "k12s") }
 )
 # prospective foundation-model feature loops (public Binance klines only; every 600 s; idempotent per bar)
 $shadowLoops = @(
   @{ name = "kronos"; pattern = 'kronos_shadow\.py'; script = "scripts/kronos_shadow.py"; log = "artifacts\research\kronos_shadow\loop.log" },
   @{ name = "chronos"; pattern = 'chronos_shadow\.py'; script = "scripts/chronos_shadow.py"; log = "artifacts\research\chronos_shadow\loop.log" },
-  @{ name = "cascade"; pattern = 'cascade_shadow\.py'; script = "scripts/cascade_shadow.py"; log = "artifacts\research\cascade_shadow\loop.log" }
+  @{ name = "cascade"; pattern = 'cascade_shadow\.py'; script = "scripts/cascade_shadow.py"; log = "artifacts\research\cascade_shadow\loop.log" },
+  # own loop, one pass a minute; restarted 30 s after an exit
+  @{ name = "crash"; pattern = 'crash_shadow\.py'; script = "scripts/crash_shadow.py"; log = "artifacts\research\crash_shadow\loop.log"; loop = $true }
 )
 
 function Log([string]$m) { Write-Host "[restart_all] $m" }
@@ -179,7 +183,8 @@ if ($doCarry) {
     } else {
       Log "starting $($l.name) shadow loop"
       New-Item -ItemType Directory -Force (Split-Path (Join-Path $root $l.log)) | Out-Null
-      $loopBody = "Set-Location `"$root`"; while (1) { & `"$py`" $($l.script) --once; Start-Sleep -Seconds 600 }"
+      $tail = if ($l.loop) { "; Start-Sleep -Seconds 30 }" } else { " --once; Start-Sleep -Seconds 600 }" }
+      $loopBody = "Set-Location `"$root`"; while (1) { & `"$py`" $($l.script)$tail"
       Start-Process powershell.exe -WindowStyle Hidden -ArgumentList @("-NoProfile", "-Command", $loopBody) -RedirectStandardOutput (Join-Path $root $l.log) | Out-Null
     }
   }
@@ -191,6 +196,6 @@ if ($DryRun) {
   Log "dry-run: plan only, started nothing"
   exit 0
 }
-if ($doBots) { & $py "scripts/bot_health.py" "artifacts/bot/paper" "artifacts/bot/paper_d17bf" "artifacts/bot/paper_d13bf" "artifacts/bot/paper_d17bfg2" "artifacts/bot/paper_g2k20" "artifacts/bot/paper_d17bfg2c" "artifacts/bot/paper_g2k20c" "artifacts/bot/paper_d17bfg2k2" "artifacts/bot/paper_d17bfg2ch" "artifacts/bot/paper_d17bfg2b7" "artifacts/bot/paper_d17bfg2b7c2"; }
+if ($doBots) { & $py "scripts/bot_health.py" "artifacts/bot/paper" "artifacts/bot/paper_d17bf" "artifacts/bot/paper_d13bf" "artifacts/bot/paper_d17bfg2" "artifacts/bot/paper_g2k20" "artifacts/bot/paper_d17bfg2c" "artifacts/bot/paper_g2k20c" "artifacts/bot/paper_d17bfg2k2" "artifacts/bot/paper_d17bfg2ch" "artifacts/bot/paper_d17bfg2b7" "artifacts/bot/paper_d17bfg2b7c2" "artifacts/bot/paper_k12s"; }
 & $py "scripts/daily_status.py"
 Log "done (idempotent: a second run starts nothing new)"

@@ -80,3 +80,9 @@ Against K12S on the selection years: 4.014 vs 4.162 %/month, worst year 1.723 vs
 
 ## C, learning curve: more coins are not worth downloading
 Rank correlation on the majors' fills, anchors 2021-2024: 25 % of the alts 0.00 0.30 0.30 0.30; 50 % 0.13 0.37 0.33 0.31; 100 % 0.17 0.32 0.31 0.35. 50 % beats 25 % in all four years, 100 % beats 50 % in two: the rule (3 of 4) is not met. The limit now is the number of independent crash days, not of coins.
+
+# Live in the paper bot since 2026-12-25 00:34 VN
+`scripts/crash_shadow.py` writes the factor of all 100 bids (5 coins, 4 clocks, 5 depths) once a minute; `bot/run.py --crash-tilt` re-reads it every cycle (25 s) and amends the resting bids; paper runner `paper_k12s` (dip-mult 1.2, Chronos tilt, crash network). Safety: a feed older than 3 minutes, missing or unreadable means normal sizes.
+One difference from the research rows, chosen from the training inputs before any live result: the network only saw bids about to fill (95 % of the fills had the price within 1.8 sigma one minute before), so farther bids keep x1; the research rows used the factor on every fill. `tests/test_crash_shadow.py` rebuilds stored
+fills with the live code: same inputs.
+Not modelled in the replay: up to 25 s between a new factor and the amended order.
