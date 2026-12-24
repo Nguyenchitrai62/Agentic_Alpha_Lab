@@ -128,3 +128,14 @@ Thử cạnh nhau, luật chấm ghi trước. Không nguồn nào đạt mức 
 | Bán khống coin vừa niêm yết | +6,1 % mỗi lần | chỉ 24 lần trong 4 năm |
 | Lọc lệnh bắt đáy theo lượng tin | không khác biệt | tin nổ ra sau khi giá đã chạy |
 | Thu phí funding | +0,23 %/tháng | chỉ 2 trong 4 năm có lãi |
+
+## 14. Vòng hai: bảy phép thử mới (24/12/2026)
+| Nguồn | Kết quả sau phí | Kết luận |
+|---|---|---|
+| Quỹ HLP của Hyperliquid | 2,41 %/tháng, dữ liệu chưa dùng 1,26 % | đạt luật, nhưng bỏ hai đợt tốt nhất thì chỉ còn 0,07 % |
+| Chép 10 quỹ Hyperliquid giỏi nhất | -3,47 %/tháng | giỏi trong quá khứ không kéo dài |
+| Chênh funding Binance / Bybit | -0,14 %/tháng | phí ăn hết |
+| Bán vàng XAU, mua vàng PAXG | +1,04 %/tháng | mới 177 ngày, chưa đủ chắc |
+| Bán cả hai chiều ETF đòn bẩy | +0,36 %/tháng | lời dồn vào năm 2020 và 2022 |
+| Bắt đáy cổ phiếu khi sàn Mỹ đóng | -0,04 % mỗi lệnh | lỗ |
+| Bắt đáy cổ phiếu khi sàn Mỹ mở | -0,13 % mỗi lệnh | lỗ |

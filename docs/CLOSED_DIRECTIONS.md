@@ -467,3 +467,9 @@ Sources: `docs/FINAL_REPORT_VI.md`, `.claude/skills/alpha-lab-leader/research-ma
 - `newsources/E1 E3` | short coins after Binance delisting / listing notices, 7 days, BTC hedge | CLOSED (too rare) | 23 / 24 trades in 4 years, +6.5 / +6.1 % each, above random coins, Sharpe 0.47 / 0.38 | 2026-12-24
 - `newsources/N1` | skip dips after heavy news flow (The Block headlines) | CLOSED | difference -10 bps inside the shuffle band; headlines peak the hour AFTER a BTC shock (1.75x), 0.86x the hour before | 2026-12-24
 - `newsources/F1` | weekly long spot / short perp on the 10 highest-funding perps (actual funding, labelled) | CLOSED | gross 0.98, net 0.23 %/mo, 2 of 4 years positive | 2026-12-24
+- `newsources2/H1` | copy the 10 best public Hyperliquid vaults (trailing 120-day Sharpe) | CLOSED | -3.47 %/mo, IC -0.02, 1,206 vaults incl. closed ones | 2026-12-24
+- `newsources2/H2` | hold the HLP vault | PASSED the gate, weak | 2.41 then 1.26 %/mo, but 0.07 without its two best intervals; low correlation with G2 (-0.17); parking place for idle money only | 2026-12-24
+- `newsources2/X1` | funding gap Binance / Bybit | CLOSED | gross 0.58, net -0.14 %/mo | 2026-12-24
+- `newsources2/C1` | short XAU perp, long PAXG perp | CLOSED | funding +13.7 % a year, t 1.27 in 177 days | 2026-12-24
+- `newsources2/L1` | short both sides of leveraged ETF pairs | CLOSED | 0.36 %/mo, Sharpe 0.64 (2011-2023) | 2026-12-24
+- `newsources2/D1 D2` | 3 / 4 sigma dips on US stock perps, market shut / open | CLOSED | -3.9 / -13.0 bps per fill | 2026-12-24
