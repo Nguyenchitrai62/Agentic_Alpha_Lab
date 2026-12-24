@@ -206,3 +206,9 @@ Mô phỏng sau phí và funding bất lợi, chưa phải tiền thật. G2 = b
 - Bản giảm nửa cỡ bắt đáy (HD): 3,2 %/tháng, DD 16 %; năm gần nhất 3,4 %/tháng; 75 ngày mới lãi 2,4 %. Trong các tỷ lệ đã thử, đây là bản có DD dưới 20 % với năm tệ nhất cao nhất.
 - Chỉ giữ phần xu hướng: rất tốt trong 75 ngày mới nhưng yếu nhất ở 4 năm chọn lựa (1,8–3,0 %/tháng, DD 20–28 %). Không chuyển hẳn sang chỉ vì 75 ngày.
 - HD được chấm cạnh G2 trên dữ liệu mới từ 24/12. Nếu sau này dùng tiền thật thì nên bắt đầu với cỡ của HD.
+
+## 22. Bot với độ trễ thật và bản G2 an toàn hơn (24/12, 20:10)
+- Bạn đúng: bot không trễ 15 phút. Kế hoạch có sau 2–5 phút từ lúc nến mở, bot đặt lệnh gần như ngay. Từ nay bot được chấm với 5 phút, 15 phút chỉ dành cho đặt tay. Các khó khăn khác giữ nguyên.
+- Với độ trễ đúng, G2 đạt 4,0 %/tháng nhưng DD 23 %, vẫn vượt giới hạn 20 %.
+- **K12C** (cỡ bắt đáy 1,2 thay vì 1,7, cộng chỉnh theo Chronos): 3,8 %/tháng, DD 16 %. Năm gần nhất 3,7 %/tháng; 75 ngày mới lỗ 5,8 % (G2 lỗ 10,9 %). Đây là ứng viên chính, được chấm cạnh G2 từ 24/12.
+- Đặt lệnh bắt đáy sớm từ phút 6 thay vì phút 16: tệ hơn hẳn (DD 34 %). Giữ phút 16.

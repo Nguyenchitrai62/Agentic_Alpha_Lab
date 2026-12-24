@@ -1,11 +1,11 @@
 """The 75 unseen days made as close to a real Bybit account as the stored data allow. realistic.py <row> [start end] (one process per row; run onemodel/bybit_fetch.py first for newer candles). Frozen rules, nothing chosen.
-Decisions stay on Binance data as live; fills, stops and equity use Bybit candles (rows BY*). Rows: BN = as reported so far; BY = Bybit prices; BYL = + every order 15 minutes late; BYLS = + stops fill at the worst half of their minute (stop_slip 0.5) and limits need a trade 2 bps beyond the price."""
+Decisions stay on Binance data as live; fills, stops and equity use Bybit candles (rows BY*). Rows: BN = as reported so far; BY = Bybit prices; BYL = + every order 15 minutes late; BYLS = + stops fill at the worst half of their minute (stop_slip 0.5) and limits need a trade 2 bps beyond the price; BOT = BYLS with the bot's real delay (trend orders from minute 5)."""
 import torch  # noqa: F401
 import importlib.util, json, sys
 from pathlib import Path
 import numpy as np, pandas as pd
 H = Path(__file__).resolve().parent; ROOT = H.parents[2]; sys.path[:0] = [str(ROOT / "src"), str(ROOT / "scripts")]; import prospective_g2 as pg
-ROWS = {"BN": (False, {}), "BY": (True, {}), "BYL": (True, dict(win_start=15)), "BYLS": (True, dict(win_start=15, stop_slip=.5, fill_through_bps=2.))}
+ROWS = {"BN": (False, {}), "BY": (True, {}), "BYL": (True, dict(win_start=15)), "BYLS": (True, dict(win_start=15, stop_slip=.5, fill_through_bps=2.)), "BOT": (True, dict(win_start=5, stop_slip=.5, fill_through_bps=2.))}
 name = sys.argv[1]; bybit, extra = ROWS[name]; start, end = (pd.Timestamp(x, tz="UTC") for x in ([x for x in sys.argv[2:] if x[:2] == "20"] or ("2026-10-09", "2026-12-23"))); src = (ROOT / "research/diagnostics/oos_20261224/score.py").read_text(encoding="utf-8")
 a = "eu.simulate(books, opens, prep, trade=trade, win_start=5, events=ev, **kw)"; assert src.count(a) == 1; src = src.replace(a, "eu.simulate(books, opens, prep, trade=trade, events=ev, **{**dict(win_start=5), **kw, **EXTRA})"); 
 for a, b in (('kw.pop("sleeve_fill_size", None)', 'kw.pop("sleeve_fill_size", None); trade = dict(trade, book_mult=cfg.get("bm", 1.0))'),): assert src.count(a) == 1, a; src = src.replace(a, b)

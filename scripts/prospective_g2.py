@@ -34,12 +34,14 @@ H4 = pd.Timedelta(hours=4)
 # agents = the frozen size / take-profit models of the dip bids, as in the deployed plan. Missing here until 2026-12-24 16:40 VN (no trade had been scored
 # from the start date yet); with them the 75-day check gives -7.67 % / DD 15.71 % instead of -8.13 % / 15.17 %.
 ROWS = {"G2": {"agents": True}, "BOOK": {"dip": 0.0}, "DIP": {"book": 0.0, "agents": True},
-        # HD = G2 with half the dip size: the only split with a drawdown below 20 % when Bybit prices, late orders, harder fills and slipping
-        # stops are all counted (research/diagnostics/realalloc, 2026-12-24). A candidate scored next to G2, not a decision.
+        # HD = G2 with half the dip size: the best trend / dip split tried there with a drawdown below 20 % when Bybit prices, late orders, harder fills and slipping
+        # stops are all counted (research/diagnostics/realalloc, 2026-12-24). The low-risk candidate, scored next to G2, not a decision.
         "HD": {"agents": True, "kd": 0.85}}
 # C2 = G2 with the frozen Chronos dip-size tilt: the only tilt that beat G2 beyond engine noise on the selection years AND the most recent year
 # (research/diagnostics/g2noise, 2026-12-24). Scored next to G2; the go / stop decision stays on G2.
-C2_ROW = {"C2": {"feed": "c2", "agents": True}}
+# K12C = dips x1.2 instead of x1.7, with the same tilt: under realistic Bybit execution 3.78 %/month with drawdown 16 % against G2's 4.04 / 23 %
+# (research/diagnostics/realcombo, 2026-12-24). The leading candidate; the go / stop decision stays on G2.
+C2_ROW = {"C2": {"feed": "c2", "agents": True}, "K12C": {"feed": "c2", "agents": True, "kd": 1.2}}
 C2_LIVE = ROOT / "artifacts/research/chronos_shadow/chronos_features_live.parquet"
 C2_FILL = ROOT / "artifacts/research/chronos_shadow/chronos_features_backfill.parquet"
 

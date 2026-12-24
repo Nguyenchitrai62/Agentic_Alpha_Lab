@@ -519,7 +519,7 @@
         { name: "Mục tiêu 2", items: [["monthly_5y", "5 năm", ">=", 8, "%/th"], ["gate_dd", "DD", "<", 15, "%"], ["win_hidden", "Win lệnh book (Test)", ">=", 0.60, "win"]] },
       ] },
     bot: { label: "Bot tự động (BOT)", rec: "g2c", winKey: "all",
-      note: "CHƯA NÊN DÙNG TIỀN THẬT: 75 ngày mới nhất (09/10 – 23/12/2026) G2 lỗ 7,7%, sụt vốn tối đa 15,7% (tính đủ khó khăn khớp lệnh trên Bybit: lỗ 11%). Kỳ vọng khi khớp lệnh thực tế chỉ khoảng 3,8%/tháng với sụt vốn trên 20%, thấp hơn số mô phỏng lý tưởng trên thẻ. Đang tính lại bằng chứng paper từ 24/12/2026. Cần bot chạy 24/7: đặt lại thang lệnh bắt đáy mỗi 4h và theo dõi SL trên nến 5m. Triển khai G2+carry (f=0,25) dùng chung plan v376.",
+      note: "CHƯA NÊN DÙNG TIỀN THẬT: 75 ngày mới nhất (09/10 – 23/12/2026) G2 lỗ 7,7%, sụt vốn tối đa 15,7% (tính đủ khó khăn khớp lệnh trên Bybit: lỗ 11%). Kỳ vọng khi khớp lệnh thực tế chỉ khoảng 4%/tháng với sụt vốn khoảng 23%, kém số mô phỏng lý tưởng trên thẻ. Đang tính lại bằng chứng paper từ 24/12/2026. Cần bot chạy 24/7: đặt lại thang lệnh bắt đáy mỗi 4h và theo dõi SL trên nến 5m. Triển khai G2+carry (f=0,25) dùng chung plan v376.",
       goals: [
         { name: "Mục tiêu BOT", items: [["monthly_5y", "5 năm", ">=", 8, "%/th"], ["monthly_last_year", "Năm Test", ">=", 8, "%/th"], ["gate_dd", "DD", "<", 15, "%"],
           ["win_all_hidden", "Win mọi lệnh (Test)", ">", 0.65, "win"], ["losing_years", "Năm thua lỗ", "==", 0, ""]] },

@@ -273,6 +273,9 @@ def prospective_lines(root: Path, now: datetime | None = None) -> list:
          f"- Tu {str(d['start'])[:10]} den {str(d['end'])[:16]} UTC: G2 {r['G2']['total_pct']:+.2f}% (DD {r['G2']['dd_pct']:.2f}%), "
          f"rieng book {r['BOOK']['total_pct']:+.2f}%, rieng dip {r['DIP']['total_pct']:+.2f}%",
          "- Cham bang phat lai luat da dong bang tren gia that, tinh ca luc may tat; khong phai khop lenh that."]
+    if "K12C" in r:
+        L.append(f"- Ung vien chinh K12C (dip x1.2 + Chronos): {r['K12C']['total_pct']:+.2f}% (DD {r['K12C']['dd_pct']:.2f}%), "
+                 f"chenh {r['K12C']['total_pct'] - r['G2']['total_pct']:+.2f} diem so voi G2")
     if "HD" in r:
         L.append(f"- G2 giam nua co dip (HD, ung vien an toan hon): {r['HD']['total_pct']:+.2f}% (DD {r['HD']['dd_pct']:.2f}%), "
                  f"chenh {r['HD']['total_pct'] - r['G2']['total_pct']:+.2f} diem so voi G2")
