@@ -473,3 +473,8 @@ Sources: `docs/FINAL_REPORT_VI.md`, `.claude/skills/alpha-lab-leader/research-ma
 - `newsources2/C1` | short XAU perp, long PAXG perp | CLOSED | funding +13.7 % a year, t 1.27 in 177 days | 2026-12-24
 - `newsources2/L1` | short both sides of leveraged ETF pairs | CLOSED | 0.36 %/mo, Sharpe 0.64 (2011-2023) | 2026-12-24
 - `newsources2/D1 D2` | 3 / 4 sigma dips on US stock perps, market shut / open | CLOSED | -3.9 / -13.0 bps per fill | 2026-12-24
+- `slowtrades/I1 I2 T1` | index funds: close near the day's low / 2-day RSI / turn of the month | CLOSED | Sharpe 0.46 / -0.05 / -0.04 (2010-2023), costs and 11 % a year financing eat them | 2026-12-24
+- `slowtrades/V1` | short UVXY 20 % while VIX < VIX3M | CLOSED (missed the gate by 0.03) | Sharpe 0.97, 1.52 %/mo, DD 24.6 (2012-2023); later years opened only inside P1 | 2026-12-24
+- `slowtrades/G1` | drift after stock gaps above 5 % on 3x volume | CLOSED | Sharpe 0.16, 1,088 events | 2026-12-24
+- `slowtrades/U1` | short coins 14 days before scheduled unlocks of >= 2 % | CLOSED | 483 trades, +0.65 % each, t 0.75, one good year | 2026-12-24
+- `slowtrades/P1` | equal-risk basket of V1 L1 I1 G1 as an overlay on G2 | CLOSED | 2024-2025 Sharpe 0.17 (needed 0.5); 2026 +12.6 %; G2 5.94 -> 6.45 %/mo, DD 13.7 -> 14.4 | 2026-12-24

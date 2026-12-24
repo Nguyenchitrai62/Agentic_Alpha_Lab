@@ -28,3 +28,7 @@ Gate, selection: net Sharpe >= 1.0, >= 75 % of the years positive, above the 95t
 Every stock row tested today whose selection Sharpe was positive goes in, good or bad, none dropped: V1, L1 (TQQQ/SQQQ and SOXL/SOXS; the third pair has no perp), I1, G1. Each is scaled to the same volatility measured on 2012-2023, the basket to 8 % yearly
 volatility on the same years. It is an overlay on G2 in one margin account (no capital taken from G2). This opens the later years of V1, L1, I1 and G1 once, as a basket; a single row must not be picked from the result.
 Test A 2024-01-01 .. 2025-12-31: Sharpe >= 0.5. Test B 2026-01-01 .. 2026-12-22: positive. Test C, G2 + basket against G2 alone, 2024-01-01 .. 2026-09-23: higher Sharpe, higher monthly profit, DD not more than 1 point higher. All three needed.
+
+## P1 result (opened once)
+Selection 2012-2023 Sharpe 1.04, 0.67 %/month. A 2024-2025: Sharpe 0.17, 0.09 %/month: FAILS. B 2026: +12.6 %, Sharpe 1.09: passes. C 2024-01 .. 2026-09: G2 5.94 %/month, Sharpe 2.85, DD 13.7; with the basket 6.45, 2.92, 14.4; correlation -0.04: passes.
+All three were needed, so P1 is CLOSED. The gain in C comes from 2025-2026 only. V1, L1, I1 and G1 have no unused past data left; only data after 2026-12-24 can judge them.

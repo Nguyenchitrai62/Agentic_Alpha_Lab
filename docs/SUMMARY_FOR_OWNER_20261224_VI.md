@@ -139,3 +139,14 @@ Thử cạnh nhau, luật chấm ghi trước. Không nguồn nào đạt mức 
 | Bán cả hai chiều ETF đòn bẩy | +0,36 %/tháng | lời dồn vào năm 2020 và 2022 |
 | Bắt đáy cổ phiếu khi sàn Mỹ đóng | -0,04 % mỗi lệnh | lỗ |
 | Bắt đáy cổ phiếu khi sàn Mỹ mở | -0,13 % mỗi lệnh | lỗ |
+
+## 15. Vòng ba: ít giao dịch, mỗi lệnh lời lớn (24/12/2026)
+| Cách | Sharpe ở giai đoạn chọn (cần từ 1) | Kết luận |
+|---|---|---|
+| Bán khống quỹ biến động UVXY khi thị trường yên | 0,97 | trượt sát mức |
+| Mua chỉ số khi đóng cửa gần đáy ngày | 0,46 | trượt |
+| Bán khống coin trước ngày mở khóa token | 0,23 | lời chỉ từ một năm |
+| Theo cổ phiếu có khoảng trống giá lớn | 0,16 | trượt |
+| Mua chỉ số quanh đầu tháng | -0,04 | trượt |
+| Mua chỉ số khi RSI 2 ngày thấp | -0,05 | trượt |
+| Gộp bốn dòng có lời, đặt cạnh G2 | 1,04 | trượt xác nhận: năm 2024-2025 chỉ 0,17 |
