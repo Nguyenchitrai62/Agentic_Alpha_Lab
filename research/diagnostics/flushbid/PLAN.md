@@ -7,3 +7,7 @@ at market 60 minutes after the fill (0.055 % + 2 bps). No new bid in a coin whil
 Variants (only these): c = 0.5, 0.75, 1.0. Prices: Bybit 1m (Binance before the listing); Binance 1m as second venue; Binance 2020-01 .. 2021-09 as years never used for this.
 Gate on 2021-09-24 .. 2025-09-23, Bybit: mean net result per fill > 0 in every one of the four years, t over UTC days >= 3, at least 40 fills a year, and the same sign on Binance and in 2020-21. Of the variants that pass, the one with the highest t. Then, as a separate step written before its run, it is
 added to K12C as a sleeve. The most recent year and the 75 unseen days stay closed until then. A latency row (the bid uses the close of minute m-1) is reported for the chosen variant.
+
+## Result: CLOSED, decisively
+Net per fill on the selection years, Bybit: c 0.5 -19.9 bps (t -10.1), c 0.75 -23.5 (-6.7), c 1.0 -22.5 (-3.5); every year negative, every coin negative, Binance the same, 2020-21 worse (-26 to -36). Win rate 74-76 %, but the 20-23 % of stops cost more than the profits. One minute later: worse. No later data opened.
+A one-minute crash is not a bargain by itself; the four-hour ladder earns because it sits deeper than the whole move, not because of speed.

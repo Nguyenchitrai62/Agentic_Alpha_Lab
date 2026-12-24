@@ -1,0 +1,13 @@
+# Two networks on raw minute data, trained at the same time (registered 2026-12-24 about 21:20 VN, before any training)
+Owner's wish: several directions in parallel, train the best model possible. Networks on 4h candles failed (`onemodel` BIG); no network ever saw the raw order flow or the minutes before a dip fill. Kaggle GPU, one account each. Anchors 2021 .. 2025, one training per anchor, 5 seeds averaged.
+## FLOW (trend part)
+Causal transformer on 15-minute steps, 480 steps (5 days), five majors pooled. Inputs per step: return and range over 7-day volatility; net aggressive flow of four order sizes (< 10k, 10-100k, 0.1-1M, > 1M USD) over the past 30-day mean volume; total volume; trade-count imbalance small / large; the same return and net
+flows of BTC. Targets: risk-scaled moves over 1 / 3 / 7 / 14 days from the next step's open. Labels must end 24 days before the anchor. Forecast = mean of 3 / 7 / 14 days at the close of each 4h bar; long / short rule and sizing of the members.
+Rows on K12C (`realcombo` harness): FLOW_20 and FLOW_50 = 20 / 50 % of the trend book taken by FLOW.
+## CRASH (dip part)
+Every ladder fill (2.5 / 3 / 3.5 / 4 / 5 sigma; take-profit 1 sigma, stop 4 sigma on 5-minute closes, 8-sigma backstop, sold at the next bar's open, fees, adverse funding) of the majors (4 clocks) and about 70 alts (2 clocks). Input: the 60 one-minute and the 36 five-minute steps before the fill minute (coin and BTC:
+return, range, volume, taker share) plus depth, volatility, trend, minute, hour, number of majors already 2.5 sigma down. Nothing of the fill minute itself. Target: net result / sigma, clipped to +-6. Train: exits at least 7 days before the anchor. Second learner in the same job: gradient trees on the summary inputs (GBM), to see whether the
+raw minutes add anything. Bot only: sizes would be refreshed every minute.
+Rows on K12C: size x1.5 / x1 / x0.5 by the top / bottom fifth of the forecast (cut points from the training rows), rescaled to mean 1 on the training rows: SEQ and GBM. Missing forecast = x1.
+## Rule
+As `adaptmem`: paired gain over K12C >= 0.10 %/month with t >= 3, positive in >= 3 of 4 years, worst year not lower, yearly DD not higher by more than 0.5. Best worst year wins; the most recent year can veto. Training logs print the selection years only.

@@ -495,3 +495,4 @@ Sources: `docs/FINAL_REPORT_VI.md`, `.claude/skills/alpha-lab-leader/research-ma
 - `realcombo` E rows | dip bids from minute 6 instead of 16 | CLOSED | G2 full DD 22.9 -> 33.8, return 4.04 -> 3.37 | 2026-12-24
 - `adaptmem` | member weights that follow their own 90-day result (exp-Sharpe, halve losers, inverse volatility) on K12C, realistic execution | CLOSED | +0.09 (t 2.1) / -0.03 / -0.03 %/mo; weights barely move | 2026-12-24
 - `adaptmem/idle` | yield on idle margin (USDe held in the Bybit margin account, 4 % a year assumed) | OPTION FOR THE OWNER, not switched on | K12C 5y 3.87 -> 4.04 %/mo at a 50 % share, DD 16.0 -> 17.8 if the token slips 5 % at the worst moment; issuer risk not measurable | 2026-12-24
+- `flushbid` | a buy limit re-set every minute 0.5 / 0.75 / 1.0 sigma below the last close (fills only in one-minute crashes) | CLOSED (decisively) | -20 to -24 bps per fill, t -3.5 to -10, all four years, all coins, both venues, 2020-21 too | 2026-12-24
