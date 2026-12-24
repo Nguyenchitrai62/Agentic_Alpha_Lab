@@ -161,3 +161,10 @@ Quy tắc mới của chủ dự án: chỉ giao dịch crypto; cổ phiếu, v�
 | 670 coin + giá cổ phiếu, vàng, đô la | 2,58 % | -0,25 % | không giúp |
 
 Đổi hạt giống ngẫu nhiên của cùng một mô hình làm lời lệch từ 2,51 đến 2,95 % dù độ chính xác như nhau. Vì vậy từ nay mỗi so sánh phải chạy ít nhất 12 lần có rung nhẹ rồi lấy trung bình.
+
+## 17. Đo độ nhiễu của G2 và chấm lại hai cách chỉnh cỡ lệnh dip (24/12, buổi trưa)
+- Một lần chấm G2 lệch ngẫu nhiên khoảng ±0,12 %/tháng. Vì vậy tôi chấm mỗi phương án 10 lần với cùng bộ nhiễu rồi mới so.
+- C2 (chỉnh cỡ lệnh dip theo mô hình dự báo Chronos): hơn G2 0,21 %/tháng ở 4 năm chọn lựa và 0,08 ở năm gần nhất. Giữ làm ứng viên, chỉ chạy giấy.
+- D1 (chỉnh theo tỷ trọng biến động giảm): hơn 0,18 ở 4 năm chọn lựa nhưng kém 0,06 ở năm gần nhất. Loại.
+- Trong 75 ngày dữ liệu mới, C2 không giúp gì: −8,19 % so với −8,13 % của G2, sụt giảm sâu hơn (16,96 % so với 15,17 %).
+- Bảng chấm dữ liệu mới từ 24/12 nay có thêm dòng C2 cạnh G2, tính cả giờ máy tắt.

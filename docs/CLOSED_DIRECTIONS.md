@@ -484,3 +484,4 @@ Sources: `docs/FINAL_REPORT_VI.md`, `.claude/skills/alpha-lab-leader/research-ma
 - `pool930/P930 P930W` | book forecaster trained on 670 perps instead of 77 | CLOSED | correlation up in 3 of 4 years (0.163 / -0.057 / 0.209 / 0.116) but blend 2.66 / 2.20 vs 2.95 %/mo, a losing year on every seed | 2026-12-24
 - `pool930/P930M` | the same with SPY QQQ GLD DXY VIX TNX as inputs | CLOSED | correlation lower than P930 in 3 of 4 years, blend 2.58 | 2026-12-24
 - `pool930/POOL5` | five-seed mean of the 77-coin member at 20 % | CLOSED | smoothed gain +0.19 (t 2.8, needed 3), 10 % weight below the base | 2026-12-24
+- `g2noise` | noise of the 4-clock G2 replay (10 common +-5 % draws) and its dip tilts re-compared | D1 CLOSED, C2 KEPT AS CANDIDATE (paper) | one G2 replay carries sd 0.12 %/mo (dev4) / 0.15 (last year); dev4 gains C2 +0.21 (t 5.1), D1 +0.18 (t 8.0), AVG +0.20 (t 5.2); last year C2 +0.08, D1 -0.06, AVG +0.04; C2 no help in the 75 unseen days | 2026-12-24

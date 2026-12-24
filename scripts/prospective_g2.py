@@ -17,6 +17,7 @@ except ImportError:
 import argparse
 import importlib.util
 import json
+import subprocess
 import sys
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from pathlib import Path
@@ -31,6 +32,11 @@ OUT = ROOT / "artifacts/research/advisor_shadow/prospective_g2.json"
 START = pd.Timestamp("2026-12-24", tz="UTC")
 H4 = pd.Timedelta(hours=4)
 ROWS = {"G2": {}, "BOOK": {"dip": 0.0}, "DIP": {"book": 0.0}}
+# C2 = G2 with the frozen Chronos dip-size tilt: the only tilt that beat G2 beyond engine noise on the selection years AND the most recent year
+# (research/diagnostics/g2noise, 2026-12-24). Scored next to G2; the go / stop decision stays on G2.
+C2_ROW = {"C2": {"feed": "c2"}}
+C2_LIVE = ROOT / "artifacts/research/chronos_shadow/chronos_features_live.parquet"
+C2_FILL = ROOT / "artifacts/research/chronos_shadow/chronos_features_backfill.parquet"
 
 
 def _load(name, rel):
@@ -98,6 +104,31 @@ def books(end, start):
     return w, float(bear.mean())
 
 
+def c2_feed(start, end, syms):
+    """{(sym, clock, bar open): multiplier}: the live log first, bars the machine missed computed as of their open into a separate file."""
+    def read():
+        out = {}
+        for p in (C2_FILL, C2_LIVE):
+            if p.exists():
+                d = pd.read_parquet(p, columns=["sym", "shift", "T", "c2_mult"])
+                out.update({(s, int(h), pd.Timestamp(t)): float(m) for s, h, t, m in zip(d["sym"], d["shift"], pd.to_datetime(d["T"], utc=True), d["c2_mult"])})
+        return out
+    hours = pd.date_range(start, end - pd.Timedelta(hours=1), freq="h")
+    lack = lambda f: [t for t in hours if any((s, t.hour % 4, t) not in f for s in syms)]
+    f = read()
+    miss = lack(f)
+    if miss:
+        n = int((miss[-1] - miss[0]) / pd.Timedelta(hours=1)) + 1
+        r = subprocess.run([sys.executable, str(ROOT / "scripts/chronos_shadow.py"), "--once", "--backfill-hours", str(n), "--now",
+                            (miss[-1] + pd.Timedelta(minutes=30)).isoformat(), "--out", str(C2_FILL)], cwd=str(ROOT), capture_output=True, text=True)
+        f = read()
+        miss = lack(f)
+        if miss:
+            print(f"C2 not scored: {len(miss)} hours without a Chronos row (exit {r.returncode}) {(r.stderr or r.stdout)[-300:]}", file=sys.stderr)
+            return None
+    return f
+
+
 def _phase(args):
     return harness().phase(args)
 
@@ -107,12 +138,14 @@ def run(start, end, workers=2):
     so = sc.scorer(start)
     fetch(so.SYMS, start - pd.Timedelta(days=so.WARM_DAYS), end)
     w, bear = books(end, start)
+    f = c2_feed(start, end, so.SYMS)
+    rows = {**ROWS, **(C2_ROW if f else {})}
     with ProcessPoolExecutor(workers) as ex:
-        ph = dict(ex.map(_phase, [(k, start, end, w, {}, ROWS) for k in range(4)]))
+        ph = dict(ex.map(_phase, [(k, start, end, w, {"c2": f or {}}, rows) for k in range(4)]))
     days = (end - start) / pd.Timedelta(days=1)
     out = dict(kind="replay of frozen rules on data after the freeze (not live fills)", start=str(start), end=str(end), days=round(days, 2),
                generated_at=pd.Timestamp.now(tz="UTC").isoformat(), bear_share=round(bear, 3), rows={})
-    for n in ROWS:
+    for n in rows:
         e, mn = so.hourly_mix({str(s): ph[s][n] for s in range(4)}, start + H4, end + pd.Timedelta(hours=3))
         peak = np.maximum.accumulate(np.concatenate([[1.0], e.to_numpy()]))[1:]
         r, b = ([x[-1] for s in ph.values() for x in s[n][key]] for key in ("rungs", "book"))

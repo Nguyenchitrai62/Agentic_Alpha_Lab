@@ -19,3 +19,14 @@ All three pass; the rule names D1.
 ## Second check, written before its run (2026-12-24 about 12:35 VN)
 D1 already failed the project's standing credibility checks before today (`oc_d1bybit`: fitted direction flips between years, post-release year negative under every friction). So the most recent year is re-scored with the same 10 draws for REF, C2, D1 and AVG. It has been
 seen before by all rows and selects nothing new: it can only VETO. A row is adopted for paper only if its mean paired gain there is positive with t >= 2; among the survivors the order above (worst year) decides. Exposure is read from the mean multiplier of each row.
+
+## Result of the veto check (most recent year, 10 draws; G2 without noise 4.648 reproduces) and decision
+| row | %/month | gain | t | better in | DD |
+|---|---|---|---|---|---|
+| REF | 4.557 +- 0.150 | | | | 12.83 |
+| C2 | 4.640 | +0.083 | 8.1 | 10 of 10 | 12.93 |
+| D1 | 4.495 | -0.061 | -4.8 | 1 of 10 | 13.26 |
+| AVG | 4.591 | +0.035 | 4.9 | 10 of 10 | 13.05 |
+D1 is vetoed: CLOSED. C2 and AVG survive. The rule (highest mean worst year) names AVG (2.841 vs 2.738), but AVG is half D1, whose fitted direction flips between years; C2 is kept instead. This departs from the written rule and is stated as such.
+C2: average size multiplier 0.92-1.04 by year, so it is not extra exposure; fitted direction the same in all five fits. It did not help in the 75 unseen days (-8.19 % / DD 16.96 vs G2 -8.13 % / 15.17). Status: candidate, paper only (runner d17bfg2ch).
+`scripts/prospective_g2.py` now scores C2 next to G2 on every bar since 2026-12-24 and computes Chronos rows for hours the machine was off. The go / stop decision stays on G2.
