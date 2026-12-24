@@ -435,7 +435,7 @@
     el.innerHTML = order.map((v) => {
       const p = pipeOf(v), e = ev[v], s = e.walkforward || {}, locked = e.locked, on = cur === v;
       const win = P.winKey === "all" ? (s.win_all_hidden ?? s.win_hidden) : s.win_hidden;
-      const pr = e.prospective;
+      const pr = e.prospective, h = HAND[v], last = h?.last ?? s.monthly_last_year;
       const paper = pr && pr.live_pct != null && pr.days >= 1 ? `${sgn(pr.live_pct)} <span class="muted">· ${Math.floor(pr.days)} ngày</span>`
         : '<span class="muted">mới bắt đầu</span>';
       const email = e.admin_contact_email || state.user?.admin_contact_email || "";
@@ -446,10 +446,10 @@
         <div class="pc-top"><span class="pc-name">${esc(p.nm)}</span><span class="pc-badges">
           ${v === P.rec ? `<span class="pc-badge rec">${ICON_STAR} Bản chính</span>` : ""}${locked ? `<span class="pc-badge lock">${ICON_LOCK} Đang khóa</span>` : ""}</span></div>
         <p class="pc-tag" title="${esc(p.tag)}">${esc(p.tag)}</p>
-        <dl class="pc-key"><div><dt>Năm ẩn</dt><dd class="${s.monthly_last_year >= 0 ? "up" : "down"}">${f(s.monthly_last_year)}%</dd><span>lãi / tháng</span></div>
-          <div><dt>DD tối đa</dt><dd>${f(s.gate_dd)}%</dd><span>sụt vốn</span></div>
+        <dl class="pc-key"><div><dt>Năm ẩn</dt><dd class="${last >= 0 ? "up" : "down"}">${f(last)}%</dd><span>lãi / tháng</span></div>
+          <div><dt>DD tối đa</dt><dd>${f(h?.dd ?? s.gate_dd)}%</dd><span>sụt vốn</span></div>
           <div><dt>Win</dt><dd>${win != null ? Math.round(100 * win) + "%" : "—"}</dd><span>năm ẩn</span></div></dl>
-        <dl class="pc-stats"><div><dt>TB 5 năm</dt><dd>${f(s.monthly_5y)}%/th</dd></div>
+        <dl class="pc-stats"><div><dt>TB 5 năm</dt><dd>${f(h?.y5 ?? s.monthly_5y)}%/th</dd></div>${h ? `<div><dt>75 ngày mới</dt><dd>${sgn(h.new75)}</dd></div>` : ""}
           <div><dt>Paper thực tế</dt><dd>${paper}</dd></div></dl>
         ${cta}</article>`;
     }).join("") || '<p class="muted">Chưa có dữ liệu.</p>';
@@ -468,13 +468,14 @@
   // ---- executable trade plan (trade mode): what should be on the exchange now
   // MANUAL dip bids (research/diagnostics/ticksize, O26): the engine refuses fills once all open stops together would cost 26 % of the equity; a person
   // with resting bids cannot do that, so the sizes are cut when the bids are placed. Prices, TP and SL stay the plan's. Every reader goes through planOf.
-  const DIP_RISK = 0.26, guarded = new WeakMap();
+  // M5: dip bids at half the plan's size before that cut (research/diagnostics/manual4c): same profit over four 4h clocks, smaller drawdown, better worst year
+  const DIP_HALF = { v367: 0.5 }, DIP_RISK = 0.26, guarded = new WeakMap();
   const guardPlan = (plan) => {
     if (guarded.has(plan)) return guarded.get(plan);
     const all = Object.values(plan.coins || {}).flatMap((c) => c?.dips || []);
-    const risk = all.reduce((v, d) => v + (d.size_frac || 0) * (Math.max(0, 1 - d.stop / d.buy_limit) + 0.02), 0), cut = risk > DIP_RISK ? DIP_RISK / risk : 1, coins = {};
+    const base = DIP_HALF[planPipe()] ?? 1, risk = base * all.reduce((v, d) => v + (d.size_frac || 0) * (Math.max(0, 1 - d.stop / d.buy_limit) + 0.02), 0), cut = risk > DIP_RISK ? DIP_RISK / risk : 1, coins = {};
     for (const [s, c] of Object.entries(plan.coins || {})) coins[s] = c?.dips?.length
-      ? { ...c, dips: c.dips.map((d, k) => ({ ...d, size_frac: d.size_frac * cut, ...(c.dips.length === 2 ? { entry: k + 1 } : {}) })) } : c;
+      ? { ...c, dips: c.dips.map((d, k) => ({ ...d, size_frac: d.size_frac * base * cut, ...(c.dips.length === 2 ? { entry: k + 1 } : {}) })) } : c;
     const out = { coins, cut }; guarded.set(plan, out); return out;
   };
   const manualPlan = () => state.live.plan?.coins && product() === "manual" && !isMulti() ? guardPlan(state.live.plan) : null;
@@ -494,7 +495,7 @@
   // exchange-native TP / SL; per-pipeline locks); BOT = the Bot tab (full dip ladder, stops watched on 5m closes; the 3 best, no locks,
   // visible to admins and to accounts with the BOT grant). tag = the plain-language card text; ds = the technical description.
   const PIPES = [
-    { v: "v367", nm: "M5", tag: "Tỉ lệ thắng cao nhất: lệnh đang lỗ khi tín hiệu tắt được siết SL thay vì đóng", product: "manual", ds: "Book ×0.75 (SL/TP 5σ/10σ) + 2 lệnh limit bắt đáy mỗi coin (3σ / 4σ) kèm TP và SL sàn 8σ; tín hiệu tắt mà lệnh đang lỗ thì siết SL thay vì đóng — win lệnh book ~66%" },
+    { v: "v367", nm: "M5", tag: "Tỉ lệ thắng cao nhất: lệnh đang lỗ khi tín hiệu tắt được siết SL thay vì đóng; lệnh bắt đáy dùng nửa cỡ", product: "manual", ds: "Book ×0.75 (SL/TP 5σ/10σ) + 2 lệnh limit bắt đáy mỗi coin (3σ / 4σ) kèm TP và SL sàn 8σ; tín hiệu tắt mà lệnh đang lỗ thì siết SL thay vì đóng — win lệnh book ~66%" },
     { v: "v362", nm: "M4", tag: "Lệnh xu hướng SL/TP rộng + 2 lệnh bắt đáy mỗi coin", product: "manual", ds: "Như M5 nhưng đóng lệnh khi tín hiệu tắt (không siết SL)" },
     { v: "v342", nm: "M3", tag: "Lệnh xu hướng + 2 lệnh bắt đáy mỗi coin", product: "manual", ds: "Book ×0.75 (SL/TP 4σ/8σ) + 2 lệnh limit bắt đáy 3σ / 4σ kèm TP và SL sàn 8σ" },
     { v: "v340", nm: "M2", tag: "Lệnh xu hướng + 1 lệnh bắt đáy mỗi coin; DD thấp nhất", product: "manual", ds: "Book ×0.75 (SL/TP 4σ/8σ) + 1 lệnh limit bắt đáy 3σ kèm TP và SL sàn 8σ" },
@@ -505,16 +506,20 @@
     { v: "v301", nm: "G2", tag: "Thang 4 lệnh bắt đáy mỗi coin, AI chọn khối lượng và chốt lời (cũ — tham khảo)", product: "bot", ds: "Như R2 nhưng thang 2.5–4σ, agent học từ 4 độ sâu" },
     { v: "v295", nm: "CS", tag: "Thang 4 lệnh bắt đáy mỗi coin, AI chọn khối lượng (cũ — tham khảo)", product: "bot", ds: "Book CB + thang bắt đáy 2.5–4σ, agent RL chỉ chọn khối lượng (học từ 35 coin)" },
   ];
+  // MANUAL as a person can trade it, average of four accounts on the 4h clocks shifted 0-3 h (research/diagnostics/manual4c, 2026-12-24). The replay of the
+  // backend runs on the one clock the pipelines were designed on, the best of the four for every one of them, so the cards show these numbers.
+  const HAND = { v367: { last: 3.4, dd: 18.9, y5: 3.0, new75: 5.2 }, v362: { last: 3.7, dd: 22.3, y5: 3.0, new75: 0.5 }, v342: { last: 3.6, dd: 22.2, y5: 2.9, new75: -0.8 },
+    v340: { last: 3.6, dd: 20.7, y5: 3.1, new75: 2.7 }, v315: { last: 3.4, dd: 16.3, y5: 2.3, new75: 11.7 } };
   const PRODUCTS = {
     manual: { label: "Giao dịch thủ công (MANUAL)", rec: "v367", winKey: "book",
-      note: "CHƯA NÊN DÙNG TIỀN THẬT: 75 ngày mới nhất (09/10 – 23/12/2026) M3, M4, M5 lỗ khoảng 13%, M2 lỗ 4%, chỉ M1 lãi 7%. Bạn tự đặt lệnh: mỗi 4h vài lệnh limit có sẵn SL/TP trên sàn. Bật Hedge mode để lệnh bắt đáy không bù trừ lệnh SHORT. Ước tính trung thực MANUAL tốt nhất chỉ ~3,7–4,0 %/tháng (dưới sàn 5 %/tháng; nguồn docs/FINAL_REPORT_VI.md); các số single-clock cũ cao hơn chưa phản ánh đầy đủ chi phí tay người.",
+      note: "CHƯA NÊN DÙNG TIỀN THẬT: mô phỏng đúng cách đặt tay chỉ đạt khoảng 3%/tháng, dưới mục tiêu 5%. Bản chạy giấy của M3, M4, M5 lỗ khoảng 13% trong 75 ngày 09/10 – 23/12/2026, phần lớn vì cú sập 04/12. Bạn tự đặt lệnh: mỗi 4h vài lệnh limit có sẵn SL/TP trên sàn. Bật Hedge mode để lệnh bắt đáy không bù trừ lệnh SHORT.",
       goals: [
         { name: "Mục tiêu 1 (bắt buộc)", items: [["monthly_5y", "5 năm", ">=", 5, "%/th"], ["monthly_last_year", "Năm Test", ">=", 5, "%/th"],
           ["gate_dd", "DD", "<", 20, "%"], ["win_hidden", "Win lệnh book (Test)", ">=", 0.55, "win"], ["losing_years", "Năm thua lỗ", "==", 0, ""]] },
         { name: "Mục tiêu 2", items: [["monthly_5y", "5 năm", ">=", 8, "%/th"], ["gate_dd", "DD", "<", 15, "%"], ["win_hidden", "Win lệnh book (Test)", ">=", 0.60, "win"]] },
       ] },
     bot: { label: "Bot tự động (BOT)", rec: "g2c", winKey: "all",
-      note: "CHƯA NÊN DÙNG TIỀN THẬT: 75 ngày mới nhất (09/10 – 23/12/2026) G2 lỗ 8,1%, sụt vốn tối đa 15,2%; đang tính lại bằng chứng paper từ 24/12/2026. Cần bot chạy 24/7: đặt lại thang lệnh bắt đáy mỗi 4h và theo dõi SL trên nến 5m. Triển khai G2+carry (f=0,25) dùng chung plan v376.",
+      note: "CHƯA NÊN DÙNG TIỀN THẬT: 75 ngày mới nhất (09/10 – 23/12/2026) G2 lỗ 7,7%, sụt vốn tối đa 15,7%; đang tính lại bằng chứng paper từ 24/12/2026. Cần bot chạy 24/7: đặt lại thang lệnh bắt đáy mỗi 4h và theo dõi SL trên nến 5m. Triển khai G2+carry (f=0,25) dùng chung plan v376.",
       goals: [
         { name: "Mục tiêu BOT", items: [["monthly_5y", "5 năm", ">=", 8, "%/th"], ["monthly_last_year", "Năm Test", ">=", 8, "%/th"], ["gate_dd", "DD", "<", 15, "%"],
           ["win_all_hidden", "Win mọi lệnh (Test)", ">", 0.65, "win"], ["losing_years", "Năm thua lỗ", "==", 0, ""]] },
@@ -874,7 +879,7 @@
       sel.value = pipe || ""; sel.onchange = () => setPlanPipe(sel.value); }
     if (!pipe) { set("tkList", accessMessage()); set("tkHold", ""); set("tkWhen", ""); set("tkWarn", ""); return; }
     const pr = state.evid?.[pipe]?.prospective;
-    set("tkWarn", `Chưa nên dùng tiền thật.${pr && pr.live_pct != null && pr.days >= 1 ? ` ${esc(PIPE_LABEL[pipe])} chạy giấy ${Math.floor(pr.days)} ngày gần nhất: ${sgn(pr.live_pct)}.` : ""}`);
+    set("tkWarn", `Chưa nên dùng tiền thật.${pr && pr.live_pct != null && pr.days >= 1 ? ` ${esc(PIPE_LABEL[pipe])} chạy giấy ${Math.floor(pr.days)} ngày gần nhất: ${sgn(pr.live_pct)}${DIP_HALF[pipe] ? " (với cỡ bắt đáy gấp đôi cỡ trên trang)" : ""}.` : ""}`);
     if (state.live.planLoading) { set("tkList", '<p class="muted">Đang tải lệnh…</p>'); set("tkHold", ""); return; }
     const fresh = planFreshState().level, now = Date.now(), next = plan?.next_decision ? Date.parse(plan.next_decision) : NaN;
     if (!plan?.coins || fresh === "crit" || fresh === "offline") {
@@ -896,7 +901,7 @@
     const notional = live.reduce((a, x) => a + x.lines.reduce((v, i) => v + (i.l ? i.l.q * i.o.price : 0), 0), 0), worst = live.reduce((a, x) => a + Math.min(0, x.loss || 0), 0);
     set("tkList", (t.length ? `<div class="tk-row tk-cols" aria-hidden="true"><span></span><span>Lệnh</span><span>Giá limit</span><span>Khối lượng</span><span>Chốt lời</span><span>Cắt lỗ</span><span></span></div>
       <ul class="tk-list">${t.map(row).join("")}</ul>
-      <p class="tk-sum"><b>${nDone}/${live.length}</b> phiếu đã đặt. Nếu khớp hết: tổng vị thế ≈ ${Math.round(notional).toLocaleString("en-US")} USDT; nếu tất cả đều chạm cắt lỗ: <span class="down">${usdS(worst)}</span> (${(100 * -worst / equity()).toFixed(1)}% vốn).${manualPlan()?.cut < 1 ? ` Khối lượng bắt đáy đã giảm còn ${Math.round(100 * manualPlan().cut)}% so với kế hoạch gốc để giới hạn khoản lỗ này.` : ""}</p>`
+      <p class="tk-sum"><b>${nDone}/${live.length}</b> phiếu đã đặt. Nếu khớp hết: tổng vị thế ≈ ${Math.round(notional).toLocaleString("en-US")} USDT; nếu tất cả đều chạm cắt lỗ: <span class="down">${usdS(worst)}</span> (${(100 * -worst / equity()).toFixed(1)}% vốn).${manualPlan()?.cut < 1 ? ` Khối lượng bắt đáy đã giảm còn ${Math.round(100 * manualPlan().cut)}% để giới hạn khoản lỗ này.` : ""}</p>`
       : `<p class="tk-empty"><b>Không có lệnh nào cần đặt.</b> Xem lại lúc ${isFinite(next) ? hhmm(next) : "chu kỳ 4 giờ kế tiếp"}.</p>`) + (isMulti() ? "" : quietCoins()));
     const hold = SYMS.flatMap((s) => { const c = planOf(s), r = [];
       if (c?.state === "position" && c.position) { const p = c.position; r.push([s, p.side, p.avg_entry, p.tp, p.sl, c.order ? "Có lệnh mới ở danh sách trên" : "Giữ nguyên, không cần làm gì"]); }

@@ -13,7 +13,7 @@
   <script src="config.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js" defer></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
-  <script src="app.js?v=20261224-signal" defer></script>
+  <script src="app.js?v=20261224-hand" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -82,13 +82,13 @@
             <li>Đến giờ hủy: hủy Entry chưa khớp, đóng bằng market phần bắt đáy còn giữ. Sau đó mở lại trang này để lấy phiếu mới.</li>
             <li>Lệnh xu hướng thì giữ tới khi trang báo đổi, không đóng theo giờ.</li>
             <li>Khối lượng đã tính sẵn theo độ mạnh của tín hiệu: mạnh thì vào nhiều, yếu thì vào ít, quá yếu thì không có lệnh. Không cần tự nhân thêm. Trong mô phỏng 2021–2025, lệnh xu hướng có tín hiệu mạnh lãi trung bình 4,6% mỗi lệnh, vừa 2,0%, yếu 0,2%.</li>
-            <li>Khối lượng bắt đáy được giảm khi cần, để tổng lỗ không quá khoảng 26% vốn nếu mọi lệnh bắt đáy cùng chạm cắt lỗ. Bản chạy giấy không giảm như vậy, nên kết quả của nó chỉ để tham khảo.</li></ol></details>
+            <li>M5 dùng nửa cỡ lệnh bắt đáy so với bản chạy giấy: lãi tương đương nhưng sụt vốn ít hơn. Khối lượng bắt đáy còn được giảm thêm khi cần, để tổng lỗ không quá khoảng 26% vốn nếu mọi lệnh bắt đáy cùng chạm cắt lỗ. Bản chạy giấy không giảm như vậy, nên kết quả của nó chỉ để tham khảo.</li></ol></details>
       </section>
       <details class="more" id="morePipes"><summary><span id="evidTitle">Chọn pipeline</span></summary><div class="more-body">
         <p class="muted" id="productNote"></p>
         <div class="plan-grid" id="pipeCards"></div>
         <p class="plan-basis">Năm ẩn: năm gần nhất (09/2025 – 09/2026), không dùng để phát triển hay chọn mô hình. Lãi/tháng là lãi kép bình quân, đã trừ phí
-          và funding, mô phỏng với lệnh limit, SL/TP và phí sàn thật. DD là mức sụt vốn lớn nhất trên cả 5 năm. Win là tỉ lệ lệnh có lãi sau phí trong năm ẩn.
+          và funding, mô phỏng với lệnh limit, SL/TP và phí sàn thật. DD là mức sụt vốn lớn nhất trong một năm. Với M1–M5, lãi và DD trên thẻ là trung bình của 4 khung giờ, theo đúng cách một người đặt tay (vào lệnh sau 15 phút, bỏ một phiên ngủ mỗi ngày); các bảng chi tiết và mục Performance chỉ chạy trên một khung giờ nên thường cao hơn. Win là tỉ lệ lệnh có lãi sau phí trong năm ẩn.
           Paper là kết quả theo dõi trên dữ liệu mới, sau khi mô hình đã đóng băng.</p>
         <p class="sr-only" id="pipeSelectedNote" role="status" aria-live="polite"></p>
       </div></details>

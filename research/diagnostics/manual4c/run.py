@@ -45,9 +45,9 @@ def run_shift(shift, need, last):
     return out
 
 
-def main(stage):
+def main(stage, only=(0, 1, 2, 3)):
     P = H / f"runs_{stage}.pkl"; res = pickle.loads(P.read_bytes()) if P.exists() else {}
-    for s in range(4):
+    for s in ([int(sys.argv[3])] if len(sys.argv) > 3 else only):
         need = [v for v in [f"{r}#{d}" for d in range(DRAWS) for r in ROWS] if v not in res.get(s, {})]
         if need: res.setdefault(s, {}).update(run_shift(s, need, stage == "last")); P.write_bytes(pickle.dumps(res))
 
@@ -60,9 +60,10 @@ def score(stage):
         print(f"{r:4s} mean {z[..., 0].mean():.2f} worst year {z[..., 1].mean():.2f} DD {z[..., 2].mean():.1f} | by clock mean", z[..., 0].mean(0).round(2).tolist(), "worst", z[..., 1].mean(0).round(2).tolist(), "DD", z[..., 2].mean(0).round(1).tolist(), "| years", z[..., 3:].mean((0, 1)).round(2).tolist(), "| sd of the mean over draws", z[..., 0].mean(1).std(ddof=1).round(2), "| per week", w)
 
 
-def unseen():
+def unseen(start="2026-10-09", end="2026-12-23"):
+    """Frozen rules on new data. Later windows: run.py unseen 2026-12-24 <last closed bar>."""
     import prospective_g2 as pg
-    start, end = pd.Timestamp("2026-10-09", tz="UTC"), pd.Timestamp("2026-12-23", tz="UTC"); sc = pg.harness(); so = sc.scorer(start); fw = pg._load("fwu", "scripts/forward_v205.py"); a, b = fw.live_books("v240_O1"), fw.live_books("v285_CB"); bars = pd.date_range(start - pd.Timedelta(days=9), end - H4, freq="4h")
+    start, end = pd.Timestamp(start, tz="UTC"), pd.Timestamp(end, tz="UTC"); sc = pg.harness(); so = sc.scorer(start); pg.fetch(so.SYMS, start - pd.Timedelta(days=so.WARM_DAYS), end); fw = pg._load("fwu", "scripts/forward_v205.py"); a, b = fw.live_books("v240_O1"), fw.live_books("v285_CB"); bars = pd.date_range(start - pd.Timedelta(days=9), end - H4, freq="4h")
     w = 0.8 * a.loc[bars] + 0.2 * b.loc[bars]; full = so.load_minutes(end); M = {k: v[v.index < end] for k, v in full.items()}; T = {}
     for shift in range(4):
         pof, hist, v221, v216, cap = setup(f"u{shift}"); live0, live1 = start + pd.Timedelta(hours=shift), end + pd.Timedelta(hours=shift); v221.eu.v110.START, v221.eu.v110.END = live0, live1
@@ -72,4 +73,4 @@ def unseen():
     for r, v in T.items(): print(f"{r:4s} mean of four clocks {np.mean([q[0] for q in v]):+.1f} % DD {np.mean([q[1] for q in v]):.1f} | by clock (total, DD)", v)
 
 
-if __name__ == "__main__": unseen() if sys.argv[1] == "unseen" else (main if sys.argv[1] == "run" else score)(sys.argv[2])
+if __name__ == "__main__": unseen(*sys.argv[2:4]) if sys.argv[1] == "unseen" else (main if sys.argv[1] == "run" else score)(sys.argv[2])

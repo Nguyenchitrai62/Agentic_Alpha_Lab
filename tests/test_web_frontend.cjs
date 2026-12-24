@@ -442,7 +442,7 @@ test('Manual tab shows the MANUAL plan cards (locked ones offer unlock) and the 
   const cards = ui.$('pipeCards').innerHTML;
   for (const p of ['v367', 'v342', 'v340', 'v315']) assert.ok(cards.includes(`data-pipe="${p}"`));
   assert.ok(!cards.includes('data-pipe="v362"') && cards.includes('Liên hệ admin để xem') && cards.includes('Đang khóa') && cards.includes('Bản chính'));
-  assert.ok(cards.includes('Năm ẩn') && cards.includes('5.2%') && cards.includes('18.6%') && cards.includes('69%') && cards.includes('+0.40%'));
+  assert.ok(cards.includes('Năm ẩn') && cards.includes('3.4%') && cards.includes('18.9%') && !cards.includes('18.6%') && cards.includes('69%') && cards.includes('+0.40%'));
   assert.equal(ui.$('goalPanel').hidden, true);  // research goal progress: admins only
   assert.ok(ui.$('goalPanel').innerHTML.includes('Mục tiêu 1') && ui.$('goalPanel').innerHTML.includes('đạt trên mô phỏng'));
   const coinCards = ui.$('todoCards').innerHTML;  // MANUAL orders: one card per coin
@@ -620,15 +620,15 @@ test('Manual dip bids: entry 1-2 in one row with the plan levels; sizes are cut 
     SOLUSDT: { state: 'flat', dips: [dip(3, 100, size, f), dip(4, 90, size)] }, ETHUSDT: { state: 'flat', dips: [dip(3, 50, size), dip(4, 45, size)] } } });
   const ui = app(async () => response(200, {}), storage(fresh));
   ui.state.user.allowed_pipelines = ['v367']; ui.state.selectedPipeline = 'v367'; ui.state.view = 'todo'; ui.state.live.planLoading = false;
-  ui.state.live.plan = plan(0.2); ui.renderCards();  // 4 x 0.2 x (0.08 + 0.02) = 8 % at risk: untouched
+  ui.state.live.plan = plan(0.2); ui.renderCards();  // M5 uses half of the plan's dip size: 4 x 0.1 x (0.08 + 0.02) = 4 % at risk, no further cut
   let list = ui.$('tkList').innerHTML;
   for (const x of ['Entry 1', 'Entry 2', 'TP 1', 'TP 2', 'SL 1', 'SL 2', '101.00', '91.00', '92.00', '82.80', '<b>0/2</b>']) assert.ok(list.includes(x), x);
-  assert.ok(!list.includes('đã giảm còn') && /data-copy="BUY SOLUSDT LIMIT 100\.00 qty 2\.0 SL 92\.00 TP 101\.00\nBUY SOLUSDT LIMIT 90\.00 qty 2\.2 SL 82\.80 TP 91\.00"/.test(list));
-  ui.state.live.plan = plan(1.3); ui.renderCards();  // 52 % at risk: halved, on the detail cards as well
+  assert.ok(!list.includes('đã giảm còn') && /data-copy="BUY SOLUSDT LIMIT 100\.00 qty 1\.0 SL 92\.00 TP 101\.00\nBUY SOLUSDT LIMIT 90\.00 qty 1\.1 SL 82\.80 TP 91\.00"/.test(list));
+  ui.state.live.plan = plan(2.6); ui.renderCards();  // 52 % at risk at half size: halved, on the detail cards as well
   list = ui.$('tkList').innerHTML;
   assert.ok(list.includes('đã giảm còn 50%') && list.includes('LIMIT 100.00 qty 6.5 '));
   assert.ok(ui.$('todoCards').innerHTML.includes('6.5 SOL') && !ui.$('todoCards').innerHTML.includes('13.0 SOL'));
-  ui.state.live.plan = plan(1.3, { filled: true }); ui.renderCards();  // a fill does not change the size of the bids still resting
+  ui.state.live.plan = plan(2.6, { filled: true }); ui.renderCards();  // a fill does not change the size of the bids still resting
   list = ui.$('tkList').innerHTML;
   assert.ok(list.includes('đã giảm còn 50%') && list.includes('LIMIT 90.00 qty 7.2 ') && ui.$('tkHold').innerHTML.includes('Entry 1: nếu trên sàn còn vị thế này'));
 });

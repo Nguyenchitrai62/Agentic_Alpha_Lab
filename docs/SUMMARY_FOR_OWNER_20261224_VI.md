@@ -177,3 +177,21 @@ Quy tắc mới của chủ dự án: chỉ giao dịch crypto; cổ phiếu, v�
 - Trang Manual nay ghi độ mạnh cạnh mỗi lệnh và ghi rõ coin nào không vào lệnh vì tín hiệu quá yếu.
 - Sửa lỗi bảng chấm dữ liệu mới: trước đây thiếu mô hình chọn cỡ lệnh dip mà bot đang dùng. Sửa xong, 75 ngày mới của G2 là −7,67 % (trước ghi −8,13 %), sụt giảm 15,71 %.
 - M5 phụ thuộc nhiều vào khung giờ: khung trên trang đạt 6,0 %/tháng ở 4 năm chọn lựa, ba khung lệch 1–3 giờ chỉ đạt 2,3 / 4,3 / 3,7. Con số của M5 trên trang vì vậy là phía may mắn.
+
+## 19. Bảng điểm giao dịch (24/12, 17:30) — `research/diagnostics/scorecard`
+Mô phỏng sau phí và funding bất lợi, chưa phải tiền thật. G2 = bot 4 khung giờ. M5 (nửa cỡ dip) và M1 = đặt tay, trung bình 4 tài khoản, mỗi tài khoản một khung giờ. Sharpe tính từ lãi ngày, quy năm.
+
+| Chỉ số | G2, 5 năm | M5, 5 năm | M1, 5 năm | Giữ BTC, 5 năm | G2, 75 ngày mới | M5, 75 ngày mới | M1, 75 ngày mới | Giữ BTC, 75 ngày mới |
+|---|---|---|---|---|---|---|---|---|
+| ROI tổng | +2530 % | +523 % | +297 % | +92 % | −7,7 % | +5,3 % | +11,7 % | −41,2 % |
+| Lãi/tháng | 5,6 % | 3,0 % | 2,3 % | 1,1 % | −3,2 % | 2,1 % | 4,7 % | −19,4 % |
+| DD tối đa | 16,8 % | 19,5 % | 19,4 % | 77,4 % | 15,7 % | 11,3 % | 11,5 % | 51,5 % |
+| Sharpe | 2,82 | 1,82 | 1,32 | 0,53 | −1,15 | 1,35 | 2,69 | −3,74 |
+| Sortino | 4,48 | 2,88 | 2,15 | 0,78 | −1,26 | 1,77 | 4,00 | −4,33 |
+| Calmar | 5,49 | 2,40 | 1,64 | 0,18 | − | − | − | − |
+| Profit factor (lệnh) | 1,55 | 1,66 | 1,62 | − | 0,83 | 1,26 | 1,83 | − |
+| Tỉ lệ thắng | 65 % | 68 % | 52 % | − | 57 % | 61 % | 66 % | − |
+
+- Số của M1–M5 trên trang nay là trung bình 4 khung giờ. Khung trên trang trước đây là khung may mắn cho cả 5 pipeline; kỳ vọng thật của giao dịch tay khoảng 2,9 %/tháng.
+- M5 trên trang dùng nửa cỡ lệnh bắt đáy: lãi tương đương, DD trung bình 18,9 % thay vì 22,9 %.
+- 75 ngày mới của M5 được lợi vì phiên ngủ (20:00 UTC) tránh đúng cú sập 4/12. Nếu không bỏ phiên đó, ở khung giờ trên trang M5 nửa cỡ lỗ 1,7 % (cỡ đầy đủ lỗ 14,7 %).
