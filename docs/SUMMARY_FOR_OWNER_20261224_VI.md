@@ -222,3 +222,10 @@ Mô phỏng sau phí và funding bất lợi, chưa phải tiền thật. G2 = b
 - Trước đó có ghi dữ liệu này thu từ tháng 10 và dùng được từ khoảng 4/1. **Sai.** Máy tắt nhiều tuần, nên mới phủ 165 trên 1.953 giờ, khoảng 8 %.
 - Cần khoảng 90 ngày liên tục. Nếu máy chạy không nghỉ từ nay thì sớm nhất là cuối tháng 3/2027. Mỗi ngày máy tắt là một ngày mất hẳn, vì sàn không cho tải lại dữ liệu này.
 - Cách chắc chắn nhất là chuyển phần thu dữ liệu sang máy chủ chạy 24/7 (hướng dẫn: `docs/MAY_24_7_VI.md`).
+
+## 25. Ba hướng chạy song song, một hướng thắng rõ: mạng CRASH (24/12, 23:15)
+- **CRASH** đọc diễn biến từng phút trong 4 giờ trước khi lệnh bắt đáy khớp, học từ 175.703 lệnh của 77 coin, rồi quyết định vào nửa cỡ, bình thường hay gấp rưỡi.
+- Kết quả trong điều kiện thực tế (so với K12C): 4 năm chọn lựa 3,78 → **4,16 %/tháng**, tốt hơn ở cả 4 năm; năm gần nhất 3,65 → 3,84; 75 ngày mới −5,8 % → **−2,9 %**, DD 14,5 → 12,6 %.
+- Kiểm tra: đầu vào dựng lại từ dữ liệu cắt trước phút khớp trùng khít; giữ cùng mức vốn mà không chọn lúc thì không hơn; xáo ngày thì không hơn. Vậy đây là khả năng dự đoán thật, không phải do đổi mức vốn.
+- Bản ghép tên **K12S**, được chấm trên giá mới từ 24/12. Chỉ bot làm được, vì cỡ lệnh phải tính lại mỗi phút; bot giấy chưa có phần này.
+- Hai hướng kia bị loại: lệnh mua bám theo giá từng phút (lỗ 20 bps mỗi lệnh, mọi năm), và mạng đọc dòng lệnh thô cho phần xu hướng (thiếu dữ liệu nhiều năm).

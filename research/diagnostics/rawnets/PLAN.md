@@ -40,3 +40,12 @@ short, and K12C itself was seen there); reported as it comes. SEQ becomes the pa
 
 ## Two controls, written before their runs (2026-12-24 about 22:55 VN)
 MEAN = every fill gets the year's average factor (is SEQ only a change of exposure?). SHUF = the same factors with whole days swapped at random within the year (is it timing?). Selection years, 5 draws. SEQ's claim stands only if its paired gain is above both.
+
+## Controls: SEQ's gain is timing, not exposure
+| row | %/month | gain over K12C | t | worst year | yearly DD |
+|---|---|---|---|---|---|
+| SEQ | 4.162 | **+0.385** | 17.1 | 1.782 | 15.7 |
+| MEAN (same average size) | 3.724 | -0.053 | -2.2 | 1.469 | 15.7 |
+| SHUF (same factors, days swapped) | 3.700 | -0.077 | -3.4 | 1.250 | 15.3 |
+The claim stands. One shuffle only, so SHUF is one draw of luck, not a distribution. t measures the engine's noise, not the luck of the years.
+Limits: the ladder's fills cluster in few days (1,101 of 1,893 days have any), so four good years are fewer independent events than they look; the size must be refreshed every minute, which the paper bot cannot do yet; one network design was tried, none was tuned.
