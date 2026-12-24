@@ -195,3 +195,8 @@ Mô phỏng sau phí và funding bất lợi, chưa phải tiền thật. G2 = b
 - Số của M1–M5 trên trang nay là trung bình 4 khung giờ. Khung trên trang trước đây là khung may mắn cho cả 5 pipeline; kỳ vọng thật của giao dịch tay khoảng 2,9 %/tháng.
 - M5 trên trang dùng nửa cỡ lệnh bắt đáy: lãi tương đương, DD trung bình 18,9 % thay vì 22,9 %.
 - 75 ngày mới của M5 được lợi vì phiên ngủ (20:00 UTC) tránh đúng cú sập 4/12. Nếu không bỏ phiên đó, ở khung giờ trên trang M5 nửa cỡ lỗ 1,7 % (cỡ đầy đủ lỗ 14,7 %).
+
+## 20. Ba ý của bạn: một mô hình lớn, dữ liệu, bài test sát thực tế (24/12, tối)
+- **Một mô hình lớn: thua.** Lãi/tháng của G2 ở 4 năm chọn lựa: 6 mô hình nhỏ 5,5 %; gộp mọi dữ liệu 4,9 %; đúng một mô hình cây lớn 2,6 %; transformer 4,8 triệu tham số học trên 669 coin 1,4 %. Mô hình gộp đoán thứ hạng nhỉnh hơn nhưng kiếm ít tiền hơn, vì các mô hình nhỏ sai ở những lúc khác nhau.
+- **Bài test sát thực tế:** 75 ngày mới trên giá Bybit, đặt trễ 15 phút, khó khớp hơn, cắt lỗ bị trượt giá: G2 −11,0 % (trước báo −7,7 %). Riêng phần xu hướng +14,5 % (trước +14,9 %), riêng phần bắt đáy −12,0 %. Phần xu hướng gần như không phụ thuộc cách khớp lệnh.
+- **Dễ dùng hơn:** theo M1 chỉ cần xem trang 2 lần mỗi ngày, cách nhau 12 giờ, lãi gần như không đổi (3,41 so với 3,44 %/tháng ở năm gần nhất; +10,1 % so với +11,7 % trong 75 ngày mới).

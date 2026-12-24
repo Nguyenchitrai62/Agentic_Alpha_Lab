@@ -13,7 +13,7 @@
   <script src="config.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js" defer></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
-  <script src="app.js?v=20261224-hand" defer></script>
+  <script src="app.js?v=20261224-two" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -81,6 +81,7 @@
             <li>Bật TP/SL ngay trong lệnh. Entry 1 dùng TP 1 và SL 1, Entry 2 dùng TP 2 và SL 2. Xong thì đánh dấu ô ở đầu dòng.</li>
             <li>Đến giờ hủy: hủy Entry chưa khớp, đóng bằng market phần bắt đáy còn giữ. Sau đó mở lại trang này để lấy phiếu mới.</li>
             <li>Lệnh xu hướng thì giữ tới khi trang báo đổi, không đóng theo giờ.</li>
+            <li>Muốn ít thao tác: theo M1 và chỉ mở trang 2 lần mỗi ngày, cách nhau 12 giờ. Trong mô phỏng, lãi gần như bằng xem 5 lần mỗi ngày (3,4% mỗi tháng ở năm gần nhất). Cách này không dùng cho lệnh bắt đáy.</li>
             <li>Khối lượng đã tính sẵn theo độ mạnh của tín hiệu: mạnh thì vào nhiều, yếu thì vào ít, quá yếu thì không có lệnh. Không cần tự nhân thêm. Trong mô phỏng 2021–2025, lệnh xu hướng có tín hiệu mạnh lãi trung bình 4,6% mỗi lệnh, vừa 2,0%, yếu 0,2%.</li>
             <li>M5 dùng nửa cỡ lệnh bắt đáy so với bản chạy giấy: lãi tương đương nhưng sụt vốn ít hơn. Khối lượng bắt đáy còn được giảm thêm khi cần, để tổng lỗ không quá khoảng 26% vốn nếu mọi lệnh bắt đáy cùng chạm cắt lỗ. Bản chạy giấy không giảm như vậy, nên kết quả của nó chỉ để tham khảo.</li></ol></details>
       </section>
