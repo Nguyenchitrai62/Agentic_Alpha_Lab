@@ -29,6 +29,5 @@ for share, ai in [(q, i) for q in (.25, .5, 1.) for i in range(4)]:
         with torch.no_grad():
             for ix, out in ((te, p_te), (trm, p_tr)):
                 for i in range(0, len(ix), 4096): b = torch.tensor(ix[i:i + 4096]); out[i:i + 4096] += net((Q[b].float() / 4).to(dev), Z[b].to(dev)).float().cpu().numpy() / SEEDS
-pass
     q = [round(float(y[te][(p_te >= np.quantile(p_te, i / 5)) & (p_te <= np.quantile(p_te, (i + 1) / 5))].mean()), 3) for i in range(5)]; print(f"CURVE alts {share:.0%} anchor {ai} train {len(tr)} rank correlation {ic(p_te, y[te]):.4f} by fifth {q} {time.time() - T0:.0f}s", flush=True)
 print("DONE", f"{time.time() - T0:.0f}s")
