@@ -229,3 +229,15 @@ Mô phỏng sau phí và funding bất lợi, chưa phải tiền thật. G2 = b
 - Kiểm tra: đầu vào dựng lại từ dữ liệu cắt trước phút khớp trùng khít; giữ cùng mức vốn mà không chọn lúc thì không hơn; xáo ngày thì không hơn. Vậy đây là khả năng dự đoán thật, không phải do đổi mức vốn.
 - Bản ghép tên **K12S**, được chấm trên giá mới từ 24/12. Chỉ bot làm được, vì cỡ lệnh phải tính lại mỗi phút; bot giấy chưa có phần này.
 - Hai hướng kia bị loại: lệnh mua bám theo giá từng phút (lỗ 20 bps mỗi lệnh, mọi năm), và mạng đọc dòng lệnh thô cho phần xu hướng (thiếu dữ liệu nhiều năm).
+
+## 26. Phát triển tiếp CRASH (25/12, 0:30)
+| Điều kiện thực tế | G2 | K12S (rủi ro thấp hơn) | G2S (cỡ bắt đáy đầy đủ + CRASH) |
+|---|---|---|---|
+| Lãi/tháng, 4 năm chọn lựa | 4,0 % | 4,2 % | **4,7 %** |
+| Năm tệ nhất, lãi/tháng | 1,6 % | 1,8 % | **2,1 %** |
+| DD cả quá trình | 23 % | **15 %** | 17,5 % |
+| Lãi/tháng, năm gần nhất | 3,8 % | 3,8 % | **4,0 %** |
+| 75 ngày mới | −10,9 % | **−2,9 %** | −9,2 % |
+- Cả hai đều có DD dưới 20 % và không năm nào lỗ. G2S lãi hơn khi thị trường thuận, K12S chịu cú sập tốt hơn. Cả hai được chấm trên giá mới từ 24/12.
+- Cho mạng chọn luôn mức chốt lời: không giúp. Thêm nhiều coin hơn để học: không còn giúp rõ, vì giới hạn là số ngày sập khác nhau chứ không phải số coin.
+- **Máy tắt nguồn đột ngột hai lần (23:29 và 23:47)**, nhiều khả năng do quá nóng khi chạy nặng cả ngày. Từ nay việc nặng trên máy chạy qua `scripts/cool_run.py` (một luồng, tự dừng khi nóng) hoặc chuyển lên Kaggle.

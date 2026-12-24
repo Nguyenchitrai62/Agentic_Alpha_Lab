@@ -74,3 +74,9 @@ All within 20 %, no losing year; the highest worst year is G2S. (G2 without the 
 | G2S | **3.959**, 14.4, 17.5 | -9.21, 17.7 |
 | G2 / G2 with C2 | 3.835, 14.1, 21.9 / - | -10.90, 17.5 / -9.71, 18.3 |
 G2S is the rule's choice and stays under 20 % everywhere, but in the 75 days its larger dips cost 6 points more than K12S. The plan set no veto for A, so both go on the paper score: G2S as the higher-return level, K12S as the lower-risk one. Which level real money uses is decided on new data.
+
+## B, TPNET: CLOSED
+Against K12S on the selection years: 4.014 vs 4.162 %/month, worst year 1.723 vs 1.782, yearly DD 17.0 vs 15.7. Its chosen level beats the fixed 1-sigma level on single fills in 2 of 4 years only, never the best fixed level. The old agent's take-profit stays.
+
+## C, learning curve: more coins are not worth downloading
+Rank correlation on the majors' fills, anchors 2021-2024: 25 % of the alts 0.00 0.30 0.30 0.30; 50 % 0.13 0.37 0.33 0.31; 100 % 0.17 0.32 0.31 0.35. 50 % beats 25 % in all four years, 100 % beats 50 % in two: the rule (3 of 4) is not met. The limit now is the number of independent crash days, not of coins.
