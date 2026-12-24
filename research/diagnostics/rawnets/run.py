@@ -79,7 +79,7 @@ def bybit_minutes(M):
     return out
 
 
-SPLIT = {k: (1., 1.2) for k in ("K12C", "FLOW_20", "FLOW_50", "SEQ", "GBM", "SHUF", "MEAN", "TP", "NEAR", "HOLD", "SEQ2", "SEQH")} | {"K15S": (1., 1.5), "G2S": (1., 1.7)}
+SPLIT = {k: (1., 1.2) for k in ("K12C", "FLOW_20", "FLOW_50", "SEQ", "GBM", "SHUF", "MEAN", "TP", "NEAR", "HOLD", "SEQ2", "SEQH")} | {"K15S": (1., 1.5), "G2S": (1., 1.7), "G2S2": (1., 1.7)}
 
 
 def member_books(kind, eu, opens, std, bear, idx):
@@ -195,7 +195,7 @@ def run_shift(shift, variants, stage, fits_d1, fits_c2):
         kw, trade = pof.pipe_setup("v321", hist, v221, v216, idx, cols, True)
         bm, kd = SPLIT[variant]; trade["book_mult"] = bm; kw["sleeve_start"] = 16
         O, C, sg = prep["O"], prep["C"], prep["sig4"]
-        base_size = kw["sleeve_fill_size"]; cm = crash_mult("SEQ" if variant in ("K15S", "G2S", "TP", "HOLD") else variant, shift, cols) if variant in ("SEQ", "GBM", "SHUF", "MEAN", "K15S", "G2S", "TP", "NEAR", "HOLD", "SEQ2", "SEQH") else None
+        base_size = kw["sleeve_fill_size"]; cm = crash_mult("SEQ2" if variant == "G2S2" else "SEQ" if variant in ("K15S", "G2S", "TP", "HOLD") else variant, shift, cols) if variant in ("SEQ", "GBM", "SHUF", "MEAN", "K15S", "G2S", "TP", "NEAR", "HOLD", "SEQ2", "SEQH", "G2S2") else None
         if cm is not None: bs0, used = base_size, []; base_size = lambda i, a, r, f: bs0(i, a, r, f) * used_mult(cm, used, (T_list[i].value // 60_000_000_000, cols[a], r))
         msum = [0.0] * 5
         mcnt = [0] * 5

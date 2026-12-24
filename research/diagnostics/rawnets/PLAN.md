@@ -111,3 +111,13 @@ reported next to SEQ's. This is the sixth row built on SEQ and judged on the sam
 G. SEQ2, a repeat of SEQ (registered 2026-12-25 about 01:55 VN, before its training): identical data and code, seeds 5-9 instead of 0-4. Question: how much of K12S's gain is the luck of its five seeds? Reported as a control for F and for K12S; |SEQ - SEQ2| is the smallest difference between two networks that means anything, so F also has to beat the
 mean of SEQ and SEQ2 by 0.10. SEQ stays the network of the paper bot whichever of the two is higher.
 F, data note (before the build): 36 spot pairs. Exchange maintenance leaves holes (0.3-0.5 %): prices are carried flat through them for the sigma of the bars, and a bar with more than 10 missing minutes in it or in the four hours before it gives no fills.
+
+## F and G, selection years (written before the control rows below were run)
+| row | %/month | gain over K12C by year | worst year | yearly / full DD | rank correlation 2021..2024 |
+|---|---|---|---|---|---|
+| SEQ (K12S) | 4.162 | +0.20 +0.72 +0.20 +0.42 | 1.782 | 15.7 / 15.0 | 0.16 0.37 0.35 0.35 |
+| SEQ2 (seeds 5-9) | 3.991 | +0.07 +0.40 +0.03 +0.35 | 1.657 | 16.3 / 15.4 | 0.13 0.40 0.38 0.35 |
+| SEQH (with 2017-2019) | 4.057 | +0.09 +0.65 -0.04 +0.42 | 1.671 | 16.1 / 15.1 | 0.22 0.36 0.40 0.35 |
+F CLOSED: below SEQ and below the mean of SEQ and SEQ2 (4.077). The most recent year is not opened for it.
+G: the network is real (0.92 / 0.84 correlation between the two trainings, both above K12C in all four years) but its size was flattered: +0.385 with one set of seeds, +0.214 with the other. The honest gain is about +0.30, and differences below about 0.17 between two networks mean nothing.
+Control rows for the quoted figures: SEQ2 at kd 1.7 (G2S2) on the selection years; SEQ2 and G2S2 in the most recent year (already opened for SEQ and G2S). They choose nothing.
