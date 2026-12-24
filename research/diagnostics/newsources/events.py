@@ -47,8 +47,9 @@ first = {}
 def age(s): first.setdefault(s, bars(s).index[0]); return first[s]
 g2 = m.g2(); rng = np.random.default_rng(0); res = {}
 for r in (("E1", "E2", "E3") if sys.argv[1] == "sel" else sys.argv[2:]):
-    z = a[SEL[r] & (a.t >= lo) & (a.t < hi)]; ev = [(t, s) for t, x in zip(z.t, z.title) for k in names(x) for s in ([f"{k}USDT"] if f"{k}USDT" in have else [f"1000{k}USDT"] if f"1000{k}USDT" in have else [])]; x, d = book(ev); s, dy = st(x)
+    z = a[SEL[r] & (a.t >= lo) & (a.t < hi)]; ev = [(t, s) for t, x in zip(z.t, z.title) for k in dict.fromkeys(names(x)) for s in ([f"{k}USDT"] if f"{k}USDT" in have else [f"1000{k}USDT"] if f"1000{k}USDT" in have else [])]; x, d = book(ev)
     if not len(d): print(r, "no trades of", len(z), "notices"); continue
+    s, dy = st(x)
     y = d.assign(y=(d.t - pd.DateOffset(months=8, days=23)).dt.year); mc = []
     pool = [q for q in sorted(have) if q not in ("BTCUSDT", "ETHUSDT")]
     for _ in range(40):

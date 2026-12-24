@@ -34,3 +34,10 @@ Descriptive (`shock.py`): 113 BTC shocks above 5 sigma in an hour; headlines run
 Trend on other asset classes that trade as perps on the same exchange: SPY QQQ IWM SMH EWY EWJ FXI GLD SLV USO UNG XLE. Position = mean of the signs of the 21 / 63 / 252-day returns, scaled to 10 % yearly volatility per instrument (60 days, cap
 2 x), equal risk, portfolio at 1 / 12 each times a constant that gives 15 % yearly volatility on 2010-2013 only; decided on Friday's close, held from the next close. Cost 5.5 bps per side, longs pay 5 % a year, shorts get nothing. Selection 2014-2023,
 confirmation 2024-2025. Control: the same with buy-and-hold signs. Same gate; one row, no variants.
+
+## Final results of the round
+| M1 | cross-asset trend 2014-2023: -0.20 %/month, Sharpe -0.10, DD 34.9 (buy and hold after the same costs: 0.02) | CLOSED |
+| W1 | first 22 weekends: +13.4 bps net each (t 0.44), Sharpe 0.68, 59 % positive, IC -0.05; only 8 names until March | CLOSED |
+Nothing passed its selection gate, so no confirmation period was opened: 2024-2025 stocks, coins after 2025-09-23 and the last 23 weekends are still unused.
+Worth remembering: exchange notices (E1, E3) earned about 6 % per trade, above random coins, but happen about a dozen times a year together. The stock / ETF / commodity perps (274 on Binance, about 340 on Bybit) are a new, liquid market; stored 1h klines and
+funding since 2025-12 are in data/raw/newsources_20261224.

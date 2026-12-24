@@ -115,3 +115,16 @@ M5 đặt mỗi lệnh bắt đáy trung bình 27 % vốn, có lúc 73 %. Trong 
 | Phiếu TP 1-2 chung cắt lỗ, không giới hạn | 2,45 % | 2,38 %, 6,6 % | 70 % |
 
 Lưu ý: đây là trung bình của 4 khung giờ. Người dùng chỉ đi theo một khung; khung xấu nhất từng sụt 27 % trong 4 năm đó.
+
+## 13. Bảy nguồn lợi nhuận khác hẳn (24/12/2026)
+Thử cạnh nhau, luật chấm ghi trước. Không nguồn nào đạt mức tối thiểu (Sharpe từ 1, ít nhất 75 % số năm có lãi).
+
+| Nguồn | Kết quả sau phí | Vì sao dừng |
+|---|---|---|
+| Cổ phiếu Mỹ giữ qua đêm | -0,94 %/tháng | hiệu ứng có thật nhưng nhỏ hơn phí |
+| Xu hướng trên vàng, dầu, chỉ số | -0,20 %/tháng | không có lời 2014-2023 |
+| Lệch giá cuối tuần của hợp đồng cổ phiếu | +13 điểm cơ bản mỗi tuần | chưa khác may rủi |
+| Bán khống coin bị hủy niêm yết | +6,5 % mỗi lần | chỉ 23 lần trong 4 năm |
+| Bán khống coin vừa niêm yết | +6,1 % mỗi lần | chỉ 24 lần trong 4 năm |
+| Lọc lệnh bắt đáy theo lượng tin | không khác biệt | tin nổ ra sau khi giá đã chạy |
+| Thu phí funding | +0,23 %/tháng | chỉ 2 trong 4 năm có lãi |
