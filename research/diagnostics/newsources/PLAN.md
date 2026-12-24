@@ -1,0 +1,18 @@
+# Profit sources that do not predict BTC (registered 2026-12-24, before any result was seen)
+Five sources side by side, same yardstick: daily net returns at gross 1, %/month, Sharpe, drawdown, yearly returns, correlation with G2 where the dates overlap. A row goes on to a paper ledger only if on its SELECTION period the net Sharpe is
+>= 1.0, >= 75 % of the years are positive, it beats its control, and on the CONFIRMATION period (opened once, only for rows that passed) the net Sharpe is >= 0.5. Everything else is closed. No further variants of a closed row today.
+| id | source | rule | selection / confirmation |
+|---|---|---|---|
+| E1 | exchange announcements | short every coin named in a Binance spot "will delist" notice, 7 days | to 2025-09-23 / after |
+| E2 | | short coins that newly get the Monitoring Tag, 7 days | same |
+| E3 | | short coins named in "will list" notices that already have a perp, 7 days | same |
+| O1 | US stocks / ETFs, overnight | each day rank ~190 names (existing in 2015) by the trailing 60-day mean of (overnight - intraday) return; long the top fifth, short the bottom fifth from the close to the next open | 2010-2023 / 2024-01 .. 2025-12; then the real perps of 2026 |
+| O2 | | O1 plus the opposite position from the open to the close | same |
+| W1 | stock perps at the weekend | return from the Friday close (21:00 UTC) to Monday 00:00 UTC, minus the cross-section mean; position AGAINST it until Monday 15:00 UTC, equal weights by rank | first half of the weekends / second half |
+| N1 | news and flushes | G2 dip fills (21.5k): is the result worse when the headlines of the 2 hours BEFORE the fill are in the top fifth of that hour of the week (trailing 90 days)? | to 2025-09-23 / after |
+| F1 | funding (LABELLED: actual funding, against the project's rule that shorts receive nothing) | weekly, among the 60 most traded perps, the 10 with the highest trailing 7-day funding: long spot, short perp | to 2025-09-23 / after |
+Costs. E: entry at the open of the first 4h bar that starts >= 5 minutes after the notice; 0.055 % + 0.10 % slippage per side, BTC hedge of equal size at 0.055 %; funding max(actual, 0.01 % per 8 h) against us; stop +50 %; per event 10 % of
+the equity, at most 10 at once. O: 2 bps in, 5.5 bps out (gate); 2 + 2 and 5.5 + 5.5 reported. W: 5.5 bps per side. F: 0.31 % per round trip of the pair, basis moves ignored. Controls: E = the same number of random coins older than 90 days on
+the same dates (40 draws, 95th percentile of the mean); O = names ranked at random (20 draws); W = none (sign test over weekends); N = fills shuffled within the month; F = none.
+Known weaknesses, written down now: the stock list comes from memory and Yahoo has no dead tickers (BBBYQ etc. may be missing), so level returns of long rows are flattered, long-minus-short rows less; Yahoo's open is the official auction, not a
+perp price; the stock perps exist only since 2025-12.
