@@ -11,3 +11,14 @@ raw minutes add anything. Bot only: sizes would be refreshed every minute.
 Rows on K12C: size x1.5 / x1 / x0.5 by the top / bottom fifth of the forecast (cut points from the training rows), rescaled to mean 1 on the training rows: SEQ and GBM. Missing forecast = x1.
 ## Rule
 As `adaptmem`: paired gain over K12C >= 0.10 %/month with t >= 3, positive in >= 3 of 4 years, worst year not lower, yearly DD not higher by more than 0.5. Best worst year wins; the most recent year can veto. Training logs print the selection years only.
+
+## Result on the selection years (5 paired draws; written before the most recent year was opened)
+| row | %/month | gain by year | t | worst year | yearly / full DD |
+|---|---|---|---|---|---|
+| K12C | 3.777 | | | 1.585 | 16.1 / 16.0 |
+| FLOW_20 / FLOW_50 | 3.574 / 3.290 | -0.22 -0.72 -0.05 +0.21 / -0.76 -1.89 +0.27 +0.52 | -4.8 / -12.6 | 1.27 / 0.11 | 17.2 / 22.7 |
+| **SEQ** | **4.162** | +0.20 +0.72 +0.20 +0.42 | 17.1 | **1.782** | 15.7 / 15.0 |
+| GBM | 4.094 | -0.07 +0.69 +0.29 +0.37 | 28.7 | 1.516 | 15.8 / 15.4 |
+FLOW closed (rank correlation -0.11, 0.03, 0.06, 0.10: it needs more years of data than exist). GBM fails on the worst year. SEQ passes every condition. Rank correlation of SEQ with the result of the majors' fills: 0.16, 0.37, 0.35, 0.35 (GBM 0.06, 0.16, 0.26, 0.27).
+`leakcheck.py`: 75 random fills of three coins, every input rebuilt from candles that stop at the minute before the fill: largest difference 0.008 (16-bit rounding).
+Next: the most recent year for SEQ as a veto (gain > 0, t >= 2).
