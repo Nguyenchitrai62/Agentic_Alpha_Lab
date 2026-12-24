@@ -121,3 +121,10 @@ F, data note (before the build): 36 spot pairs. Exchange maintenance leaves hole
 F CLOSED: below SEQ and below the mean of SEQ and SEQ2 (4.077). The most recent year is not opened for it.
 G: the network is real (0.92 / 0.84 correlation between the two trainings, both above K12C in all four years) but its size was flattered: +0.385 with one set of seeds, +0.214 with the other. The honest gain is about +0.30, and differences below about 0.17 between two networks mean nothing.
 Control rows for the quoted figures: SEQ2 at kd 1.7 (G2S2) on the selection years; SEQ2 and G2S2 in the most recent year (already opened for SEQ and G2S). They choose nothing.
+
+## G, control rows
+| row | selection years, worst, full DD | most recent year, gain over K12C |
+|---|---|---|
+| SEQ / SEQ2 at kd 1.2 | 4.162 1.782 15.0 / 3.991 1.657 15.4 | 3.842 +0.189 / 3.830 +0.178 |
+| SEQ / SEQ2 at kd 1.7 | 4.742 2.066 17.5 / 4.557 1.810 18.2 | 3.959 +0.306 / 3.973 +0.321 |
+The gain in the most recent year repeats almost exactly. Quoted figures are now means of the two trainings: K12S 4.08, G2S 4.65 %/month on the selection years.

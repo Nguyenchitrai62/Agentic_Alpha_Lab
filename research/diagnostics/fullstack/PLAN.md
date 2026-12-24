@@ -15,3 +15,10 @@ Known limits: the carry legs are priced on Binance futures and spot at gate fees
 | **G2S + carry** | 2.24 2.96 4.34 10.59 | **4.98** | 4.01 | 4.79 | 19.1 / 17.3 | 4.8, 47 %, 15 %, 1.4 % |
 G2S + carry reaches 5 %/month on the selection years to the rounding, with no losing year and DD under 20 %. The gate also asks for 5 % in the most recent year: 4.01, not met. The mean is carried by 2024 (10.6 %/month); three of five years are between 2.2 and 4.4. The bootstrap repeats the past, it knows nothing of the edge fading: the dips'
 size was looked at several times and the 75 unseen days lost money (G2S -9.2 %, K12S -2.9 %, without carry), so the real chances are lower than the table's.
+
+## Correction 2026-12-25, 03:25 VN: mean of two trainings of the crash network (seeds 0-4 and 5-9)
+| row | 2021 / 22 / 23 / 24 | selection years | most recent year | five years | yearly / full DD | P(>= 5 %/month), P(DD > 20 %), P(loss) in a year |
+|---|---|---|---|---|---|---|
+| K12S + carry | 1.91 2.63 4.14 8.80 | 4.34 | 3.88 | 4.25 | 15.6 / 15.0 | 38 %, 8 %, 1.5 % |
+| G2S + carry | 2.13 2.75 4.31 10.59 | 4.89 | 4.01 | 4.72 | 19.3 / 17.7 | 46 %, 17 %, 1.6 % |
+These replace the table above (4.41 and 4.98 on the selection years came from one set of seeds). G2S + carry is just below 5 %/month on the selection years, not at it.

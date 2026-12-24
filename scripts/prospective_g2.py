@@ -43,7 +43,7 @@ ROWS = {"G2": {"agents": True}, "BOOK": {"dip": 0.0}, "DIP": {"book": 0.0, "agen
 # (research/diagnostics/realcombo, 2026-12-24). The leading candidate; the go / stop decision stays on G2.
 C2_ROW = {"C2": {"feed": "c2", "agents": True}, "K12C": {"feed": "c2", "agents": True, "kd": 1.2}}
 # K12S = K12C + the crash network: every dip size x0.5 / x1 / x1.5 from the minutes before the fill (research/diagnostics/rawnets, 2026-12-24). The first change
-# that passed the selection years, the most recent year AND the 75 unseen days: 3.78 -> 4.16, 3.65 -> 3.84 %/month, -5.8 -> -2.9 %. Leading candidate, bot only.
+# that passed the selection years, the most recent year AND the 75 unseen days: 3.78 -> 4.08 (mean of two trainings), 3.65 -> 3.84 %/month, -5.8 -> -2.9 %. Leading candidate, bot only.
 CRASH_DIR = ROOT / "artifacts/kaggle_crash/new"
 C2_LIVE = ROOT / "artifacts/research/chronos_shadow/chronos_features_live.parquet"
 C2_FILL = ROOT / "artifacts/research/chronos_shadow/chronos_features_backfill.parquet"
@@ -165,7 +165,7 @@ def run(start, end, workers=1):  # one clock at a time: two ran out of memory on
     crash = crash_feed(end) if f else None
     if crash is not None:
         rows["K12S"] = {**C2_ROW["K12C"], "crash": crash}
-        rows["G2S"] = {**C2_ROW["C2"], "crash": crash}  # full dip size x1.7 with both networks: 4.74 %/month, drawdown 17.5 %, but -9.2 % in the 75 unseen days
+        rows["G2S"] = {**C2_ROW["C2"], "crash": crash}  # full dip size x1.7 with both networks: 4.65 %/month (mean of two trainings), drawdown 18 %, but -9.2 % in the 75 unseen days
     with ProcessPoolExecutor(workers) as ex:
         ph = dict(ex.map(_phase, [(k, start, end, w, {"c2": f or {}}, rows) for k in range(4)]))
     days = (end - start) / pd.Timedelta(days=1)

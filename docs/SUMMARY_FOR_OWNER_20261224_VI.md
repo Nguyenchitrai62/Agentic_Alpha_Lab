@@ -261,3 +261,14 @@ Mô phỏng sau phí và funding bất lợi, chưa phải tiền thật. G2 = b
 - G2S + carry đạt 5,0 %/tháng ở 4 năm chọn lựa, không năm nào lỗ, DD dưới 20 %. Mục tiêu cũng đòi 5 % ở năm gần nhất: mới đạt 4,0 %.
 - Trung bình được kéo lên bởi năm 2024. Đa số các năm khác chỉ 2–4 %/tháng.
 - 75 ngày mới vẫn lỗ (chưa tính carry): K12S −2,9 %, G2S −9,2 %. Vì vậy khả năng thật thấp hơn số trong bảng.
+
+## 30. Đính chính con số của CRASH, và thử học thêm cú sập 2017–2019 (25/12, 3:25)
+- Huấn luyện lại CRASH từ đầu với hạt giống ngẫu nhiên khác: vẫn tốt hơn K12C ở cả 4 năm và ở năm gần nhất, nhưng lợi ích ở 4 năm chọn lựa chỉ +0,21 %/tháng thay vì +0,39. Con số báo trước đây có phần may mắn.
+- Con số dùng từ nay là trung bình hai lần huấn luyện:
+
+| Lãi/tháng, điều kiện thực tế | 4 năm chọn lựa | Năm gần nhất | 5 năm | DD |
+|---|---|---|---|---|
+| K12S + carry | 4,3 % (trước ghi 4,4) | 3,9 % | 4,2 % | 15 % |
+| G2S + carry | 4,9 % (trước ghi 5,0) | 4,0 % | 4,7 % | 18 % |
+
+- Học thêm 505 ngày có cú sập từ 2017–2019: đoán khá hơn cho năm 2021 nhưng không ra thêm tiền. Loại.
