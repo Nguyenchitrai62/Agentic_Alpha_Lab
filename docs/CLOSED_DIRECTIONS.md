@@ -478,3 +478,4 @@ Sources: `docs/FINAL_REPORT_VI.md`, `.claude/skills/alpha-lab-leader/research-ma
 - `slowtrades/G1` | drift after stock gaps above 5 % on 3x volume | CLOSED | Sharpe 0.16, 1,088 events | 2026-12-24
 - `slowtrades/U1` | short coins 14 days before scheduled unlocks of >= 2 % | CLOSED | 483 trades, +0.65 % each, t 0.75, one good year | 2026-12-24
 - `slowtrades/P1` | equal-risk basket of V1 L1 I1 G1 as an overlay on G2 | CLOSED | 2024-2025 Sharpe 0.17 (needed 0.5); 2026 +12.6 %; G2 5.94 -> 6.45 %/mo, DD 13.7 -> 14.4 | 2026-12-24
+- ALL non-crypto markets (stocks, indices, ETFs, gold, commodities, forex and their perps) | CLOSED BY THE USER | crypto only; also covers `newsources/O M1 W1`, `newsources2/C1 L1 D1 D2`, `slowtrades/I1 I2 T1 V1 G1 P1`, which are not to be re-scored later | 2026-12-24

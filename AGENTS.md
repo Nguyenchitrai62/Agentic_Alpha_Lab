@@ -19,6 +19,8 @@ modified from this project.
 
 ## User goal and validation protocol (user, 2026-09-27)
 
+- CRYPTO ONLY (user rule 2026-12-24): research and trading stay in crypto. No stocks, indices, ETFs, metals, commodities or
+  forex, including their perps on crypto exchanges, neither as a sleeve nor as a hedge.
 - Goal (mandatory): >= 5%/month compounded net with drawdown <= 20%, trading only the majors BTC, ETH, SOL, BNB,
   XRP (Binance USD-M perps; account < 10k USDT, so limit orders on majors carry no size slippage).
 - Realistic simulation = the walk-forward replay: pretend "now" is the anchor date, freeze everything, run the
