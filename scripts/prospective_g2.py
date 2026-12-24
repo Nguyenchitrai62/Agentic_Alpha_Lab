@@ -165,6 +165,7 @@ def run(start, end, workers=1):  # one clock at a time: two ran out of memory on
     crash = crash_feed(end) if f else None
     if crash is not None:
         rows["K12S"] = {**C2_ROW["K12C"], "crash": crash}
+        rows["G2S"] = {**C2_ROW["C2"], "crash": crash}  # full dip size x1.7 with both networks: 4.74 %/month, drawdown 17.5 %, but -9.2 % in the 75 unseen days
     with ProcessPoolExecutor(workers) as ex:
         ph = dict(ex.map(_phase, [(k, start, end, w, {"c2": f or {}}, rows) for k in range(4)]))
     days = (end - start) / pd.Timedelta(days=1)

@@ -276,6 +276,8 @@ def prospective_lines(root: Path, now: datetime | None = None) -> list:
     if "K12S" in r:
         L.append(f"- Ung vien chinh K12S (K12C + mang CRASH chon co bat day): {r['K12S']['total_pct']:+.2f}% (DD {r['K12S']['dd_pct']:.2f}%), "
                  f"chenh {r['K12S']['total_pct'] - r['G2']['total_pct']:+.2f} diem so voi G2")
+    if "G2S" in r:
+        L.append(f"- G2S (nhu K12S nhung co bat day day du, lai va rui ro cao hon): {r['G2S']['total_pct']:+.2f}% (DD {r['G2S']['dd_pct']:.2f}%)")
     if "K12C" in r:
         L.append(f"- Ung vien K12C (dip x1.2 + Chronos): {r['K12C']['total_pct']:+.2f}% (DD {r['K12C']['dd_pct']:.2f}%), "
                  f"chenh {r['K12C']['total_pct'] - r['G2']['total_pct']:+.2f} diem so voi G2")

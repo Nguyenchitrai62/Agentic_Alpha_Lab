@@ -57,3 +57,20 @@ yearly DD not higher by more than 0.5; then the most recent year as a veto (gain
 
 C. Learning curve of SEQ (diagnostic, registered 2026-12-24 about 23:50 VN, before its run): the same network trained on the majors plus a random 25 % / 50 % / 100 % of the alts, 2 seeds each, selection years only. Reported: rank correlation and the result by fifth of the forecast on the majors' fills. If 100 % is clearly above 50 % in >= 3 of 4 years,
 more coins are worth downloading; otherwise not. No engine run, no choice of a trading row.
+
+## A, selection years (written before the most recent year was opened for these rows)
+| row | %/month | worst year | yearly / full-path DD |
+|---|---|---|---|
+| K12S | 4.162 | 1.782 | 15.7 / 15.0 |
+| K15S | 4.371 | 1.937 | 18.3 / 16.7 |
+| **G2S** (kd 1.7, C2, SEQ) | **4.742** | **2.066** | 19.3 / 17.5 |
+All within 20 %, no losing year; the highest worst year is G2S. (G2 without the networks: 4.04, 1.55, 20.9 / 22.9.)
+
+## A, later data
+| row | most recent year, yearly DD, full-path DD | 75 unseen days, DD |
+|---|---|---|
+| K12C | 3.652, 12.0, 16.0 | -5.81, 14.5 |
+| K12S | 3.842, 12.4, 15.1 | **-2.94, 12.6** |
+| G2S | **3.959**, 14.4, 17.5 | -9.21, 17.7 |
+| G2 / G2 with C2 | 3.835, 14.1, 21.9 / - | -10.90, 17.5 / -9.71, 18.3 |
+G2S is the rule's choice and stays under 20 % everywhere, but in the 75 days its larger dips cost 6 points more than K12S. The plan set no veto for A, so both go on the paper score: G2S as the higher-return level, K12S as the lower-risk one. Which level real money uses is decided on new data.
