@@ -82,3 +82,19 @@ def test_live_inputs_equal_the_research_inputs():
         j = key.index((names[d["coin"][i]], c, pd.Timestamp(int(d["T"][i]) * 60, unit="s", tz="UTC"), int(d["rung"][i])))
         assert np.abs(q[j] - d["q"][i].astype("float32")).max() < 0.02
         assert np.abs(tab[j] - d["tab"][i]).max() < 0.02
+
+
+def test_bot_amends_a_resting_bid_when_its_factor_changes(monkeypatch, tmp_path):
+    plan, mock = _plan({"BTCUSDT": [_dip_row(rung=2.5, frac=0.4)]}), MockBybitV5()
+    bar = _k2_bar_of_dip(plan["coins"]["BTCUSDT"]["dips"][0])
+    row = lambda m: [dict(sym="BTCUSDT", clock=0, T=bar.isoformat(), rung=2.5, mult=m)]
+    path = tmp_path / "f.json"
+    r = _runner(monkeypatch, tmp_path, plan, mock, crash_tilt=str(path), corr=True)
+    qty = []
+    for m in (1.0, 0.5, 1.5):
+        feed(path, pd.Timestamp.now(tz="UTC"), row(m))
+        r.cycle()
+        o = [x for x in r.ex.open_orders() if x["side"] == "Buy" and not x.get("reduceOnly")]
+        assert len(o) == 1  # amended in place, never a second bid
+        qty.append(float(o[0]["qty"]))
+    assert qty[1] == pytest.approx(qty[0] * 0.5, rel=0.1) and qty[2] == pytest.approx(qty[0] * 1.5, rel=0.1)
