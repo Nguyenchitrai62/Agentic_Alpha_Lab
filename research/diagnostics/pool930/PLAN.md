@@ -12,3 +12,16 @@ is not touched here.
 User rule of today: other markets are never traded but may inform crypto forecasts. v290 tried macro inputs on a five-coin model (blend 1.91 vs 3.01 %/month, rejected); here the same kind of input goes into the pooled model of P930.
 Inputs: SPY, QQQ, GLD, dollar index, VIX, US 10-year yield: 5-day and 21-day change divided by its own 60-day volatility, plus VIX over its 60-day mean (13 columns). A New York day counts as known from 00:00 UTC of the next day; weekends carry the last value.
 Gate: as above, correlation compared with P930 and with POOL (better than both in >= 3 of 4 years), blend fitness above both, no losing year. No other macro row.
+
+## Results
+| row | correlation 2021 / 22 / 23 / 24 | blend %/month (years) | DD | verdict |
+|---|---|---|---|---|
+| POOL (77 coins, reference) | 0.156 / -0.043 / 0.191 / 0.113 | 2.946 (0.32, 2.28, 3.77, 5.49) | 17.3 | v316 printed 2.752 with 64-bit inputs |
+| P930 | 0.163 / -0.057 / 0.209 / 0.116 | 2.658 (-0.20, 2.54, 3.51, 4.85) | 17.9 | CLOSED: better correlation, less profit, a losing year |
+| P930W | 0.155 / -0.035 / 0.137 / 0.102 | 2.198 (-0.80, 2.08, 3.35, 4.23) | 17.4 | CLOSED |
+| P930M (other markets as inputs) | 0.167 / -0.059 / 0.141 / 0.072 | 2.575 (-0.25, 2.25, 3.67, 4.69) | 14.7 | CLOSED |
+
+## Seed noise of the book's forecaster (registered 2026-12-24 about 12:05 VN, before its run)
+Rounding the inputs to 32 bits moved the POOL blend by 0.19 %/month, so differences of that size may be noise. Seeds 0-4 for POOL and for P930 (the seed draws the early-stopping split of the trees). Reported: spread of the blend across seeds, and the mean over
+the five seeds' predictions. One decision only: POOL5 (mean of five seeds) becomes a candidate for the 4-phase engine if its blend fitness is above the MEDIAN single POOL seed, its worst year is not lower than the median's, and no year loses. P930 stays closed
+whatever comes out; its seeds only show whether the comparison above was inside the noise.
