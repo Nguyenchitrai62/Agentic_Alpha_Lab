@@ -17,3 +17,7 @@ Gate on 2021-09-24 .. 2025-09-23: (a) net Sharpe >= 1.0; (b) at most one losing 
 ## Third and last variant, A60 (registered 2026-12-24 09:45 VN, POST-HOC: chosen after seeing L30 / L60)
 Same as L60, hedge replaced: long an equal-weight basket of the 20 largest coins by 7-day median volume that are older than 120 days (BTC and ETH included when they qualify), reset daily, cost 0.105 % per side on the real turnover,
 funding max(0.03 % a day, actual). Reason: new coins move with altcoins, not with BTC / ETH. Same gate; controls drawn as before with the same hedge. No further variant after this one, whatever the result.
+
+## Outcome: CLOSED (2026-12-24)
+A60: 0.62 %/month, Sharpe 0.41, DD 42.2, years 0.28 / 0.84 / -0.18 / 1.54; fails (a). It beats its own controls (95 % = -0.61), so new coins do fall more than old altcoins, but too little and too unevenly after a -53 % stop on a third
+of the trades. Much of L60's profit was BTC / ETH outperforming altcoins, not the listing. The last year was never opened.
