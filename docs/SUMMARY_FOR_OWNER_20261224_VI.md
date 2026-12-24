@@ -75,3 +75,11 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\register_keepalive
 - Kế hoạch lệnh mỗi 4h giờ xong sau khoảng 3 phút, trước đây gần 9 phút.
 
 Chi tiết và cách tính: `research/diagnostics/oos_20261224/REPORT.md`, `docs/BOT_RUNBOOK_VI.md`.
+
+## 10. Dự đoán giá: làm được gì, không làm được gì (24/12, 08:40)
+
+- **Khoảng giá 1 / 3 / 7 ngày: làm được, đã lên web** (thẻ Manual, bảng "Khoảng giá dự báo"). Khoảng "80 %" chứa giá thật 80 / 84 / 85 % số lần trong năm gần nhất và 80 / 79 / 76 % trong hai tháng
+  24/9–23/11. Mỗi dự báo được lưu trước khi biết kết quả và tự chấm; dòng "Tỷ lệ trúng khi chạy thật" sẽ có số từ ngày 25/12. Độ hơn so với cách tính đơn giản (biến động 30 ngày) chỉ 1–2 %.
+- **Giá tăng hay giảm: không làm được.** Trên 3 năm, xác suất tăng/giảm rút từ mô hình không hơn tỷ lệ nền ở cả ba tầm. Mô hình kiếm tiền nhờ giữ được các cú đi lớn, không nhờ đoán đúng chiều nhiều hơn 50 %.
+  Con số đẹp của 75 ngày trước đó là do may.
+- Hai hướng kiếm lời mới cũng trượt và đã đóng: xếp hạng 60 coin thanh khoản nhất bằng học máy (tốt nhất 0,11 %/tháng) và theo xu hướng trên 30 coin (tốt nhất 0,23 %/tháng, sụt 39 %).
