@@ -1,0 +1,8 @@
+# Two kinds of orders the system does not place today, each only when a network wants it (registered 2026-12-25 about 05:45 VN, before any data build or training)
+Tuning what exists now moves results by less than the luck of a training (0.15-0.3 %/month). These two add trades. Same inputs, network, embargo, anchors and 77 coins as `rawnets` SEQ; majors only are traded; bot only (orders refreshed every minute).
+- RIP: the mirror of the dip ladder. Sell limits 2.5 / 3 / 3.5 / 4 / 5 sigma ABOVE the bar's open from minute 16; buy back 1 sigma lower (limit), stop 4 sigma higher on 5-minute closes, 8-sigma backstop, otherwise closed at the next bar's open. Shorts receive no funding. Built by inverting prices (1 / p, taker share mirrored), returns converted
+  back to those of a real short. Fixed rules for this side lost in every version (`oc_rips`); no network ever chose the moment.
+- SHALLOW: dip bids at 2.0 sigma (the ladder starts at 2.5), exits as the ladder. As a fixed rung it raised the drawdown (`v401`). Trained on all depths 2.0 .. 5.0, judged on the 2.0 fills only.
+Decision, fixed for both: an order is placed only while the forecast of its net result is above +0.10 sigma.
+Every network is trained twice (two independent groups of three seeds, 8 epochs). Gate, on the fills of the five majors, 2021-09-24 .. 2025-09-23, for EACH of the two trainings: mean net result of the chosen fills > 0 in all four years, t >= 3 over UTC days, at least 100 chosen fills a year; and the chosen fills better than the rest in every year.
+Pass -> the engine (with K12S, realistic execution) as a separate step registered before its run; fail -> closed. The most recent year is neither printed nor scored here.
