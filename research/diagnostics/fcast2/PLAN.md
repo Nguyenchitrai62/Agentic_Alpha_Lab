@@ -14,3 +14,8 @@ P1 = logistic regression (C 0.01, standardised). P2 = boosted trees classifier (
 before the refit. Scored on the five majors only, against D0 = their past up-rate.
 Gate per horizon on the four years: Brier skill > 0 with the 5 % bound of a 14-day block bootstrap > 0, and > 0 in at least 3 of 4 years. Six tests are run, so one bare pass at 5 % is weak evidence and would be labelled so.
 A passing row is scored once on the last year. Nothing passing = direction closed for good on this data.
+
+## Outcome A / B (2026-12-24): both FAIL, the last year was not opened
+- Ranges: R2 / R3 are 0.4 / 0.6 % (1 day), 0.3 / 0.1 % (3 days), 0.3 / 0.2 % (7 days) better than R1, below the 1 % gate. R1 stays. Ceiling (diagnostic): from a constant width to knowing the future volatility exactly, R1 captures
+  54 / 55 / 53 % of the possible gain, the 30-day volatility 45 / 51 / 49 %.
+- Direction on 415 coins: Brier skill P1 -0.26 / -0.71 / +0.05 %, P2 -2.01 / -3.37 / -3.84 % at 1 / 3 / 7 days; hit rate 50-52 %. Closed for good on this data.
