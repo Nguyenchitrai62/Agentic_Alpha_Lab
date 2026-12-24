@@ -10,7 +10,7 @@ A = pickle.loads((ROOT / "research/diagnostics/rawnets/runs_last.pkl").read_byte
 for d in range(5):
     for n, src, k in (("G2", B, "G2"), ("K12C", A, "K12C"), ("K12S", A, "SEQ"), ("G2S", A, "G2S")): LEGS[f"{n}#{d}"] = {q: src[q][f"{k}#{d}"]["run"] for q in range(4)}
 cut("    # ---- BOT legs (frozen caches + 6 new) ----", "    # ---- carry trades (verbatim", "    legs = LEGS\n    wins_src = {}\n\n"); cut("    LABELS = {", "    rows = {}\n", ""); s = s.replace("bot, venue, kd, overlay = LABELS[leg]", 'bot, venue, kd, overlay = leg, "binance", 0, ""')
-i = s.index("            rows[key] = {"); j = s.index("\n            }\n", i) + len("\n            }\n"); s = s[:i] + '            rows[key] = {"years": years, "R5y": R5, "full": full["full"], "boot": boot}\n' + s[j:]; k = s.index("\n\n", s.index('"boot": boot}')); s = s[:k] + "\n    return rows\n\n\n"
+i = s.index("            rows[key] = {"); j = s.index("\n            }\n", i) + len("\n            }\n"); s = s[:i] + '            rows[key] = {"years": years, "R5y": R5, "full": full["full"], "boot": boot}\n' + s[j:]; k = s.index("\n", s.index('"boot": boot}')); s = s[:k] + "\n    return rows\n\n\n"
 ns = {"__file__": str(P), "__name__": "lev", "LEGS": LEGS}; exec(compile(s, "lev_fullstack", "exec"), ns); rows = ns["main"](); out = {}
 for n in ("G2", "K12C", "K12S", "G2S"):
     for c in ("", "_carry"):

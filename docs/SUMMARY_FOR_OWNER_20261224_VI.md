@@ -251,3 +251,13 @@ Mô phỏng sau phí và funding bất lợi, chưa phải tiền thật. G2 = b
 ## 28. Sửa bot k12s, và thử mạng "giữ hay thoát" (25/12, 1:40)
 - Giới hạn an toàn đặt lúc 0:34 (CRASH chỉ can thiệp khi giá đã gần) làm mất hơn một phần ba lợi ích. Đã bỏ từ 0:48: bot nay áp dụng cho mọi lệnh như bản nghiên cứu, và chỉ thay cách tính hạn mức rủi ro.
 - Mạng quyết định giữ hay thoát sớm lệnh bắt đáy: 4,0 so với 4,2 %/tháng. Loại, giữ luật cũ.
+
+## 29. Toàn bộ hệ thống cộng lại, điều kiện thực tế (25/12, 1:45)
+| Lãi/tháng | 2021 | 2022 | 2023 | 2024 | 2025 (năm gần nhất) | 5 năm | DD |
+|---|---|---|---|---|---|---|---|
+| G2 + carry (bản cũ) | 1,9 % | 1,8 % | 3,9 % | 10,0 % | 3,9 % | 4,2 % | 21 % |
+| **K12S + carry** (rủi ro thấp) | 2,0 % | 2,8 % | 4,2 % | 8,8 % | 3,9 % | 4,3 % | **15 %** |
+| **G2S + carry** (lãi cao) | 2,2 % | 3,0 % | 4,3 % | 10,6 % | 4,0 % | **4,8 %** | 17 % |
+- G2S + carry đạt 5,0 %/tháng ở 4 năm chọn lựa, không năm nào lỗ, DD dưới 20 %. Mục tiêu cũng đòi 5 % ở năm gần nhất: mới đạt 4,0 %.
+- Trung bình được kéo lên bởi năm 2024. Đa số các năm khác chỉ 2–4 %/tháng.
+- 75 ngày mới vẫn lỗ (chưa tính carry): K12S −2,9 %, G2S −9,2 %. Vì vậy khả năng thật thấp hơn số trong bảng.
