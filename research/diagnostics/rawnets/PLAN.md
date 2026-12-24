@@ -101,3 +101,9 @@ Row K12H = K12S + HOLD against K12S under the usual rule (gain >= 0.10, t >= 3, 
 ## E, HOLD: CLOSED
 K12H 3.994 vs K12S 4.162 %/month on the selection years (worst year 1.868 vs 1.782, yearly DD 15.7 both). Rank correlation of the forecast with keep-minus-sell: -0.04, 0.06, 0.15, 0.14; the positions it sold would have gained 0.06 and 0.15 sigma more by being kept in 2022 and 2024. Selling early also pays the taker fee. The most
 recent year is not opened. What the minutes before a crash tell is whether to buy, not when to leave.
+
+# F. SEQH: SEQ that also learned the crashes of 2017-2019 (registered 2026-12-25 about 01:50 VN, before any download or training)
+The learning curve (C) says more coins no longer help; what is missing is independent crash days. The training data start in March 2020. Binance SPOT 1m candles (quote volume and taker share included) go back to August 2017: the 2018 bear market and the 2019 crashes were never shown to the network.
+Added rows: ladder fills on about 30 USDT spot pairs of that time (dead ones included), fills with the bar open before 2020-03-01, built by the code of `data_crash.py`. One change only: same network, seeds, epochs, embargo, anchors; the cut points still come from the majors' training fills since 2020, as in SEQ.
+Row SEQH (kd 1.2, C2) against K12S = SEQ under the usual rule: paired gain >= 0.10 %/month with t >= 3, positive in >= 3 of 4 years, worst year not lower, yearly DD not higher by more than 0.5; then the most recent year as a veto (gain > 0, t >= 2), then a frozen model on the 75 unseen days. Rank correlation and result by fifth are
+reported next to SEQ's. This is the sixth row built on SEQ and judged on the same four years: a narrow pass would be weak evidence. No other row.
