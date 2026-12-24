@@ -26,3 +26,11 @@ perp price; the stock perps exist only since 2025-12.
 | N1 | fills after heavy news +12.2 bps, otherwise +22.6; difference -10.4, 31st percentile of shuffles, sign 3 / 1 by year. Decision time = start of the 4h window, because the stored fills carry only the exit time (deviation) | CLOSED |
 Descriptive (`shock.py`): 113 BTC shocks above 5 sigma in an hour; headlines run at 0.86x normal in the hour before, 1.25x in the hour itself, 1.75x in the hour after. No reliable continuation or reversal afterwards. News source: The Block
 (Cointelegraph's sitemap was re-stamped in August 2026, so its times are useless).
+| E1 | 23 trades in four years (many names have no liquid perp), mean +6.5 % per trade against +1.0 % at the controls' 95th percentile, 0.28 %/month, Sharpe 0.47 | CLOSED: probably real, far too rare |
+| E2 | not testable: the notices sit in the general news list, which the exchange throttles | NOT RUN |
+| E3 | 24 trades, mean +6.1 % (controls' 95 %: 4.2), 0.26 %/month, Sharpe 0.38 | CLOSED: too rare |
+
+## Added source M1 (registered 2026-12-24 10:25 VN, before its run)
+Trend on other asset classes that trade as perps on the same exchange: SPY QQQ IWM SMH EWY EWJ FXI GLD SLV USO UNG XLE. Position = mean of the signs of the 21 / 63 / 252-day returns, scaled to 10 % yearly volatility per instrument (60 days, cap
+2 x), equal risk, portfolio at 1 / 12 each times a constant that gives 15 % yearly volatility on 2010-2013 only; decided on Friday's close, held from the next close. Cost 5.5 bps per side, longs pay 5 % a year, shorts get nothing. Selection 2014-2023,
+confirmation 2024-2025. Control: the same with buy-and-hold signs. Same gate; one row, no variants.
