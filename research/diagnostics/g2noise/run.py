@@ -1,4 +1,6 @@
 """PLAN.md: oc_d1c2/run_engine.py with common noise draws. run.py run | score"""
+import gc
+import importlib.util
 import json
 import pickle
 import sys
@@ -208,22 +210,23 @@ def run_shift(shift, variants, stage, fits_d1, fits_c2):
 ROWS = ["REF", "C2", "D1", "AVG"]; DRAWS = 10
 
 
-def main():
-    P = OUT / "runs.pkl"; res = pickle.loads(P.read_bytes()) if P.exists() else {}; f1 = json.loads((DS / "fits.json").read_text())["D1"]; f2 = json.loads((CH / "fits.json").read_text())
+def main(stage="dev"):
+    P = OUT / ("runs.pkl" if stage == "dev" else "runs_last.pkl"); res = pickle.loads(P.read_bytes()) if P.exists() else {}; f1 = json.loads((DS / "fits.json").read_text())["D1"]; f2 = json.loads((CH / "fits.json").read_text())
     for shift in range(4):
         need = [v for v in ["REF#x"] + [f"{r}#{d}" for d in range(DRAWS) for r in ROWS] if v not in res.get(shift, {})]
-        if need: res.setdefault(shift, {}).update({k: dict(run=v["run"]) for k, v in run_shift(shift, need, "dev", f1, f2)[1].items()}); P.write_bytes(pickle.dumps(res))
+        if need: res.setdefault(shift, {}).update({k: dict(run=v["run"], mult=v["mult"]) for k, v in run_shift(shift, need, stage, f1, f2)[1].items()}); P.write_bytes(pickle.dumps(res))
 
 
-def score():
-    rm = _load("rm_noise", ROOT / "research/diagnostics/r2_decompose5/reset_metric.py"); res = pickle.loads((OUT / "runs.pkl").read_bytes()); runs = {s: {k: v["run"] for k, v in r.items()} for s, r in res.items()}
-    def m(k): y = [rm.year_reset(runs, k, i) for i in range(4)]; R = [q["R"] for q in y]; return [100 * (np.prod([1 + r / 100 for r in R]) ** .25 - 1), min(R), max(q["DD"] for q in y)] + R
+def score(stage="dev"):
+    rm = _load("rm_noise", ROOT / "research/diagnostics/r2_decompose5/reset_metric.py"); res = pickle.loads((OUT / ("runs.pkl" if stage == "dev" else "runs_last.pkl")).read_bytes()); runs = {s: {k: v["run"] for k, v in r.items()} for s, r in res.items()}; ys = range(4) if stage == "dev" else [4]
+    def m(k): y = [rm.year_reset(runs, k, i) for i in ys]; R = [q["R"] for q in y]; return [100 * (np.prod([1 + r / 100 for r in R]) ** (1 / len(R)) - 1), min(R), max(q["DD"] for q in y)] + R
     print("REF without noise", np.round(m("REF#x"), 3)); z = {r: np.array([m(f"{r}#{d}") for d in range(DRAWS)]) for r in ROWS}; out = {}
     for r in ROWS:
         d = z[r] - z["REF"]; t = d[:, 0].mean() / max(d[:, 0].std(ddof=1), 1e-9) * DRAWS ** .5; out[r] = dict(mean=z[r].mean(0).round(3).tolist(), sd=z[r].std(0, ddof=1).round(3).tolist(), gain=d.mean(0).round(3).tolist(), t=round(float(t), 1), better=int((d[:, 0] > 0).sum()))
         print(r, "R / worst / DD / years", out[r]["mean"], "sd", out[r]["sd"][:3]); print("     gain", out[r]["gain"], "t", out[r]["t"], "better in", out[r]["better"], "of", DRAWS)
-    (OUT / "result.json").write_text(json.dumps(out, indent=1))
+        if stage == "last": print("     mean multiplier by year", [round(float(np.mean([res[s][f"{r}#0"]["mult"][str(y)]["sized_mean"] or np.nan for s in range(4)])), 3) for y in range(5)])
+    (OUT / f"result_{stage}.json").write_text(json.dumps(out, indent=1))
 
 
 if __name__ == "__main__":
-    main() if sys.argv[1] == "run" else score()
+    (main if sys.argv[1] == "run" else score)(*(sys.argv[2:3]))
