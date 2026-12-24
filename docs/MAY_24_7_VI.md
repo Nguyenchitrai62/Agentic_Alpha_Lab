@@ -36,7 +36,7 @@ Máy mới:
    ```
 
 4. Tự chép tay tệp `.env` (bí mật; không gửi qua chat hay email).
-5. Kiểm tra: phải ra đúng G2 **−8,13 % / DD 15,17 %**. Lệnh này tự tải nến công khai (khoảng 1 phút) nên cũng cho biết máy có bị chặn API không.
+5. Kiểm tra: phải ra đúng G2 **−7,67 % / DD 15,71 %** (trước tối 24/12/2026 là −8,13 % / 15,17 %, khi bảng chấm còn thiếu mô hình chọn cỡ lệnh bắt đáy). Không có `torch` thì hai dòng C2 và K12C không xuất hiện, đó là bình thường. Lệnh này tự tải nến công khai (khoảng 1 phút) nên cũng cho biết máy có bị chặn API không.
 
    ```powershell
    .venv\Scripts\python.exe scripts\prospective_g2.py --start 2026-10-09 --end 2026-12-23 --no-save
@@ -60,4 +60,5 @@ Máy mới:
 - Các bot thử nghiệm Kronos và Chronos cần thêm `torch` và mô hình tải riêng; gói này không kèm. Không có chúng thì G2 vẫn chạy bình thường.
 - Biểu đồ mô phỏng 5 năm dùng dữ liệu đã tính sẵn trong cơ sở dữ liệu. Muốn dựng lại từ đầu: đóng gói với `--with-replays` (thêm khoảng 1,1 GB).
 - Người gác `scripts/deadman.py` phải chạy ở một thiết bị **khác** máy chạy bot (xem `docs/BOT_RUNBOOK_VI.md`).
+- Backend cũng thu dữ liệu thanh lý và sổ lệnh trực tiếp. Sàn không cho tải lại dữ liệu này, nên mỗi giờ máy tắt là mất hẳn. Kiểm tra độ phủ: `.venv\Scripts\python.exe scripts\collector_coverage.py`.
 - Chạy 24/7 không làm chiến lược tốt hơn. Điều kiện dùng tiền thật vẫn là mốc 13 và 26 tuần trong `docs/SUMMARY_FOR_OWNER_20261224_VI.md`.
