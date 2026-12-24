@@ -110,3 +110,4 @@ reported next to SEQ's. This is the sixth row built on SEQ and judged on the sam
 
 G. SEQ2, a repeat of SEQ (registered 2026-12-25 about 01:55 VN, before its training): identical data and code, seeds 5-9 instead of 0-4. Question: how much of K12S's gain is the luck of its five seeds? Reported as a control for F and for K12S; |SEQ - SEQ2| is the smallest difference between two networks that means anything, so F also has to beat the
 mean of SEQ and SEQ2 by 0.10. SEQ stays the network of the paper bot whichever of the two is higher.
+F, data note (before the build): 36 spot pairs. Exchange maintenance leaves holes (0.3-0.5 %): prices are carried flat through them for the sigma of the bars, and a bar with more than 10 missing minutes in it or in the four hours before it gives no fills.

@@ -9,7 +9,9 @@ def load(s):
     p = []
     for f in files(s):
         c = pd.read_parquet(f); q = next((k for k in ("quote_volume", "quote_asset_volume", "volume") if k in c), None); tk = next((k for k in ("taker_buy_quote_volume", "taker_buy_quote", "taker_quote") if k in c), None); m = c[["open_time", "open", "high", "low", "close"]].copy(); m["q"] = c[q].astype(float) if q else 0.; m["tk"] = c[tk].astype(float) if tk else np.nan; m["open_time"] = pd.to_datetime(m["open_time"], utc=True); p.append(m); del c
-    m = pd.concat(p).drop_duplicates("open_time").set_index("open_time").astype("float32"); return m.reindex(G)
+    m = pd.concat(p).drop_duplicates("open_time").set_index("open_time").astype("float32"); m = m.reindex(G); hole = m["close"].isna() & m["close"].ffill().notna(); c = m["close"].ffill()
+    for k in ("open", "high", "low", "close"): m[k] = m[k].fillna(c)
+    m.loc[hole, "q"] = 0.; m.loc[hole, "tk"] = 0.; m["miss"] = hole.astype("float32"); return m
 def steps(m):  # per-minute channels, scaled later
     l = np.log(m["close"].to_numpy("float64")); r = np.diff(l, prepend=np.nan); rg = np.log(m["high"].to_numpy("float64") / m["low"].to_numpy("float64")); q = m["q"].to_numpy("float64"); av = pd.Series(q).rolling(10080, min_periods=1440).mean().to_numpy(); tb = np.where(q > 0, m["tk"].to_numpy("float64") / np.maximum(q, 1e-9) - .5, 0.); return np.nan_to_num(np.stack([r, rg, np.log(q / np.maximum(av, 1e-9) + .05), np.nan_to_num(tb) * 4], 1)).astype("float32")
 def five(a, e, n):  # n five-minute steps ending at minute e (exclusive)
@@ -31,11 +33,12 @@ SQ, TB, Y, META = [], [], [], []; btcret = np.log(btcm["close"].to_numpy("float6
 for si, s in enumerate(names):
     try: m = btcm if s == "BTCUSDT" else load(s)
     except Exception as e: print("skip", s, e); continue
-    A = steps(m); o, h, l, cl = (m[k].to_numpy("float64") for k in ("open", "high", "low", "close")); n0 = len(Y); lc = np.log(cl)
+    A = steps(m); ms = np.concatenate([[0.], np.cumsum(m["miss"].to_numpy("float64"))]); o, h, l, cl = (m[k].to_numpy("float64") for k in ("open", "high", "low", "close")); n0 = len(Y); lc = np.log(cl)
     for c in (range(4) if s in MAJ else (0, 2)):
         a, op, sg = ladder(m, c); tr = np.log(op) - np.log(np.roll(op, 42)); vr = sg / pd.Series(sg).rolling(1080, min_periods=360).median().to_numpy()
         for j, (i, o0, g) in enumerate(zip(a, op, sg)):
             if j < 400 or not np.isfinite(g) or g <= 0 or i < 11000 or not np.isfinite(o[i + 240 - 1]) or not np.isfinite(o[min(i + 240, len(o) - 1)]): continue
+            if ms[i + 240] - ms[i - 240] > 10: continue
             L = l[i:i + 240]; w = np.flatnonzero(L[16:239] < o0 * (1 - K[0] * g) * (1 - 2e-4))
             if not len(w): continue
             for ki, k in enumerate(K):
