@@ -20,7 +20,7 @@ from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse, ORJSONResponse, Response
 import orjson
 
-from . import auth, carry_view, catalog, db, pipeline
+from . import auth, carry_view, catalog, db, pipeline, price_forecast
 from .config import ROOT, SETTINGS, log
 from .security import BodyLimitMiddleware
 
@@ -300,6 +300,12 @@ def carry(request: Request, user: dict = Depends(auth.require_viewer)):
     """Frozen cash-and-carry paper ledger (scripts/carry_paper.py): rule params + sha, open pairs, settled pairs and
     realised P&L, last ledger run time and a stale flag (> 2 h). Read-only; the ledger file is never written here."""
     return cached(request, "carry", 60, lambda: carry_view.get_carry_view())
+
+
+@app.get("/api/forecast")
+def forecast(request: Request, user: dict = Depends(auth.require_viewer)):
+    """Price ranges 1 / 3 / 7 days ahead for the 5 majors with their measured hit rate (no direction, no orders)."""
+    return cached(request, "forecast", 60, price_forecast.view)
 
 
 @app.get("/api/signals/latest")

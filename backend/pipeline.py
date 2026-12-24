@@ -21,7 +21,7 @@ from datetime import datetime, timezone
 import numpy as np
 import pandas as pd
 
-from . import catalog, db, multiphase
+from . import catalog, db, multiphase, price_forecast
 from .config import ROOT, SETTINGS, log
 
 SYMS = ["BTCUSDT", "ETHUSDT", "SOLUSDT", "BNBUSDT", "XRPUSDT"]
@@ -875,6 +875,10 @@ def job_cycle() -> str:
             out.append(build_missing_summaries())
         except Exception as exc:  # noqa: BLE001
             out.append(f"summaries incomplete: {exc}"[:1000])
+    try:  # price ranges for the reader (backend/price_forecast.py); informational, never blocks the cycle
+        out.append(price_forecast.job())
+    except Exception as exc:  # noqa: BLE001
+        out.append(f"price forecast failed: {type(exc).__name__}: {exc}"[:300])
     try:  # prospective scorecard (live paper vs walk-forward expectation); informational, never blocks the cycle
         sc = subprocess.run([SETTINGS.python_exe, str(ROOT / "scripts/prospective_scorecard.py")], cwd=str(ROOT), capture_output=True, text=True,
                             timeout=600)

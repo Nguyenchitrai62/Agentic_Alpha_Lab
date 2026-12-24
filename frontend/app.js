@@ -461,7 +461,7 @@
       await loadEvidence();
       if (pipeOf(planPipe())?.product !== product()) await ensureProductPipe();
       await loadPlans();
-      renderProduct(); renderGoals(); renderBoard(); renderCards(); renderProductPanels(); renderCarry(); updateTitle(); renderFreshBanners();
+      renderProduct(); renderGoals(); renderBoard(); renderCards(); renderProductPanels(); renderForecast(); renderCarry(); updateTitle(); renderFreshBanners();
     } catch (e) { state.live.planFetchFailed = true; renderFreshBanners(); toast(e.message); }
   }
 
@@ -571,6 +571,25 @@
     }
     if (!bn.hidden) bn.innerHTML = `<b>Vận hành bot · ${esc(cur.nm)}</b><span>Mỗi nến 4h đặt lại toàn bộ lệnh bắt đáy (từ phút 16 đến hết nến).</span>
       <span>SL bắt đáy kích hoạt khi nến 5m đóng dưới mức SL; luôn có SL sàn 8σ phòng mất kết nối.</span><span>Lệnh bắt đáy còn mở cuối nến: đóng ở giá mở nến sau.</span>`;
+  }
+  // ---- khoảng giá dự báo 1 / 3 / 7 ngày (chỉ để tham khảo, không phải lệnh)
+  async function renderForecast() {
+    const body = $("fcBody"); if (!body) return;
+    try {
+      const v = await api("/api/forecast"), H = [["1d", "1 ngày"], ["3d", "3 ngày"], ["7d", "7 ngày"]], rows = Array.isArray(v.rows) ? v.rows : [];
+      if (!rows.length) { body.innerHTML = '<p class="muted">Chưa có dự báo. Bảng xuất hiện sau chu kỳ 4 giờ kế tiếp.</p>'; return; }
+      const old = Date.now() - v.t > 5 * 3600e3;
+      $("fcMeta").innerHTML = `Tính từ giá đóng nến lúc <b>${esc(dt(v.t))}</b>${old ? ' · <span class="down">dự báo đã cũ</span>' : ""}`;
+      const cell = (s, h) => { const r = rows.find((x) => x.symbol === s && x.horizon === h); if (!r) return "<td>—</td>";
+        const p = (x) => (x >= r.px ? "+" : "") + ((x / r.px - 1) * 100).toFixed(1) + "%";
+        return `<td>${fmtPx(r.lo80)} – ${fmtPx(r.hi80)}<div class="muted small">${p(r.lo80)} / ${p(r.hi80)}</div></td>`; };
+      const p100 = (x) => (x * 100).toFixed(0) + "%", live = (h) => { const l = (v.live || {})[h]; return l && l.n ? `${p100(l.inside80)} (${l.n} lần)` : "chưa có"; };
+      body.innerHTML = `<div class="table-wrap" tabindex="0" aria-label="Khoảng giá dự báo, cuộn ngang để xem hết"><table class="tbl compact"><thead><tr><th>Coin</th><th>Giá gốc</th>${H.map(([, n]) => `<th>Sau ${n}</th>`).join("")}</tr></thead><tbody>${
+        SYMS.map((s) => `<tr><td>${esc(s.replace("USDT", ""))}</td><td>${fmtPx((rows.find((x) => x.symbol === s) || {}).px)}</td>${H.map(([h]) => cell(s, h)).join("")}</tr>`).join("")}
+        <tr><td colspan="2" class="muted">Tỷ lệ trúng năm gần nhất</td>${H.map(([h]) => `<td>${p100(v.tested[h][0])}</td>`).join("")}</tr>
+        <tr><td colspan="2" class="muted">Tỷ lệ trúng khi chạy thật</td>${H.map(([h]) => `<td>${live(h)}</td>`).join("")}</tr></tbody></table></div>
+        <p class="fine">Khoảng này được dựng để chứa giá thật khoảng 80% số lần; cứ 5 lần thì khoảng 1 lần giá ra ngoài. Đây không phải dự báo tăng hay giảm: thử trên 3 năm, xác suất tăng/giảm của mô hình không hơn tỷ lệ nền nên không hiển thị.</p>`;
+    } catch (e) { body.innerHTML = `<p class="muted">Không tải được khoảng giá dự báo: ${esc(e.message)}</p>`; }
   }
   // ---- carry quý (paper): sổ cash-and-carry (chỉ đọc)
   async function renderCarry() {
