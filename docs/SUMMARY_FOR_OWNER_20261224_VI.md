@@ -212,3 +212,8 @@ Mô phỏng sau phí và funding bất lợi, chưa phải tiền thật. G2 = b
 - Với độ trễ đúng, G2 đạt 4,0 %/tháng nhưng DD 23 %, vẫn vượt giới hạn 20 %.
 - **K12C** (cỡ bắt đáy 1,2 thay vì 1,7, cộng chỉnh theo Chronos): 3,8 %/tháng, DD 16 %. Năm gần nhất 3,7 %/tháng; 75 ngày mới lỗ 5,8 % (G2 lỗ 10,9 %). Đây là ứng viên chính, được chấm cạnh G2 từ 24/12.
 - Đặt lệnh bắt đáy sớm từ phút 6 thay vì phút 16: tệ hơn hẳn (DD 34 %). Giữ phút 16.
+
+## 23. Dồn vốn cho mô hình đang đúng, và lãi từ tiền ký quỹ (24/12, 20:20)
+- Dồn vốn cho mô hình nhỏ vừa thắng gần đây: chỉ hơn 0,09 %/tháng, trong mức nhiễu. Loại. Kết quả 90 ngày trước không cho biết mô hình nào sắp đúng.
+- Tiền ký quỹ nhàn rỗi có thể sinh lãi: Bybit trả khoảng 5–7 %/năm cho stablecoin USDe mà vẫn cho dùng làm ký quỹ. Giả định thận trọng 4 %/năm và để một nửa vốn, K12C tăng từ 3,87 lên 4,04 %/tháng.
+- Rủi ro: USDe từng tụt còn khoảng 0,95 trên Bybit trong cú sập 10/10/2025; nếu lặp lại đúng lúc xấu nhất, DD tăng từ 16 % lên khoảng 18 %. Ngoài ra còn rủi ro bên phát hành mất khả năng chi trả, không đo được. Chưa bật gì; đây là lựa chọn khi bắt đầu dùng tiền thật.
