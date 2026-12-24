@@ -149,7 +149,8 @@ def run_shift(shift, variants, stage, fits_d1, fits_c2):
     for tagv in variants:
         variant, draw = tagv.split("#")
         g = np.random.default_rng(1000 + int(draw)) if draw != "x" else None
-        bk_ = slope_book(books_bear, "flat" if variant == "B0" else "p15") if variant in ("B0", "B15", "BD") else books_bear
+        bk_ = slope_book(books_bear, "flat" if variant == "B0" else "p15") if variant in ("B0", "B15", "BD", "BD90", "BD80") else books_bear
+        bk_ = bk_ * {"BD90": 0.9, "BD80": 0.8}.get(variant, 1.0)
         nb_ = 1 + g.normal(0, .05, books_bear.shape) if g is not None else 1.0
         nd_ = 1 + g.normal(0, .05, books_bear.shape) if g is not None else np.ones(books_bear.shape)
         t0 = time.time()
@@ -160,7 +161,7 @@ def run_shift(shift, variants, stage, fits_d1, fits_c2):
         def dsz(i, a, r, f, base_size=base_size, variant=variant):
             if variant == "D0": return 1.0
             z = base_size(i, a, r, f)
-            return z * z * dscale.get(T_list[i], 1.0) if variant in ("D2", "BD") else z
+            return z * z * dscale.get(T_list[i], 1.0) if variant in ("D2", "BD", "BD90", "BD80") else z
 
         msum = [0.0] * 5
         mcnt = [0] * 5
@@ -227,11 +228,12 @@ def run_shift(shift, variants, stage, fits_d1, fits_c2):
 
 
 
-ROWS = ["REF", "B0", "B15", "D0", "D2", "BD"]; DRAWS = 10
+ROWS = ["REF", "B0", "B15", "D0", "D2", "BD", "BD90", "BD80"]; DRAWS = 10
 
 
 def main(stage="dev"):
     P = OUT / ("runs.pkl" if stage == "dev" else "runs_last.pkl"); res = pickle.loads(P.read_bytes()) if P.exists() else {}; f1 = json.loads((DS / "fits.json").read_text())["D1"]; f2 = json.loads((CH / "fits.json").read_text())
+    if len(sys.argv) > 3: ROWS[:] = sys.argv[3].split(",")
     for shift in range(4):
         need = [v for v in ["REF#x"] + [f"{r}#{d}" for d in range(DRAWS) for r in ROWS] if v not in res.get(shift, {})]
         if need: res.setdefault(shift, {}).update({k: dict(run=v["run"], expo=v["expo"]) for k, v in run_shift(shift, need, stage, f1, f2)[1].items()}); P.write_bytes(pickle.dumps(res))
@@ -240,6 +242,7 @@ def main(stage="dev"):
 def score(stage="dev"):
     rm = _load("rm_noise", ROOT / "research/diagnostics/r2_decompose5/reset_metric.py"); res = pickle.loads((OUT / ("runs.pkl" if stage == "dev" else "runs_last.pkl")).read_bytes()); runs = {s: {k: v["run"] for k, v in r.items()} for s, r in res.items()}; ys = range(4) if stage == "dev" else [4]
     def m(k): y = [rm.year_reset(runs, k, i) for i in ys]; R = [q["R"] for q in y]; return [100 * (np.prod([1 + r / 100 for r in R]) ** (1 / len(R)) - 1), min(R), max(q["DD"] for q in y)] + R
+    ROWS[:] = [r for r in ROWS if f"{r}#0" in runs[0]]
     print("REF without noise", np.round(m("REF#x"), 3)); z = {r: np.array([m(f"{r}#{d}") for d in range(DRAWS)]) for r in ROWS}; out = {}
     for r in ROWS:
         d = z[r] - z["REF"]; t = d[:, 0].mean() / max(d[:, 0].std(ddof=1), 1e-9) * DRAWS ** .5; out[r] = dict(mean=z[r].mean(0).round(3).tolist(), sd=z[r].std(0, ddof=1).round(3).tolist(), gain=d.mean(0).round(3).tolist(), t=round(float(t), 1), better=int((d[:, 0] > 0).sum()))
