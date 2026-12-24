@@ -579,3 +579,31 @@ test('the plan is re-fetched in the order views and re-rendered only when it cha
   await ui.refreshPlan();
   assert.equal(paths.filter(p => p.startsWith('/api/trade_plan')).length, 2);  // history / performance do not poll the plan
 });
+
+test('Manual order list: live orders only, trend orders first, ticks are remembered, stale plans and tiny accounts place nothing', async () => {
+  const iso = (min) => new Date(Date.now() + min * 60e3).toISOString();
+  const dip = (rung, extra = {}) => ({ rung, buy_limit: 100 - rung, tp: 101 - rung, stop: 90 - rung, size_frac: 0.2, active_from: iso(-60), active_until: iso(90), filled: false, ...extra });
+  const make = (age = 0) => ({ generated_at: iso(-age), decision_bar: 'bar1', next_decision: iso(100), events: [
+    { t: iso(-5), symbol: 'BNBUSDT', kind: 'rung_tp', rung: 3 }], coins: {
+    BTCUSDT: { state: 'flat', dips: [dip(3, { size_frac: 0.0001 })] },
+    ETHUSDT: { state: 'flat', dips: [dip(3), dip(4, { active_until: iso(-1) })] },
+    BNBUSDT: { state: 'flat', dips: [dip(3, { filled: true })] },
+    XRPUSDT: { state: 'flat', dips: [dip(3, { filled: true })] },
+    SOLUSDT: { state: 'pending', order: { side: 'SELL', price: 110, weight: 0.3, sl_if_filled: 120, tp_if_filled: 90, valid_until: iso(90) } } } });
+  const saved = storage(fresh), ui = app(async () => response(200, {}), saved);
+  ui.state.user.allowed_pipelines = ['v367']; ui.state.selectedPipeline = 'v367'; ui.state.view = 'todo';
+  ui.state.live.planLoading = false; ui.state.live.plan = make();
+  ui.renderCards();
+  let list = ui.$('tkList').innerHTML;
+  assert.ok(list.indexOf('BÁN</span> SOL') > 0 && list.indexOf('BÁN</span> SOL') < list.indexOf('MUA</span> ETH'));  // trend order before the dip bids
+  assert.ok(!list.includes('96.00') && list.includes('bỏ qua lệnh này') && list.includes('<b>0/2</b>'));  // expired bid gone, BTC below the exchange minimum
+  assert.ok(list.includes('+54 USDT') && list.includes('−27 USDT'));  // short 2.7 SOL: 20 down = profit, 10 up = loss
+  const hold = ui.$('tkHold').innerHTML;
+  assert.ok(hold.includes('XRP') && !hold.includes('BNB') && hold.includes('đóng bằng lệnh market'));  // BNB already took profit
+  ui.$('tkList').onchange({ target: { dataset: { tk: 'SOLUSDT|Vào lệnh xu hướng|110' }, checked: true } });
+  assert.ok(ui.$('tkList').innerHTML.includes('<b>1/2</b>') && saved.getItem('placed:v367:bar1').includes('SOLUSDT'));
+  ui.state.live.plan = make(300); ui.renderCards();
+  assert.ok(ui.$('tkList').innerHTML.includes('Không đặt lệnh mới lúc này') && !ui.$('tkList').innerHTML.includes('SOL'));
+  ui.state.view = 'bot'; ui.renderCards();
+  assert.equal(ui.$('ticketSec').hidden, true);
+});

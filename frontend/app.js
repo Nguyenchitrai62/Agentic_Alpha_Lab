@@ -527,6 +527,10 @@
   }
   function renderProduct() {
     const el = $("productNote"); if (el) el.textContent = PRODUCTS[product()].note;
+    if (state.moreFor !== product()) {  // MANUAL: only the order list is open; the BOT tab keeps its panels open
+      state.moreFor = product();
+      for (const id of ["morePipes", "moreCoins", "carryPanel"]) { const d = $(id); if (d) d.open = product() === "bot"; }
+    }
   }
   // goal progress of the product's selected (or recommended) pipeline: replay metrics vs the targets + the live paper result
   function renderGoals() {
@@ -812,11 +816,79 @@
     if (c.state === "position" && !c.order && recent(lastEvent(s, ["sl_move"], c.phase))) add("Sửa stop-loss", null, null, c.position.sl, null, null, null);
     return out;
   }
+  // ---- phiếu lệnh (MANUAL): every order to have on the exchange now, one line each; nothing else on top of the page
+  const isOpenDip = (s, d) => d.filled && !(state.live.plan?.events || []).some((e) => e.symbol === s && e.rung === d.rung
+    && ["rung_tp", "rung_sl", "rung_timeout"].includes(e.kind) && Date.parse(e.t) >= Date.parse(d.active_from));
+  const orderText = (s, o, l) => o.side ? `${o.side} ${s} LIMIT ${fmtPx(o.price)}${l ? " qty " + l.txt : ""}${o.sl ? " SL " + fmtPx(o.sl) : ""}${o.tp ? " TP " + fmtPx(o.tp) : ""}`
+    : `${s} SL ${fmtPx(o.sl)}`;
+  const hhmm = (ms) => new Date(ms).toLocaleTimeString("vi-VN", { hour12: false, hour: "2-digit", minute: "2-digit" });
+  const leftTxt = (ms) => { const m = Math.max(1, Math.round(ms / 60000)); return m >= 60 ? `${Math.floor(m / 60)} giờ${m % 60 ? ` ${m % 60} phút` : ""}` : `${m} phút`; };
+  const tkKey = () => `placed:${planPipe()}:${state.live.plan?.decision_bar || ""}`;
+  function tkPlaced() { try { return new Set(JSON.parse(localStorage.getItem(tkKey()) || "[]")); } catch { return new Set(); } }
+  const distTxt = (s, price) => { const px = state.live.prices[s]?.c; if (!px || !price) return ""; const d = (price / px - 1) * 100;
+    return `${d >= 0 ? "cao" : "thấp"} hơn giá ${Math.abs(d).toFixed(1)}%`; };
+  function tickets(now = Date.now()) {
+    const out = [];
+    for (const s of SYMS) for (const o of ordersFor(s)) {
+      if (o.until && Date.parse(o.until) <= now) continue;  // expired: never shown as something to place
+      const l = o.w != null && o.price ? lot(s, o.w, o.price) : null;
+      const usd = (to) => l && to ? (o.side === "BUY" ? 1 : -1) * (to - o.price) * l.q : null;
+      out.push({ s, o, l, id: `${s}|${o.kind}|${o.price ?? o.sl}`, win: usd(o.tp), loss: usd(o.sl), from: o.dip ? Date.parse(o.dip.active_from) : null,
+        rank: o.dip ? 1 : 0, skip: !!l && !l.ok, name: o.dip ? `Bắt đáy, lệnh ${(planOf(s).dips || []).indexOf(o.dip) + 1}` : o.kind });
+    }
+    return out.sort((a, b) => a.skip - b.skip || a.rank - b.rank);  // trend orders first, then the dip bids coin by coin
+  }
+  const usdS = (x) => x == null ? "" : `${x >= 0 ? "+" : "−"}${Math.abs(x) >= 10 ? Math.abs(x).toFixed(0) : Math.abs(x).toFixed(1)} USDT`;
+  function renderTickets() {
+    const sec = $("ticketSec"); if (!sec) return;
+    sec.hidden = product() !== "manual"; if (sec.hidden) return;
+    const pipe = planPipe(), plan = state.live.plan, set = (id, html) => { const el = $(id); if (el && el.innerHTML !== html) el.innerHTML = html; };
+    const sel = $("tkPipe");
+    if (sel) { set("tkPipe", visiblePipes().filter((p) => p.product === "manual").map((p) => `<option value="${p.v}"${p.v === pipe ? " selected" : ""}>${esc(p.nm)}</option>`).join(""));
+      sel.value = pipe || ""; sel.onchange = () => setPlanPipe(sel.value); }
+    if (!pipe) { set("tkList", accessMessage()); set("tkHold", ""); set("tkWhen", ""); set("tkWarn", ""); return; }
+    const pr = state.evid?.[pipe]?.prospective;
+    set("tkWarn", `Chưa nên dùng tiền thật.${pr && pr.live_pct != null && pr.days >= 1 ? ` ${esc(PIPE_LABEL[pipe])} chạy giấy ${Math.floor(pr.days)} ngày gần nhất: ${sgn(pr.live_pct)}.` : ""}`);
+    if (state.live.planLoading) { set("tkList", '<p class="muted">Đang tải lệnh…</p>'); set("tkHold", ""); return; }
+    const fresh = planFreshState().level, now = Date.now(), next = plan?.next_decision ? Date.parse(plan.next_decision) : NaN;
+    if (!plan?.coins || fresh === "crit" || fresh === "offline") {
+      set("tkWhen", ""); set("tkHold", "");
+      set("tkList", `<p class="tk-empty"><b>Không đặt lệnh mới lúc này.</b> ${plan?.coins ? "Danh sách lệnh đã cũ" : "Chưa có danh sách lệnh"}; mở lại trang sau lần cập nhật kế tiếp.</p>`); return; }
+    const t = tickets(now), live = t.filter((x) => !x.skip), done = tkPlaced(), nDone = live.filter((x) => done.has(x.id)).length;
+    const until = Math.min(...live.map((x) => x.o.until ? Date.parse(x.o.until) : Infinity)), from = Math.max(0, ...live.map((x) => x.from || 0));
+    set("tkWhen", live.length && isFinite(until) ? `${from > now ? `đặt từ <b>${hhmm(from)}</b>, ` : ""}hủy nếu chưa khớp lúc <b>${hhmm(until)}</b> (còn ${leftTxt(until - now)})` : "");
+    const row = (x) => { const { s, o, l } = x, ok = done.has(x.id), dir = o.side === "BUY" ? "MUA" : "BÁN";
+      return `<li class="tk-row${ok ? " done" : ""}${x.skip ? " skip" : ""}">
+        <label class="tk-chk"><input type="checkbox" data-tk="${esc(x.id)}"${ok ? " checked" : ""}${x.skip ? " disabled" : ""} aria-label="Đã đặt lệnh ${esc(o.kind)} ${coin(s)}" /></label>
+        <div class="tk-what"><b>${o.side ? `<span class="${o.side === "BUY" ? "up" : "down"}">${dir}</span> ` : ""}${coin(s)}</b><span>${esc(x.name)}</span></div>
+        <div class="tk-c"><span>Giá limit</span><b>${o.price ? fmtPx(o.price) : "—"}</b><small data-tk-dist="${s}" data-px="${o.price ?? ""}">${distTxt(s, o.price)}</small></div>
+        <div class="tk-c"><span>Khối lượng</span><b>${l ? `${l.txt} ${coin(s)}` : "—"}</b><small>${x.skip ? `sàn cần tối thiểu ${l.min} ${coin(s)}, bỏ qua lệnh này` : l ? `≈ ${Math.round(l.q * o.price).toLocaleString("en-US")} USDT` : ""}</small></div>
+        <div class="tk-c"><span>Chốt lời</span><b>${o.tp ? fmtPx(o.tp) : "—"}</b><small class="up">${x.skip ? "" : usdS(x.win)}</small></div>
+        <div class="tk-c"><span>Cắt lỗ</span><b>${o.sl ? fmtPx(o.sl) : "—"}</b><small class="down">${x.skip ? "" : usdS(x.loss)}</small></div>
+        <button type="button" class="btn sm copy-btn" data-copy="${esc(orderText(s, o, l))}" aria-label="Copy lệnh ${esc(o.kind)} ${coin(s)}">Copy</button></li>`; };
+    const notional = live.reduce((a, x) => a + (x.l ? x.l.q * x.o.price : 0), 0), worst = live.reduce((a, x) => a + Math.min(0, x.loss || 0), 0);
+    set("tkList", t.length ? `<div class="tk-row tk-cols" aria-hidden="true"><span></span><span>Lệnh</span><span>Giá limit</span><span>Khối lượng</span><span>Chốt lời</span><span>Cắt lỗ</span><span></span></div>
+      <ul class="tk-list">${t.map(row).join("")}</ul>
+      <p class="tk-sum"><b>${nDone}/${live.length}</b> lệnh đã đặt. Nếu khớp hết: tổng vị thế ≈ ${Math.round(notional).toLocaleString("en-US")} USDT; nếu tất cả đều chạm cắt lỗ: <span class="down">${usdS(worst)}</span> (${(100 * -worst / equity()).toFixed(1)}% vốn).</p>`
+      : `<p class="tk-empty"><b>Không có lệnh nào cần đặt.</b> Xem lại lúc ${isFinite(next) ? hhmm(next) : "chu kỳ 4 giờ kế tiếp"}.</p>`);
+    const hold = SYMS.flatMap((s) => { const c = planOf(s), r = [];
+      if (c?.state === "position" && c.position) { const p = c.position; r.push([s, p.side, p.avg_entry, p.tp, p.sl, c.order ? "Có lệnh mới ở danh sách trên" : "Giữ nguyên, không cần làm gì"]); }
+      for (const d of c?.dips || []) if (isOpenDip(s, d)) r.push([s, "LONG", d.buy_limit, d.tp, d.stop, `Bắt đáy ${d.rung}σ: đóng bằng lệnh market lúc ${hhmm(isFinite(next) ? next : Date.parse(d.active_until))} nếu chưa chạm chốt lời hoặc cắt lỗ`]);
+      return r; });
+    set("tkHold", hold.length ? `<h3>Đang giữ (theo kế hoạch)</h3><ul class="tk-list">${hold.map(([s, side, e, tp, sl, todo]) => `<li class="tk-row hold">
+        <div class="tk-what"><b><span class="${side === "LONG" ? "up" : "down"}">${side}</span> ${coin(s)}</b></div>
+        <div class="tk-c"><span>Giá vào</span><b>${fmtPx(e)}</b></div><div class="tk-c"><span>Chốt lời</span><b>${fmtPx(tp)}</b></div>
+        <div class="tk-c"><span>Cắt lỗ</span><b>${fmtPx(sl)}</b></div><div class="tk-todo">${todo}</div></li>`).join("")}</ul>` : "");
+    $("tkList").onclick = (e) => { const b = e.target.closest?.(".copy-btn"); if (b) navigator.clipboard?.writeText(b.dataset.copy).then(() => toast("Đã copy: " + b.dataset.copy), () => toast(b.dataset.copy)); };
+    $("tkList").onchange = (e) => { const id = e.target?.dataset?.tk; if (!id) return; const d = tkPlaced(); e.target.checked ? d.add(id) : d.delete(id);
+      try { for (const k of Object.keys(localStorage)) if (k.startsWith("placed:") && k !== tkKey() && k.startsWith(`placed:${pipe}:`)) localStorage.removeItem(k); localStorage.setItem(tkKey(), JSON.stringify([...d])); } catch { /* ignore */ }
+      renderTickets(); };
+  }
+  setInterval(() => { if (!document.hidden && state.view === "todo" && state.user) renderTickets(); }, 30000);
   const kv = (k, v, cls = "") => `<div><dt>${k}</dt><dd class="${cls}">${v}</dd></div>`;
   function orderRow(s, o) {
     const l = o.w != null && o.price ? lot(s, o.w, o.price) : null;
-    const txt = o.side ? `${o.side} ${s} LIMIT ${fmtPx(o.price)}${l ? " qty " + l.txt : ""}${o.sl ? " SL " + fmtPx(o.sl) : ""}${o.tp ? " TP " + fmtPx(o.tp) : ""}`
-      : `${s} SL ${fmtPx(o.sl)}`;
+    const txt = orderText(s, o, l);
     const side = o.side ? `<span class="badge ${o.side === "BUY" ? "long" : "short"}">${o.side === "BUY" ? "MUA" : "BÁN"}</span>` : "";
     return `<div class="ord"><div class="ord-top"><span class="ord-kind">${esc(o.kind)}</span>${o.ph ? phTag(o.ph) : ""}${side}
         <button type="button" class="btn sm copy-btn" data-copy="${esc(txt)}" aria-label="Copy lệnh ${esc(o.kind)} ${coin(s)}">Copy</button></div>
@@ -849,6 +921,7 @@
     return parts.join("");
   }
   function renderCards() {
+    renderTickets();
     const el = $("todoCards"); if (!el) return;
     if (!planPipe()) { el.innerHTML = accessMessage(); return; }
     const plan = state.live.plan, st = plan?.freeze ? Date.parse(plan.freeze) : NaN;
@@ -996,6 +1069,7 @@
       const el = $(pxId + sym);
       if (el) { el.textContent = fmtPx(p.c); flash(el); const ch = $(chId + sym); if (ch) ch.innerHTML = sgn((p.c / p.o - 1) * 100); }
     }
+    document.querySelectorAll(`[data-tk-dist="${sym}"]`).forEach((el) => { el.textContent = distTxt(sym, Number(el.dataset.px)); });
     if ($("cpx-" + sym)) {
       $("cpx-" + sym).textContent = fmtPx(p.c); $("cch-" + sym).innerHTML = sgn((p.c / p.o - 1) * 100);
       const box = $("cbox-" + sym); if (box && !(state.live.boxT?.[sym] > Date.now() - 2000)) {  // at most every 2 s

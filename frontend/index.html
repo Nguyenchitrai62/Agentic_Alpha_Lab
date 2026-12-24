@@ -70,33 +70,39 @@
         <div class="pipe-status" id="pipeStatus"></div>
         <label class="eq-in">Vốn của bạn <input type="number" id="eqInput" min="10" step="100" inputmode="decimal" /> USDT</label>
       </div>
-      <section class="sec" aria-labelledby="evidTitle">
-        <div class="sec-head"><h2 id="evidTitle">Chọn pipeline</h2><p class="muted" id="productNote"></p></div>
+      <section class="tk" id="ticketSec" aria-labelledby="tkTitle" hidden>
+        <div class="tk-head"><h2 id="tkTitle">Lệnh cần đặt ngay</h2><span class="tk-when" id="tkWhen"></span>
+          <label class="tk-pipe">Theo pipeline <select id="tkPipe"></select></label></div>
+        <p class="tk-warn" id="tkWarn"></p>
+        <div id="tkList"></div>
+        <div id="tkHold"></div>
+        <details class="steps-d"><summary>Cách đặt trên sàn</summary>
+          <ol class="tk-how"><li>Bật Hedge mode. Với mỗi dòng: chọn coin, mở lệnh <b>Limit</b> đúng chiều MUA hoặc BÁN, nhập giá limit và khối lượng.</li>
+            <li>Bật TP/SL ngay trong lệnh đó và nhập giá chốt lời, cắt lỗ. Đặt xong thì đánh dấu ô ở đầu dòng.</li>
+            <li>Đến giờ hủy, hủy các lệnh chưa khớp rồi mở lại trang này để lấy danh sách mới.</li></ol></details>
+      </section>
+      <details class="more" id="morePipes"><summary><span id="evidTitle">Chọn pipeline</span></summary><div class="more-body">
+        <p class="muted" id="productNote"></p>
         <div class="plan-grid" id="pipeCards"></div>
         <p class="plan-basis">Năm ẩn: năm gần nhất (09/2025 – 09/2026), không dùng để phát triển hay chọn mô hình. Lãi/tháng là lãi kép bình quân, đã trừ phí
           và funding, mô phỏng với lệnh limit, SL/TP và phí sàn thật. DD là mức sụt vốn lớn nhất trên cả 5 năm. Win là tỉ lệ lệnh có lãi sau phí trong năm ẩn.
           Paper là kết quả theo dõi trên dữ liệu mới, sau khi mô hình đã đóng băng.</p>
         <p class="sr-only" id="pipeSelectedNote" role="status" aria-live="polite"></p>
-      </section>
+      </div></details>
       <div class="note-bar" id="botNote" hidden></div>
-      <section class="sec" aria-labelledby="coinsTitle">
-        <div class="sec-head"><h2 id="coinsTitle">Lệnh theo từng coin</h2><p class="muted" id="boardMeta"></p>
-          <span class="live-dot" id="wsState2">● realtime</span></div>
+      <details class="more" id="moreCoins"><summary><span id="coinsTitle">Chi tiết từng coin</span></summary><div class="more-body">
+        <div class="sec-head"><p class="muted" id="boardMeta"></p><span class="live-dot" id="wsState2">● realtime</span></div>
         <div class="coin-grid" id="todoCards"></div>
         <table class="board" id="board" hidden></table>
-      </section>
-      <section class="sec" aria-labelledby="fcTitle">
-        <div class="panel" id="fcPanel">
-          <div class="panel-h"><span id="fcTitle">Khoảng giá dự báo</span><span class="muted small" id="fcMeta"></span></div>
-          <div id="fcBody"><p class="muted">Đang tải…</p></div>
-        </div>
-      </section>
-      <section class="sec" aria-labelledby="carryTitle">
-        <div class="panel" id="carryPanel">
-          <div class="panel-h"><span id="carryTitle">Carry quý (paper)</span><span class="muted small" id="carryMeta"></span></div>
-          <div id="carryBody"><p class="muted">Đang tải…</p></div>
-        </div>
-      </section>
+      </div></details>
+      <details class="more" id="fcPanel"><summary><span id="fcTitle">Khoảng giá dự báo</span></summary><div class="more-body">
+        <span class="muted small" id="fcMeta"></span>
+        <div id="fcBody"><p class="muted">Đang tải…</p></div>
+      </div></details>
+      <details class="more" id="carryPanel"><summary><span id="carryTitle">Carry quý (paper)</span></summary><div class="more-body">
+        <span class="muted small" id="carryMeta"></span>
+        <div id="carryBody"><p class="muted">Đang tải…</p></div>
+      </div></details>
       <details class="more evid-panel"><summary>Bảng số liệu đầy đủ và cách tính</summary>
         <div class="goal-panel" id="goalPanel" hidden></div>
         <div class="table-wrap" tabindex="0" aria-label="Bảng số liệu đầy đủ, cuộn ngang để xem hết"><table class="tbl compact evid" id="pipeEvid"></table></div>
