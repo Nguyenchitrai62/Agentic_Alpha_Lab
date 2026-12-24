@@ -79,7 +79,7 @@ def bybit_minutes(M):
     return out
 
 
-SPLIT = {"G2": (1., 1.7), "HD": (1., .85), "HDC": (1., .85), "K12": (1., 1.2), "K12C": (1., 1.2)}
+SPLIT = {"G2": (1., 1.7), "HD": (1., .85), "HDC": (1., .85), "K12": (1., 1.2), "K12C": (1., 1.2), "G2E": (1., 1.7), "HDE": (1., .85)}
 
 
 def run_shift(shift, variants, stage, fits_d1, fits_c2):
@@ -151,7 +151,7 @@ def run_shift(shift, variants, stage, fits_d1, fits_c2):
         nd_ = 1 + g.normal(0, .05, books_bear.shape) if g is not None else np.ones(books_bear.shape)
         t0 = time.time()
         kw, trade = pof.pipe_setup("v321", hist, v221, v216, idx, cols, True)
-        bm, kd = SPLIT[variant]; trade["book_mult"] = bm
+        bm, kd = SPLIT[variant]; trade["book_mult"] = bm; kw["sleeve_start"] = 6 if variant.endswith("E") else 16
         O, C, sg = prep["O"], prep["C"], prep["sig4"]
         base_size = kw["sleeve_fill_size"]
         msum = [0.0] * 5
@@ -183,7 +183,7 @@ def run_shift(shift, variants, stage, fits_d1, fits_c2):
         kw["sleeve_gross_cap"] = 2.0
 
         ev = []
-        eu.simulate(books_bear * nb_, opens, prep, trade=trade, win_start=15, stop_slip=.5, fill_through_bps=2., events=ev, **kw)
+        eu.simulate(books_bear * nb_, opens, prep, trade=trade, win_start=5, stop_slip=.5, fill_through_bps=2., events=ev, **kw)
         lv = np.asarray((cap["idx"] >= live0) & (cap["idx"] < live1))
         first = int(np.argmax(lv))
         base = cap["eq"][first - 1] if first > 0 else 1.0
@@ -223,7 +223,7 @@ ROWS = list(SPLIT); DRAWS = 5
 
 
 def main(stage="dev"):
-    P = OUT / ("runs.pkl" if stage == "dev" else "runs_last.pkl"); OLD = ROOT / "research/diagnostics/realalloc" / P.name; res = pickle.loads(P.read_bytes()) if P.exists() else {k: {n: v for n, v in x.items() if n.split("#")[0] in ("G2", "HD")} for k, x in pickle.loads(OLD.read_bytes()).items()}; f1 = json.loads((DS / "fits.json").read_text())["D1"]; f2 = json.loads((CH / "fits.json").read_text())
+    P = OUT / ("runs.pkl" if stage == "dev" else "runs_last.pkl"); res = pickle.loads(P.read_bytes()) if P.exists() else {}; f1 = json.loads((DS / "fits.json").read_text())["D1"]; f2 = json.loads((CH / "fits.json").read_text())
     for shift in ([int(sys.argv[3])] if len(sys.argv) > 3 else range(4)):
         need = [v for v in ["G2#x"] + [f"{r}#{d}" for d in range(DRAWS) for r in ROWS] if v not in res.get(shift, {})]
         if need: res.setdefault(shift, {}).update({k: dict(run=v["run"], mult=v["mult"]) for k, v in run_shift(shift, need, stage, f1, f2)[1].items()}); P.write_bytes(pickle.dumps(res))
