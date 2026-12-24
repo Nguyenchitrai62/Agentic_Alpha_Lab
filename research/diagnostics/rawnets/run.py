@@ -79,7 +79,7 @@ def bybit_minutes(M):
     return out
 
 
-SPLIT = {k: (1., 1.2) for k in ("K12C", "FLOW_20", "FLOW_50", "SEQ", "GBM")}
+SPLIT = {k: (1., 1.2) for k in ("K12C", "FLOW_20", "FLOW_50", "SEQ", "GBM", "SHUF", "MEAN")}
 
 
 def member_books(kind, eu, opens, std, bear, idx):
@@ -91,7 +91,10 @@ def crash_mult(kind, shift, cols):
     """{(bar index minute, coin, rung): x0.5 / x1 / x1.5}: cut points from the training rows of each anchor."""
     m, names = {}, ["BNBUSDT", "BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT"]
     for a in range(5):
-        z = np.load(ROOT / f"artifacts/kaggle_crash/out/crash_{a}.npz"); k = z["clock"] == shift; p, (lo, hi) = z[kind.lower()][k], z[kind.lower() + "_cut"]; w = np.where(p >= hi, 1.5, np.where(p <= lo, .5, 1.))
+        z = dict(np.load(ROOT / f"artifacts/kaggle_crash/out/crash_{a}.npz")); k = z["clock"] == shift; src = "seq" if kind in ("SHUF", "MEAN") else kind.lower(); p, (lo, hi) = z[src][k], z[src + "_cut"]; w = np.where(p >= hi, 1.5, np.where(p <= lo, .5, 1.))
+        if kind == "MEAN": print("   year", a, "average size factor", round(float(w.mean()), 3), flush=True); w = np.full(len(w), w.mean())  # exposure control
+        if kind == "SHUF":  # timing control: the same factors, whole days swapped at random inside the year (same swap on every clock)
+            dd = z["T"][k] // 1440; days = np.unique(z["T"] // 1440); to = dict(zip(days, np.random.default_rng(50 + a).permutation(days))); pool = {d: w[dd == d] for d in np.unique(dd)}; rg = np.random.default_rng(shift); w = np.array([rg.choice(pool[to[d]]) if to[d] in pool else rg.choice(w) for d in dd])
         m.update({(int(t), names[c], int(g)): float(q) for t, c, g, q in zip(z["T"][k], z["coin"][k], z["rung"][k], w)})
     return m
 
@@ -171,7 +174,7 @@ def run_shift(shift, variants, stage, fits_d1, fits_c2):
         kw, trade = pof.pipe_setup("v321", hist, v221, v216, idx, cols, True)
         bm, kd = SPLIT[variant]; trade["book_mult"] = bm; kw["sleeve_start"] = 16
         O, C, sg = prep["O"], prep["C"], prep["sig4"]
-        base_size = kw["sleeve_fill_size"]; cm = crash_mult(variant, shift, cols) if variant in ("SEQ", "GBM") else None
+        base_size = kw["sleeve_fill_size"]; cm = crash_mult(variant, shift, cols) if variant in ("SEQ", "GBM", "SHUF", "MEAN") else None
         if cm is not None: bs0, used = base_size, []; base_size = lambda i, a, r, f: bs0(i, a, r, f) * used_mult(cm, used, (T_list[i].value // 60_000_000_000, cols[a], r))
         msum = [0.0] * 5
         mcnt = [0] * 5
