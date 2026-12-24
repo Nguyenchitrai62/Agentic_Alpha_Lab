@@ -7,3 +7,8 @@ Rows (two, no others). Added coins: every other crypto perp (no stocks, metals, 
 Reference: v316 POOL, recomputed in the same run (must reproduce its four correlations).
 Gate (2021-09-24 .. 2025-09-23): correlation above POOL in >= 3 of 4 years AND a higher blend fitness AND no losing year. A pass goes to the 4-phase G2 engine as a separate pre-registered step, still on these four years. Otherwise closed. The most recent year
 is not touched here.
+
+## Added row P930M: other markets as INPUTS (registered 2026-12-24, after seeing only the correlations of POOL and P930 for 2021-2023, before any run of this row)
+User rule of today: other markets are never traded but may inform crypto forecasts. v290 tried macro inputs on a five-coin model (blend 1.91 vs 3.01 %/month, rejected); here the same kind of input goes into the pooled model of P930.
+Inputs: SPY, QQQ, GLD, dollar index, VIX, US 10-year yield: 5-day and 21-day change divided by its own 60-day volatility, plus VIX over its 60-day mean (13 columns). A New York day counts as known from 00:00 UTC of the next day; weekends carry the last value.
+Gate: as above, correlation compared with P930 and with POOL (better than both in >= 3 of 4 years), blend fitness above both, no losing year. No other macro row.
