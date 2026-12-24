@@ -33,3 +33,14 @@ O26, T26 (with the guard). Two fixes for all rows: dip results are stamped at th
 The registered rule (worst year first) picks **O**. DEVIATION, decided and written before the last year is opened: the page will take **O26** if it is not worse than P there, because O plans sessions that can lose 78 % of the account when all stops
 are hit, against the project's 20 % drawdown limit, while O26 bounds that loss at 26 % and has the highest mean. O, O26 and P are scored once.
 The `ordstyle` choice (ticket over two bids) does not survive the real M5 sizes: with the guard the old exits win by 0.34 %/month, without it by 0.31.
+
+## Most recent year (2025-09-24 .. 2026-09-23), scored once with the scales of the selection years
+| row | %/month | DD | worst single clock |
+|---|---|---|---|
+| **O26** | **3.92** | 9.4 | 2.81 %/month, DD 18.9 |
+| O | 2.78 | 6.2 | 2.11, 12.7 |
+| P (page this morning) | 2.38 | 6.6 | 1.68, 12.2 |
+| REF (engine) | 3.59 | 8.8 | 2.36, 18.1 |
+| book alone | 3.21 | 7.8 | 2.42, 8.9 |
+**Outcome: O26 is on the Manual page** (`guardPlan` in frontend/app.js): plan prices, TP and SL; sizes cut at placement when all stops together would cost more than 26 % of the equity (it cuts in 72 % of the sessions). The ticket exits of
+`ordstyle` were taken off the page the same morning. Limits: a person trades ONE clock; on the selection years the worst single clock had a 27 % drawdown (mean of four: 15 %). In-sample years for M5's own design remain in-sample.

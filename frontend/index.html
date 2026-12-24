@@ -13,7 +13,7 @@
   <script src="config.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js" defer></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
-  <script src="app.js?v=20261224-ticket" defer></script>
+  <script src="app.js?v=20261224-guard" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -78,10 +78,10 @@
         <div id="tkHold"></div>
         <details class="steps-d"><summary>Cách đặt trên sàn</summary>
           <ol class="tk-how"><li>Bật Hedge mode. Mỗi Entry là một lệnh <b>Limit</b> riêng: nhập giá limit và khối lượng của Entry đó.</li>
-            <li>Bật TP/SL ngay trong lệnh. Entry 1 dùng TP 1, Entry 2 dùng TP 2, cả hai dùng chung giá cắt lỗ. Xong thì đánh dấu ô ở đầu dòng.</li>
+            <li>Bật TP/SL ngay trong lệnh. Entry 1 dùng TP 1 và SL 1, Entry 2 dùng TP 2 và SL 2. Xong thì đánh dấu ô ở đầu dòng.</li>
             <li>Đến giờ hủy: hủy Entry chưa khớp, đóng bằng market phần bắt đáy còn giữ. Sau đó mở lại trang này để lấy phiếu mới.</li>
             <li>Lệnh xu hướng thì giữ tới khi trang báo đổi, không đóng theo giờ.</li>
-            <li>Giá chốt lời và cắt lỗ của phiếu bắt đáy khác bản đang chạy giấy, nên kết quả chạy giấy chỉ để tham khảo.</li></ol></details>
+            <li>Khối lượng bắt đáy được giảm khi cần, để tổng lỗ không quá khoảng 26% vốn nếu mọi lệnh bắt đáy cùng chạm cắt lỗ. Bản chạy giấy không giảm như vậy, nên kết quả của nó chỉ để tham khảo.</li></ol></details>
       </section>
       <details class="more" id="morePipes"><summary><span id="evidTitle">Chọn pipeline</span></summary><div class="more-body">
         <p class="muted" id="productNote"></p>

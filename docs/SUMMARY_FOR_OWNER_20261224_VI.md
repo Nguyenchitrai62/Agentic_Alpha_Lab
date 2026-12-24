@@ -102,3 +102,16 @@ So 5 cách vào và chốt lệnh bằng cùng thước đo, tính cho người 
 | Chỉ lệnh xu hướng, bỏ bắt đáy | 1,94 % | rất ít |
 
 Trên hai đoạn chưa dùng để chọn, phiếu 4 giờ cũng nhỉnh hơn cách cũ: 4,29 so với 3,99-4,05 (năm gần nhất) và 5,13 so với 4,77-4,83 (09/10-22/12/2026). Trang Manual đã đổi sang phiếu này cho M3, M4, M5. Mức hơn nhỏ, và lệnh bắt đáy lỗ ở mọi cách trong 75 ngày cuối.
+
+**Đính chính cùng ngày:** kết luận ở mục 11 không còn đúng khi thử lại với phần xu hướng và khối lượng thật của M5. Xem mục 12.
+
+## 12. Khối lượng lệnh bắt đáy (24/12/2026)
+M5 đặt mỗi lệnh bắt đáy trung bình 27 % vốn, có lúc 73 %. Trong mô phỏng, máy tự bỏ qua lệnh mới khi tổng lỗ có thể vượt 26 % vốn; người đặt sẵn lệnh chờ thì không làm được. Trang Manual nay giảm khối lượng ngay từ lúc đặt để giữ mức đó.
+
+| Cách đặt (cả danh mục ở mức sụt vốn 15 %) | 4 năm để chọn | Năm gần nhất | Lỗ tối đa nếu mọi cắt lỗ cùng chạm |
+|---|---|---|---|
+| Hai lệnh rời + giới hạn rủi ro (đang dùng) | 3,09 %/tháng | 3,92 %/tháng, sụt vốn 9,4 % | 26 % vốn |
+| Hai lệnh rời, không giới hạn | 2,76 % | 2,78 %, 6,2 % | 78 % |
+| Phiếu TP 1-2 chung cắt lỗ, không giới hạn | 2,45 % | 2,38 %, 6,6 % | 70 % |
+
+Lưu ý: đây là trung bình của 4 khung giờ. Người dùng chỉ đi theo một khung; khung xấu nhất từng sụt 27 % trong 4 năm đó.

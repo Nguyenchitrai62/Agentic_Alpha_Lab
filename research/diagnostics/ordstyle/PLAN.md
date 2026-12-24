@@ -36,3 +36,6 @@ All six windows (F): A 2.66 / 2.75, T1 3.10, T3 2.52.
 **Outcome: T1 is not worse than A, so the Manual page now shows it** (M3, M4, M5: entry 1 leaves at TP1, entry 2 at TP2, one stop). It is a small gain in all three periods, no new edge: in the unseen 75 days the dips lost
 under every option and the trend book made the profit. Limits: the mix uses the G2 book with taker / maker costs as in PLAN, not the exact M5 book; sizes on the page are the plan's own; the M5 paper log still uses the old exits, so its result
 is not the ticket's. Rerun `ordstyle.py` to score the ticket on later data.
+
+## Correction (same day)
+SUPERSEDED by `ticksize`: this study used small equal-risk sizes and the G2 book. With the real M5 book and sizes the old exits beat the ticket (3.09 against 2.75 %/month with the risk guard, 2.76 against 2.45 without). The ticket exits are off the page.

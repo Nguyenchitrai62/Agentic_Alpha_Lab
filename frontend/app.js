@@ -466,20 +466,19 @@
   }
 
   // ---- executable trade plan (trade mode): what should be on the exchange now
-  // MANUAL dip ticket (research/diagnostics/ordstyle T1): entry 1 / 2 are the plan's 3 / 4 sigma bids; entry 1 leaves at TP1 (-2 sigma), entry 2 at TP2
-  // (-1 sigma), one stop at -11.5 sigma. Only the exits differ from the paper runner. Every reader of the plan goes through planOf, so they all agree.
-  const ticketed = new WeakMap();
-  const asTicket = (c) => {
-    if (ticketed.has(c)) return ticketed.get(c);
-    const d = c.dips || [], a = d.find((x) => x.rung === 3), b = d.find((x) => x.rung === 4);
-    let out = c;
-    if (d.length === 2 && a && b && a.buy_limit > b.buy_limit) {
-      const sg = a.buy_limit - b.buy_limit, p = a.buy_limit + 3 * sg, sl = p - 11.5 * sg;
-      if (sl > 0) out = { ...c, dips: [{ ...a, tp: p - 2 * sg, stop: sl, agent_tp: 1, entry: 1 }, { ...b, tp: p - sg, stop: sl, agent_tp: 1, entry: 2 }] };
-    }
-    ticketed.set(c, out); return out;
+  // MANUAL dip bids (research/diagnostics/ticksize, O26): the engine refuses fills once all open stops together would cost 26 % of the equity; a person
+  // with resting bids cannot do that, so the sizes are cut when the bids are placed. Prices, TP and SL stay the plan's. Every reader goes through planOf.
+  const DIP_RISK = 0.26, guarded = new WeakMap();
+  const guardPlan = (plan) => {
+    if (guarded.has(plan)) return guarded.get(plan);
+    const all = Object.values(plan.coins || {}).flatMap((c) => c?.dips || []);
+    const risk = all.reduce((v, d) => v + (d.size_frac || 0) * (Math.max(0, 1 - d.stop / d.buy_limit) + 0.02), 0), cut = risk > DIP_RISK ? DIP_RISK / risk : 1, coins = {};
+    for (const [s, c] of Object.entries(plan.coins || {})) coins[s] = c?.dips?.length
+      ? { ...c, dips: c.dips.map((d, k) => ({ ...d, size_frac: d.size_frac * cut, ...(c.dips.length === 2 ? { entry: k + 1 } : {}) })) } : c;
+    const out = { coins, cut }; guarded.set(plan, out); return out;
   };
-  const planOf = (sym) => { const c = state.live.plan?.coins?.[sym]; return c && product() === "manual" && !isMulti() ? asTicket(c) : c; };
+  const manualPlan = () => state.live.plan?.coins && product() === "manual" && !isMulti() ? guardPlan(state.live.plan) : null;
+  const planOf = (sym) => (manualPlan() || state.live.plan)?.coins?.[sym];
   // multi-phase plans (v376 R2·4P): four clock-shifted sub-books merged into one plan; coins[sym].subs = one single-book-shaped
   // entry per sub-book, coins[sym].dips carry their phase; all weights are fractions of the TOTAL account
   const isMulti = () => !!state.live.plan?.multi_phase;
@@ -830,7 +829,7 @@
     return out;
   }
   // ---- phiếu lệnh (MANUAL): every order to have on the exchange now, one line each; nothing else on top of the page
-  const isOpenDip = (s, d) => d.filled && !(!d.entry && state.live.plan?.events || []).some((e) => e.symbol === s && e.rung === d.rung
+  const isOpenDip = (s, d) => d.filled && !(state.live.plan?.events || []).some((e) => e.symbol === s && (e.rung === d.rung || Math.abs(e.price / (e.kind === "rung_tp" ? d.tp : d.stop) - 1) < 1e-3)
     && ["rung_tp", "rung_sl", "rung_timeout"].includes(e.kind) && Date.parse(e.t) >= Date.parse(d.active_from));
   const orderText = (s, o, l) => o.side ? `${o.side} ${s} LIMIT ${fmtPx(o.price)}${l ? " qty " + l.txt : ""}${o.sl ? " SL " + fmtPx(o.sl) : ""}${o.tp ? " TP " + fmtPx(o.tp) : ""}`
     : `${s} SL ${fmtPx(o.sl)}`;
@@ -881,12 +880,12 @@
         <div class="tk-c"><span>Giá limit</span>${each((i) => `${no(i, "Entry")}<b>${i.o.price ? fmtPx(i.o.price) : "—"}</b><small data-tk-dist="${s}" data-px="${i.o.price ?? ""}">${distTxt(s, i.o.price)}</small>`)}</div>
         <div class="tk-c"><span>Khối lượng</span>${each((i) => `<b>${i.l ? `${i.l.txt} ${coin(s)}` : "—"}</b><small>${!x.skip && i.l ? `≈ ${Math.round(i.l.q * i.o.price).toLocaleString("en-US")} USDT` : ""}</small>`)}${x.skip ? `<small>sàn cần tối thiểu ${l0.min} ${coin(s)}, bỏ qua lệnh này</small>` : ""}</div>
         <div class="tk-c"><span>Chốt lời</span>${each((i) => `${no(i, "TP")}<b>${i.o.tp ? fmtPx(i.o.tp) : "—"}</b><small class="up">${x.skip ? "" : usdS(i.win)}</small>`)}</div>
-        <div class="tk-c"><span>Cắt lỗ${lines.length > 1 ? " chung" : ""}</span><b>${o.sl ? fmtPx(o.sl) : "—"}</b><small class="down">${x.skip ? "" : usdS(x.loss)}</small></div>
+        <div class="tk-c"><span>Cắt lỗ</span>${each((i) => `${no(i, "SL")}<b>${i.o.sl ? fmtPx(i.o.sl) : "—"}</b><small class="down">${x.skip ? "" : usdS(i.loss)}</small>`)}</div>
         <button type="button" class="btn sm copy-btn" data-copy="${esc(lines.map((i) => orderText(s, i.o, i.l)).join("\n"))}" aria-label="Copy phiếu ${esc(x.name)} ${coin(s)}">Copy</button></li>`; };
     const notional = live.reduce((a, x) => a + x.lines.reduce((v, i) => v + (i.l ? i.l.q * i.o.price : 0), 0), 0), worst = live.reduce((a, x) => a + Math.min(0, x.loss || 0), 0);
     set("tkList", t.length ? `<div class="tk-row tk-cols" aria-hidden="true"><span></span><span>Lệnh</span><span>Giá limit</span><span>Khối lượng</span><span>Chốt lời</span><span>Cắt lỗ</span><span></span></div>
       <ul class="tk-list">${t.map(row).join("")}</ul>
-      <p class="tk-sum"><b>${nDone}/${live.length}</b> phiếu đã đặt. Nếu khớp hết: tổng vị thế ≈ ${Math.round(notional).toLocaleString("en-US")} USDT; nếu tất cả đều chạm cắt lỗ: <span class="down">${usdS(worst)}</span> (${(100 * -worst / equity()).toFixed(1)}% vốn).</p>`
+      <p class="tk-sum"><b>${nDone}/${live.length}</b> phiếu đã đặt. Nếu khớp hết: tổng vị thế ≈ ${Math.round(notional).toLocaleString("en-US")} USDT; nếu tất cả đều chạm cắt lỗ: <span class="down">${usdS(worst)}</span> (${(100 * -worst / equity()).toFixed(1)}% vốn).${manualPlan()?.cut < 1 ? ` Khối lượng bắt đáy đã giảm còn ${Math.round(100 * manualPlan().cut)}% so với kế hoạch gốc để giới hạn khoản lỗ này.` : ""}</p>`
       : `<p class="tk-empty"><b>Không có lệnh nào cần đặt.</b> Xem lại lúc ${isFinite(next) ? hhmm(next) : "chu kỳ 4 giờ kế tiếp"}.</p>`);
     const hold = SYMS.flatMap((s) => { const c = planOf(s), r = [];
       if (c?.state === "position" && c.position) { const p = c.position; r.push([s, p.side, p.avg_entry, p.tp, p.sl, c.order ? "Có lệnh mới ở danh sách trên" : "Giữ nguyên, không cần làm gì"]); }
