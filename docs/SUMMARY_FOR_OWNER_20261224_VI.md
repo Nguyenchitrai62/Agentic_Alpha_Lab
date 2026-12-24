@@ -247,3 +247,7 @@ Mô phỏng sau phí và funding bất lợi, chưa phải tiền thật. G2 = b
 - Chốt an toàn: nếu dữ liệu cũ quá 3 phút, thiếu hoặc hỏng thì bot dùng cỡ bình thường.
 - Test dựng lại các lệnh cũ bằng mã chạy thật và ra đúng đầu vào của bản nghiên cứu.
 - Hai thứ này được `scripts\restart_all.ps1` bật cùng các bot khác. Máy khởi động lại thì phải chạy lại lệnh đó.
+
+## 28. Sửa bot k12s, và thử mạng "giữ hay thoát" (25/12, 1:40)
+- Giới hạn an toàn đặt lúc 0:34 (CRASH chỉ can thiệp khi giá đã gần) làm mất hơn một phần ba lợi ích. Đã bỏ từ 0:48: bot nay áp dụng cho mọi lệnh như bản nghiên cứu, và chỉ thay cách tính hạn mức rủi ro.
+- Mạng quyết định giữ hay thoát sớm lệnh bắt đáy: 4,0 so với 4,2 %/tháng. Loại, giữ luật cũ.

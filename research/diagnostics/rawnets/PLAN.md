@@ -97,3 +97,7 @@ E. HOLD: a network that decides whether an open dip is kept (registered 2026-12-
 Checkpoints 15, 45 and 105 minutes after the fill, while the position is open (at most minute 234 of the bar). Input: the same 96 steps ending with the checkpoint minute, the 15 summary values with the open result in sigma in place of the distance to the bar's open, the take-profit multiple (1 or 1.5) and the time since the fill. Target:
 net result of keeping it under the rules minus net result of selling at the next minute's open (0.055 % + 2 bps), in sigma, clipped to +-6. Same 77 coins, embargo, anchors; 3 seeds, 6 epochs. Decision, fixed: sell at market when the forecast is below -0.10 sigma, otherwise keep. The engine is asked at the three checkpoints only.
 Row K12H = K12S + HOLD against K12S under the usual rule (gain >= 0.10, t >= 3, >= 3 of 4 years, worst year not lower, yearly DD not higher by more than 0.5), then the most recent year as a veto and the 75 unseen days. No other threshold, no other checkpoints.
+
+## E, HOLD: CLOSED
+K12H 3.994 vs K12S 4.162 %/month on the selection years (worst year 1.868 vs 1.782, yearly DD 15.7 both). Rank correlation of the forecast with keep-minus-sell: -0.04, 0.06, 0.15, 0.14; the positions it sold would have gained 0.06 and 0.15 sigma more by being kept in 2022 and 2024. Selling early also pays the taker fee. The most
+recent year is not opened. What the minutes before a crash tell is whether to buy, not when to leave.

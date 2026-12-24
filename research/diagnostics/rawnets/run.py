@@ -79,7 +79,7 @@ def bybit_minutes(M):
     return out
 
 
-SPLIT = {k: (1., 1.2) for k in ("K12C", "FLOW_20", "FLOW_50", "SEQ", "GBM", "SHUF", "MEAN", "TP", "NEAR")} | {"K15S": (1., 1.5), "G2S": (1., 1.7)}
+SPLIT = {k: (1., 1.2) for k in ("K12C", "FLOW_20", "FLOW_50", "SEQ", "GBM", "SHUF", "MEAN", "TP", "NEAR", "HOLD")} | {"K15S": (1., 1.5), "G2S": (1., 1.7)}
 
 
 def member_books(kind, eu, opens, std, bear, idx):
@@ -99,6 +99,18 @@ def crash_mult(kind, shift, cols):
         if kind == "SHUF":  # timing control: the same factors, whole days swapped at random inside the year (same swap on every clock)
             dd = z["T"][k] // 1440; days = np.unique(z["T"] // 1440); to = dict(zip(days, np.random.default_rng(50 + a).permutation(days))); pool = {d: w[dd == d] for d in np.unique(dd)}; rg = np.random.default_rng(shift); w = np.array([rg.choice(pool[to[d]]) if to[d] in pool else rg.choice(w) for d in dd])
         m.update({(int(t), names[c], int(g)): float(q) for t, c, g, q in zip(z["T"][k], z["coin"][k], z["rung"][k], w)})
+    return m
+
+
+def ask_everywhere(eu):
+    """engine_user.simulate with sleeve_exit_agent asked at every minute after the fill (the frozen engine asks only deep under water)."""
+    import inspect
+    src = inspect.getsource(eu.simulate) if not hasattr(eu, "_hold_src") else eu._hold_src; a = "if (c_ + 1) % 5 == 0 and Ca[c_] <= lv * (1 - 2 * sg) and sleeve_exit_agent("; assert src.count(a) == 1; ns = dict(eu.__dict__); exec(compile(src.replace(a, "if sleeve_exit_agent("), "engine_hold", "exec"), ns); f = ns["simulate"]; f.__globals__.update(eu.__dict__); return f
+
+
+def hold_forecasts(shift):
+    m, names = {}, ["BNBUSDT", "BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT"]
+    for a in range(5): z = dict(np.load(ROOT / f"artifacts/kaggle_hold/out/hold_{a}.npz")); k = z["clock"] == shift; m.update({(int(t), names[c], int(g), int(q), int(d)): float(p) for t, c, g, q, d, p in zip(z["T"][k], z["coin"][k], z["rung"][k], z["tp"][k], z["dt"][k], z["pred"][k])})
     return m
 
 
@@ -183,7 +195,7 @@ def run_shift(shift, variants, stage, fits_d1, fits_c2):
         kw, trade = pof.pipe_setup("v321", hist, v221, v216, idx, cols, True)
         bm, kd = SPLIT[variant]; trade["book_mult"] = bm; kw["sleeve_start"] = 16
         O, C, sg = prep["O"], prep["C"], prep["sig4"]
-        base_size = kw["sleeve_fill_size"]; cm = crash_mult("SEQ" if variant in ("K15S", "G2S", "TP") else variant, shift, cols) if variant in ("SEQ", "GBM", "SHUF", "MEAN", "K15S", "G2S", "TP", "NEAR") else None
+        base_size = kw["sleeve_fill_size"]; cm = crash_mult("SEQ" if variant in ("K15S", "G2S", "TP", "HOLD") else variant, shift, cols) if variant in ("SEQ", "GBM", "SHUF", "MEAN", "K15S", "G2S", "TP", "NEAR", "HOLD") else None
         if cm is not None: bs0, used = base_size, []; base_size = lambda i, a, r, f: bs0(i, a, r, f) * used_mult(cm, used, (T_list[i].value // 60_000_000_000, cols[a], r))
         msum = [0.0] * 5
         mcnt = [0] * 5
@@ -209,13 +221,20 @@ def run_shift(shift, variants, stage, fits_d1, fits_c2):
             return mult * kd * nd_[i, a] * tilt(i, a) * base_size(i, a, r, f)
 
         kw["sleeve_fill_size"] = corr_size
+        sim = eu.simulate
+        if variant == "HOLD":
+            hf, tp1, asked, sold = hold_forecasts(shift), kw["sleeve_tp"], [0], [0]; sim = ask_everywhere(eu)
+            def hold_exit(i, a, r, f, c_, lv, sg):
+                if c_ - f not in (15, 45, 105) or c_ > 234: return False
+                p = hf.get((T_list[i].value // 60_000_000_000, cols[a], r, 15 if tp1(i, a, r, f) > 1.25 else 10, c_ - f)); asked[0] += p is not None; s_ = p is not None and p < -.10; sold[0] += s_; return s_
+            kw["sleeve_exit_agent"] = hold_exit
         if variant == "TP": tl, tp0 = tp_levels(shift), kw["sleeve_tp"]; kw["sleeve_tp"] = lambda i, a, r, f: tl.get((T_list[i].value // 60_000_000_000, cols[a], r)) or tp0(i, a, r, f)
         kw["risk_mult"] = lambda i, e: 1.0
         kw["sleeve_risk_budget"] = kw.get("sleeve_risk_budget", 0.26) * max(kd, .01)
         kw["sleeve_gross_cap"] = 2.0
 
         ev = []
-        eu.simulate(bk_ * nb_, opens, prep, trade=trade, win_start=5, stop_slip=.5, fill_through_bps=2., events=ev, **kw)
+        sim(bk_ * nb_, opens, prep, trade=trade, win_start=5, stop_slip=.5, fill_through_bps=2., events=ev, **kw)
         lv = np.asarray((cap["idx"] >= live0) & (cap["idx"] < live1))
         first = int(np.argmax(lv))
         base = cap["eq"][first - 1] if first > 0 else 1.0
@@ -241,6 +260,7 @@ def run_shift(shift, variants, stage, fits_d1, fits_c2):
         mult = {str(y): dict(sized_mean=round(msum[y] / mcnt[y], 6) if mcnt[y] else None,
                              n_sized=int(mcnt[y])) for y in range(5)}
         out[tagv] = dict(run=run, wins=years, mult=mult)
+        variant == "HOLD" and print("   checkpoints with a forecast", asked[0], "sold", sold[0], flush=True)
         cm is not None and print("   forecasts found for", round(float(np.mean(used)), 3), "of the fills", flush=True)
         print(f"{tag} {tagv} eq_end={run['eq'][-1]:.4f} "
               f"elapsed={(time.time() - t0) / 60:.1f}min", flush=True)

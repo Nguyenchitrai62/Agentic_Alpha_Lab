@@ -502,3 +502,5 @@ Sources: `docs/FINAL_REPORT_VI.md`, `.claude/skills/alpha-lab-leader/research-ma
 - `rawnets/TPNET` | the crash network choosing the take-profit (0.5 / 1 / 1.5 / 2 sigma) at the fill | CLOSED | 4.01 vs 4.16 %/mo, DD 17.0 vs 15.7 | 2026-12-25
 - `rawnets/curve` | crash network trained on 25 / 50 / 100 % of the alts | DIAGNOSTIC | gains stop at about half of the 72 alts: more coins are not worth downloading | 2026-12-25
 - `rawnets/live` | crash network in the paper bot (`scripts/crash_shadow.py`, `--crash-tilt`, runner `paper_k12s`) | LIVE (paper) since 2026-12-25 00:34 VN | factors every minute, only for bids within 2 sigma of the price; stale feed = normal sizes; live inputs equal research inputs | 2026-12-25
+- `rawnets/NEAR` | crash factor only for bids within 2 sigma of the price (first live version) | CLOSED, corrected in the bot | 4.02 vs 4.16 %/mo, last year 3.79 vs 3.84: far bids that fill are sudden crashes and the network handles them | 2026-12-25
+- `rawnets/HOLD` | network deciding at 15 / 45 / 105 minutes whether an open dip is sold early | CLOSED | 3.99 vs 4.16 %/mo; IC -0.04 to 0.15 | 2026-12-25
