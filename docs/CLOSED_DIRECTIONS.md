@@ -26,7 +26,7 @@ Sources: `docs/FINAL_REPORT_VI.md`, `.claude/skills/alpha-lab-leader/research-ma
 - Running when this was written: Kaggle G2 joint-jitter robustness job (account 2, `ops_jitterjob`), `oc_calendar` (near/far
   quarterly spread), `oc_tpfill` (TP same-minute realism), `oc_carrycorr` (carry diversification), bot ops (maint window, soak,
   carry qty).
-- Data maturing: liquidation / top-of-book collector (since 2026-10-04) -> walk-forward features earliest 2027-01-04 (`oc_liqcheck`).
+- Data maturing: liquidation / top-of-book collector (since 2026-10-04) -> walk-forward features earliest late March 2027. CORRECTED 2026-12-24: the PC was off most of the time, only 165 of 1,953 hours (8 %) are covered; the earlier date 2027-01-04 (`oc_liqcheck`) assumed no gaps. It needs a machine that stays on.
 - Hypothesis only (no rule): `oc_grindsignal` breadth = 1.0 as an over-extension gate.
 - CLOSED today (do not repeat): book models C1 (v428) and C2 (v427) rejected; `oc_bookcoinbrake` tested in the engine as v426 G2BRK
   (5.30 vs 5.41, on the frontier, not adopted); carry variants FAR / top-up / calendar-linear-vs-inverse / weekly; discount sniper;

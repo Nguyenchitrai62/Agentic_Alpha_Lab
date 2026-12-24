@@ -217,3 +217,8 @@ Mô phỏng sau phí và funding bất lợi, chưa phải tiền thật. G2 = b
 - Dồn vốn cho mô hình nhỏ vừa thắng gần đây: chỉ hơn 0,09 %/tháng, trong mức nhiễu. Loại. Kết quả 90 ngày trước không cho biết mô hình nào sắp đúng.
 - Tiền ký quỹ nhàn rỗi có thể sinh lãi: Bybit trả khoảng 5–7 %/năm cho stablecoin USDe mà vẫn cho dùng làm ký quỹ. Giả định thận trọng 4 %/năm và để một nửa vốn, K12C tăng từ 3,87 lên 4,04 %/tháng.
 - Rủi ro: USDe từng tụt còn khoảng 0,95 trên Bybit trong cú sập 10/10/2025; nếu lặp lại đúng lúc xấu nhất, DD tăng từ 16 % lên khoảng 18 %. Ngoài ra còn rủi ro bên phát hành mất khả năng chi trả, không đo được. Chưa bật gì; đây là lựa chọn khi bắt đầu dùng tiền thật.
+
+## 24. Đính chính: dữ liệu thanh lý và sổ lệnh chưa đủ (24/12, 20:25)
+- Trước đó có ghi dữ liệu này thu từ tháng 10 và dùng được từ khoảng 4/1. **Sai.** Máy tắt nhiều tuần, nên mới phủ 165 trên 1.953 giờ, khoảng 8 %.
+- Cần khoảng 90 ngày liên tục. Nếu máy chạy không nghỉ từ nay thì sớm nhất là cuối tháng 3/2027. Mỗi ngày máy tắt là một ngày mất hẳn, vì sàn không cho tải lại dữ liệu này.
+- Cách chắc chắn nhất là chuyển phần thu dữ liệu sang máy chủ chạy 24/7 (hướng dẫn: `docs/MAY_24_7_VI.md`).

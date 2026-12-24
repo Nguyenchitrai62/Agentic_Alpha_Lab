@@ -262,7 +262,7 @@ hiện mọi bot/paper mới ~0.2-1.1 ngày ("quá sớm", trong biên) [PROSPEC
 [oc_wfselect]. Không vượt f=0.25 chung UTA; FAR/top-up/calendar/weekly carry đã đóng [oc_carryfar; oc_carrytopup; oc_calendar].
 - Dữ liệu liquidation/top-of-book: collectors KHỎE từ restart 2026-10-05 17:40 UTC (9.06h sạch, 0 gap>60s, 326.813
 topbook rows, 802 liq) nhưng còn non (3.230 rows tới 2026-10-06, 2 gap đã rào) — tích 4-12 tuần, walk-forward sớm nhất
-2027-01-04, tới lúc đó chỉ monitoring [oc_collectors; oc_liqcheck].
+2027-01-04 (SỬA 24/12/2026: sớm nhất cuối tháng 3/2027, vì mới phủ 8 % số giờ), tới lúc đó chỉ monitoring [oc_collectors; oc_liqcheck].
 - Edge monitor đã vào `daily_status.py` mục 6: TB 6 tháng <1.61%/tháng hoặc TP rate dip nửa năm <0.434 thì ĐIỀU TRA,
 không tự đổi cấu hình [oc_edgedecay]. Vốn phải chịu DD 25% [oc_mcdd].
 - Tháng yên tĩnh khởi đầu (6 flush/30d = nhóm thấp): lịch sử 12 tháng thấp sau đó trung bình +4.87%/tháng nhưng trung vị chỉ +0.67% (p10 -4.46/p90 +22.44; 3/12 đạt >=5%, 4/12 lỗ), so với nhóm bình thường (n=34) 7.55/4.82 và nhóm cao (n=14) 3.64/4.17; chênh lệch trong một SE mẫu nhỏ (n=12), hai tháng lãi lớn nhất (+23%) cũng từ khởi đầu yên tĩnh — khởi đầu yên tĩnh KHÔNG phải tín hiệu xấu đáng tin, chỉ nghĩa là ít cơ hội dip hơn, giữ kỳ vọng chung và ngưỡng edgedecay [oc_quietmonth].
