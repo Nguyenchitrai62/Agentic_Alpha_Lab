@@ -150,3 +150,14 @@ Thử cạnh nhau, luật chấm ghi trước. Không nguồn nào đạt mức 
 | Mua chỉ số quanh đầu tháng | -0,04 | trượt |
 | Mua chỉ số khi RSI 2 ngày thấp | -0,05 | trượt |
 | Gộp bốn dòng có lời, đặt cạnh G2 | 1,04 | trượt xác nhận: năm 2024-2025 chỉ 0,17 |
+
+## 16. Nâng chính mô hình dự báo coin (24/12/2026)
+Quy tắc mới của chủ dự án: chỉ giao dịch crypto; cổ phiếu, vàng, đô la chỉ làm dữ liệu tham chiếu.
+
+| Mô hình thêm vào (20 %) | Lời mỗi tháng | Năm xấu nhất | Kết luận |
+|---|---|---|---|
+| Học từ 77 coin | 2,95 % | +0,32 % | mốc so sánh |
+| Học từ 670 coin | 2,66 % | -0,20 % | dự báo khớp hơn chút, lời ít hơn |
+| 670 coin + giá cổ phiếu, vàng, đô la | 2,58 % | -0,25 % | không giúp |
+
+Đổi hạt giống ngẫu nhiên của cùng một mô hình làm lời lệch từ 2,51 đến 2,95 % dù độ chính xác như nhau. Vì vậy từ nay mỗi so sánh phải chạy ít nhất 12 lần có rung nhẹ rồi lấy trung bình.

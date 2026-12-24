@@ -16,6 +16,8 @@ Sources: `docs/FINAL_REPORT_VI.md`, `.claude/skills/alpha-lab-leader/research-ma
 5. Always check member sign balance: blends interior but sign flips by year (`oc_blendsens` 0.8/0.2 interior, steps flip sign).
 6. Post-hoc combinations must be labelled (`v419-v426`,`oc_expirycb`): post-hoc frontier moves never deploy; folds must transfer.
 
+7. Average out engine noise (`pool930/smooth.py`, 2026-12-24): +-5 % jitter on book weights moves a single MANUAL replay by sd 0.13 %/mo; model seeds move a 20 % member by sd 0.16. Compare book variants over >= 12 common jitters, paired.
+
 ## Still OPEN (leader-corrected 2026-10-06 evening; everything else below is closed)
 
 - DEPLOYED: G2 (R2B1D17BF + --dip-gross-cap 2.0) + quarterly cash-and-carry f = 0.25 in one Bybit UTA (carry short 10x). Evidence now
@@ -479,3 +481,6 @@ Sources: `docs/FINAL_REPORT_VI.md`, `.claude/skills/alpha-lab-leader/research-ma
 - `slowtrades/U1` | short coins 14 days before scheduled unlocks of >= 2 % | CLOSED | 483 trades, +0.65 % each, t 0.75, one good year | 2026-12-24
 - `slowtrades/P1` | equal-risk basket of V1 L1 I1 G1 as an overlay on G2 | CLOSED | 2024-2025 Sharpe 0.17 (needed 0.5); 2026 +12.6 %; G2 5.94 -> 6.45 %/mo, DD 13.7 -> 14.4 | 2026-12-24
 - TRADING any non-crypto market (stocks, indices, ETFs, gold, commodities, forex and their perps) | CLOSED BY THE USER | crypto positions only; their data as inputs for crypto forecasts stays allowed; also covers `newsources/O M1 W1`, `newsources2/C1 L1 D1 D2`, `slowtrades/I1 I2 T1 V1 G1 P1`, which are not to be re-scored later | 2026-12-24
+- `pool930/P930 P930W` | book forecaster trained on 670 perps instead of 77 | CLOSED | correlation up in 3 of 4 years (0.163 / -0.057 / 0.209 / 0.116) but blend 2.66 / 2.20 vs 2.95 %/mo, a losing year on every seed | 2026-12-24
+- `pool930/P930M` | the same with SPY QQQ GLD DXY VIX TNX as inputs | CLOSED | correlation lower than P930 in 3 of 4 years, blend 2.58 | 2026-12-24
+- `pool930/POOL5` | five-seed mean of the 77-coin member at 20 % | CLOSED | smoothed gain +0.19 (t 2.8, needed 3), 10 % weight below the base | 2026-12-24
