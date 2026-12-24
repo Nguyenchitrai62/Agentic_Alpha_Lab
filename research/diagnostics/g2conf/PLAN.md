@@ -33,3 +33,18 @@ A. G2 at equal risk: BD90 and BD80 = BD with every book weight x0.9 / x0.8. Same
 B. MANUAL M5, weak signals not opened at all (only the opening is stopped, exits stay as they are). Four clocks each scored ALONE (a person follows one) and averaged; 10 paired draws. Rows: M5; SK10 = open trend positions only when |w| >= 0.10; P15 = |w|^1.5 at equal average size; PS =
 both. Orders per week are counted. Adopt for the page's paper pipeline if either (1) mean gain >= 0.10 with t >= 3, worst year and DD not worse by more than 0.10; or (2) at least 30 % fewer trend orders with mean and worst year not lower by more than 0.10 and DD not higher by more than 0.10
 (easier at the same result). Highest mean among those that pass. The most recent year can only veto: gain > 0 with t >= 2 for (1), loss not above 0.10 for (2).
+
+## Result of round 2 (selection years)
+| row | %/month | gain | t | worst year | DD | verdict |
+|---|---|---|---|---|---|---|
+| BD90 | 6.150 | +0.63 | 14.3 | 2.766 | 17.34 | fails on DD (+0.19) |
+| BD80 | 6.229 | +0.71 | 14.6 | 2.569 (REF 2.640) | 16.69 | fails on the worst year (-0.07) |
+| M5 (4 clocks alone, averaged) | 4.21 | | | 0.30 | 23.92 | 3.8 trend fills a week |
+| SK10 | 4.14 | -0.07 | -1.2 | 0.05 | 24.76 | CLOSED: 2.0 fills a week, but worst year -0.25 and DD +0.8 |
+| P15 / PS | 4.01 / 3.97 | -0.20 / -0.24 | -3.2 / -3.4 | -0.63 / -0.42 | 27.3 | CLOSED |
+M5 by clock without noise: 6.03 / 2.32 / 4.28 / 3.71 %/month, DD 18.0 / 33.2 / 21.5 / 24.0: the clock on the page is the lucky one.
+
+## Final check, written before its runs (2026-12-24 about 16:15 VN)
+One finalist, BD85 (book |w|^1.5 x 0.85, dips agent squared). It is an interpolation after two looks at the selection years, so passing them is necessary but proves little. Control REF85 = G2 with book x0.85. No other factor will be tried.
+Candidate for paper only if ALL hold: (1) the rule of round 1 on the selection years; (2) better than REF85 there; (3) most recent year: gain > 0 with t >= 2 and DD not above REF by more than 0.5; (4) 75 unseen days (2026-10-09 .. 12-22, frozen replay, one run): return not lower and DD not higher than G2 by
+more than 0.5 point each.

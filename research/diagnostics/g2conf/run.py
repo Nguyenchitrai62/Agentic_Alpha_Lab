@@ -149,8 +149,8 @@ def run_shift(shift, variants, stage, fits_d1, fits_c2):
     for tagv in variants:
         variant, draw = tagv.split("#")
         g = np.random.default_rng(1000 + int(draw)) if draw != "x" else None
-        bk_ = slope_book(books_bear, "flat" if variant == "B0" else "p15") if variant in ("B0", "B15", "BD", "BD90", "BD80") else books_bear
-        bk_ = bk_ * {"BD90": 0.9, "BD80": 0.8}.get(variant, 1.0)
+        bk_ = slope_book(books_bear, "flat" if variant == "B0" else "p15") if variant in ("B0", "B15", "BD", "BD90", "BD80", "BD85") else books_bear
+        bk_ = bk_ * {"BD90": 0.9, "BD80": 0.8, "BD85": 0.85, "REF85": 0.85}.get(variant, 1.0)
         nb_ = 1 + g.normal(0, .05, books_bear.shape) if g is not None else 1.0
         nd_ = 1 + g.normal(0, .05, books_bear.shape) if g is not None else np.ones(books_bear.shape)
         t0 = time.time()
@@ -161,7 +161,7 @@ def run_shift(shift, variants, stage, fits_d1, fits_c2):
         def dsz(i, a, r, f, base_size=base_size, variant=variant):
             if variant == "D0": return 1.0
             z = base_size(i, a, r, f)
-            return z * z * dscale.get(T_list[i], 1.0) if variant in ("D2", "BD", "BD90", "BD80") else z
+            return z * z * dscale.get(T_list[i], 1.0) if variant in ("D2", "BD", "BD90", "BD80", "BD85") else z
 
         msum = [0.0] * 5
         mcnt = [0] * 5
@@ -228,7 +228,7 @@ def run_shift(shift, variants, stage, fits_d1, fits_c2):
 
 
 
-ROWS = ["REF", "B0", "B15", "D0", "D2", "BD", "BD90", "BD80"]; DRAWS = 10
+ROWS = ["REF", "B0", "B15", "D0", "D2", "BD", "BD90", "BD80", "REF85", "BD85"]; DRAWS = 10
 
 
 def main(stage="dev"):
