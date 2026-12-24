@@ -221,7 +221,7 @@ ROWS = ["REF", "U_100", "U_50", "U1_100", "U1_50", "BIG_100", "BIG_50"]; DRAWS =
 def main(stage="dev"):
     P = OUT / ("runs.pkl" if stage == "dev" else "runs_last.pkl"); res = pickle.loads(P.read_bytes()) if P.exists() else {}; f1 = json.loads((DS / "fits.json").read_text())["D1"]; f2 = json.loads((CH / "fits.json").read_text())
     if len(sys.argv) > 3: ROWS[:] = sys.argv[3].split(",")
-    for shift in range(4):
+    for shift in ([int(sys.argv[4])] if len(sys.argv) > 4 else range(4)):
         need = [v for v in ["REF#x"] + [f"{r}#{d}" for d in range(DRAWS) for r in ROWS] if v not in res.get(shift, {})]
         if need: res.setdefault(shift, {}).update({k: dict(run=v["run"], mult=v["mult"]) for k, v in run_shift(shift, need, stage, f1, f2)[1].items()}); P.write_bytes(pickle.dumps(res))
 

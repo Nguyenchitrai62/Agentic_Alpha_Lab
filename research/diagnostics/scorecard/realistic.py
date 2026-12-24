@@ -1,0 +1,18 @@
+"""The 75 unseen days made as close to a real Bybit account as the stored data allow. realistic.py <row> [start end] (one process per row; run onemodel/bybit_fetch.py first for newer candles). Frozen rules, nothing chosen.
+Decisions stay on Binance data as live; fills, stops and equity use Bybit candles (rows BY*). Rows: BN = as reported so far; BY = Bybit prices; BYL = + every order 15 minutes late; BYLS = + stops fill at the worst half of their minute (stop_slip 0.5) and limits need a trade 2 bps beyond the price."""
+import torch  # noqa: F401
+import importlib.util, json, sys
+from pathlib import Path
+import numpy as np, pandas as pd
+H = Path(__file__).resolve().parent; ROOT = H.parents[2]; sys.path[:0] = [str(ROOT / "src"), str(ROOT / "scripts")]; import prospective_g2 as pg
+ROWS = {"BN": (False, {}), "BY": (True, {}), "BYL": (True, dict(win_start=15)), "BYLS": (True, dict(win_start=15, stop_slip=.5, fill_through_bps=2.))}
+name = sys.argv[1]; bybit, extra = ROWS[name]; start, end = (pd.Timestamp(x, tz="UTC") for x in (sys.argv[2:4] or ("2026-10-09", "2026-12-23"))); src = (ROOT / "research/diagnostics/oos_20261224/score.py").read_text(encoding="utf-8")
+a = "eu.simulate(books, opens, prep, trade=trade, win_start=5, events=ev, **kw)"; assert src.count(a) == 1; src = src.replace(a, "eu.simulate(books, opens, prep, trade=trade, events=ev, **{**dict(win_start=5), **kw, **EXTRA})"); sc = type(sys)("sc_real"); sc.__file__ = str(ROOT / "research/diagnostics/oos_20261224/score.py"); sc.EXTRA = extra; exec(compile(src, sc.__file__, "exec"), sc.__dict__); base = sc.scorer
+def bb(s, a_, b_):
+    d = pd.read_parquet(ROOT / f"data/raw/bybit_1m_oos_20261224/{s}_1m.parquet"); d["open_time"] = pd.to_datetime(d["open_time"], unit="ms", utc=True); return d.set_index("open_time").loc[a_:b_].astype(float)
+def scorer(st):
+    so = base(st); so.load_minutes = lambda e: {s: (bb if bybit else pg.candles)(s, st - pd.Timedelta(days=so.WARM_DAYS), e) for s in so.SYMS}; return so
+sc.scorer = scorer; so = scorer(start); w, _ = pg.books(end, start); rows = {"G2": {"agents": True}, "BOOK": {"dip": 0.0}, "DIP": {"book": 0.0, "agents": True}}; ph = dict(sc.phase((k, start, end, w, {}, rows)) for k in range(4)); out = {}
+for n in rows:
+    e, mn = so.hourly_mix({str(k): ph[k][n] for k in range(4)}, start + pg.H4, end + pd.Timedelta(hours=3)); pk = np.maximum.accumulate(np.concatenate([[1.], e.to_numpy()]))[1:]; r = [x[-1] for k in ph for x in ph[k][n]["rungs"]]; q = [x[-1] for k in ph for x in ph[k][n]["book"]]; out[n] = dict(total=round(100 * float(e.iloc[-1] - 1), 2), dd=round(100 * float(np.max(1 - np.minimum(e, mn) / pk)), 2), dips=len(r), trend=len(q), dip_avg_bps=round(1e4 * float(np.mean(r)), 1) if r else None)
+print(name, json.dumps(out)); (H / f"real_{name}.json").write_text(json.dumps({"start": str(start), "end": str(end), **out}))
