@@ -83,3 +83,9 @@ Chi tiết và cách tính: `research/diagnostics/oos_20261224/REPORT.md`, `docs
 - **Giá tăng hay giảm: không làm được.** Trên 3 năm, xác suất tăng/giảm rút từ mô hình không hơn tỷ lệ nền ở cả ba tầm. Mô hình kiếm tiền nhờ giữ được các cú đi lớn, không nhờ đoán đúng chiều nhiều hơn 50 %.
   Con số đẹp của 75 ngày trước đó là do may.
 - Hai hướng kiếm lời mới cũng trượt và đã đóng: xếp hạng 60 coin thanh khoản nhất bằng học máy (tốt nhất 0,11 %/tháng) và theo xu hướng trên 30 coin (tốt nhất 0,23 %/tháng, sụt 39 %).
+
+**Thử tiếp (09:00)** — ba việc nữa, đều không hơn bản đang chạy nên không đổi gì:
+
+- Huấn luyện thẳng mô hình tăng/giảm trên 415 coin: đoán đúng 50–52 %, xác suất vẫn không hơn tỷ lệ nền.
+- Nâng mô hình khoảng giá (thêm BTC, giờ, cuối tuần, khối lượng): chỉ tốt hơn 0,1–0,6 %. Bản đang chạy lấy được khoảng 54 % mức cải thiện tối đa có thể có nếu biết trước độ biến động.
+- Dùng dự báo biến động để đặt độ sâu lệnh bắt đáy: 3,3 và 4,2 %/tháng so với 5,6 của G2 trên bốn năm chọn mô hình. Dự báo chính xác hơn mà lời ít hơn.
