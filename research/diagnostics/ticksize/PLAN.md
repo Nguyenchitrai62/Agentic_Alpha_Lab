@@ -20,3 +20,16 @@ simulated, and P is what the page has really been asking for.
 ## Step 2 (registered before its run)
 The guard moved to the moment of placing: every bid of a session is multiplied by min(1, 0.26 / sum over ALL bids of w x (stop distance + 2 %)). 0.26 is the engine's own number, not tuned. Rows: O (old exits, no guard), P (ticket, no guard),
 O26, T26 (with the guard). Two fixes for all rows: dip results are stamped at the END of their hour (they were one hour early), drawdowns on 4h closes as in the engine. Same choice rule among the rows a person can place: O, P, O26, T26.
+
+## Step 2 result (selection years, whole account at 15 % drawdown)
+| row | %/month | years | scale on the plan's sizes | loss if every stop of one session is hit | win of the dips |
+|---|---|---|---|---|---|
+| REF (engine, not placeable by hand) | 3.20 | 0.80, 1.26, 3.79, 7.08 | 0.89 | - | - |
+| O old exits, no guard | 2.76 | 0.94, 1.88, 2.48, 5.81 | 0.64 | up to 78 % | 70 % |
+| P ticket, no guard (on the page since this morning) | 2.45 | 0.90, 1.27, 2.72, 4.96 | 0.53 | up to 70 % | 72 % |
+| **O26** old exits + guard | **3.09** | 0.52, 2.45, 3.26, 6.23 | 1.00 | 26 % | 70 % |
+| T26 ticket + guard | 2.75 | 0.55, 1.71, 3.45, 5.34 | 0.86 | 22 % | 72 % |
+| book alone | 1.92 | 0.05, 2.27, 1.81, 3.59 | 1.15 | - | - |
+The registered rule (worst year first) picks **O**. DEVIATION, decided and written before the last year is opened: the page will take **O26** if it is not worse than P there, because O plans sessions that can lose 78 % of the account when all stops
+are hit, against the project's 20 % drawdown limit, while O26 bounds that loss at 26 % and has the highest mean. O, O26 and P are scored once.
+The `ordstyle` choice (ticket over two bids) does not survive the real M5 sizes: with the guard the old exits win by 0.34 %/month, without it by 0.31.
