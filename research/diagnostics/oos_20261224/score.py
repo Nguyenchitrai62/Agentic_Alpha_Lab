@@ -117,6 +117,7 @@ def phase(args):
             k = (cols[a], shift, idx[i] + H4)
             if fm and k not in fm and idx[i] + H4 >= live0: miss.add(k)
             z = ag(i, a, r, f)
+            if "crash" in cfg: z *= cfg["crash"].get((idx[i] + H4, cols[a], shift, r), 1.0)  # rawnets: x0.5 / x1 / x1.5 decided on data up to the minute before the fill
             if sq: z = z * z * sq
             return z * dip * (1.0 / (1 + n)) * kd * const * fm.get(k, 1.0)
 

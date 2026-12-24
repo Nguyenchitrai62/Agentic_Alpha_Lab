@@ -29,3 +29,14 @@ K12C 3.652 -> SEQ 3.842 %/month, gain +0.189, t 12.7, better in 5 of 5; yearly D
 ## 75 unseen days, written before the frozen model is trained (2026-12-24 about 22:20 VN)
 One frozen SEQ: same network, 5 seeds, all fills with exits at least 7 days before 2026-09-24; cut points from its training rows. Majors' fills of 2026-10-09 .. 12-22 are built by the same code from public candles. One run of `scorecard/realistic.py` conditions BOT: K12C against K12C + SEQ. It decides nothing alone (75 days are
 short, and K12C itself was seen there); reported as it comes. SEQ becomes the paper candidate unless it lowers the return by more than 2 points or raises the drawdown by more than 2 points there.
+
+## 75 unseen days: SEQ holds (Bybit prices, bot delay, slipping stops, 2 bps beyond)
+| row | total | DD |
+|---|---|---|
+| G2 | -10.90 % | 17.5 |
+| K12C | -5.81 % | 14.5 |
+| **K12S = K12C + SEQ** | **-2.94 %** | **12.6** |
+1,582 fills, rank correlation 0.139; mean result by size factor: x0.5 -0.57 sigma (470 fills), x1 -0.40 (937), x1.5 -0.20 (175). Frozen model equals Kaggle to 0.0005; 519 of 519 fills of August-September built twice are identical. K12S is the paper candidate (`scripts/prospective_g2.py`), bot only.
+
+## Two controls, written before their runs (2026-12-24 about 22:55 VN)
+MEAN = every fill gets the year's average factor (is SEQ only a change of exposure?). SHUF = the same factors with whole days swapped at random within the year (is it timing?). Selection years, 5 draws. SEQ's claim stands only if its paired gain is above both.

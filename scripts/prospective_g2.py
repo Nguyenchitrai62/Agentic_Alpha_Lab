@@ -42,6 +42,9 @@ ROWS = {"G2": {"agents": True}, "BOOK": {"dip": 0.0}, "DIP": {"book": 0.0, "agen
 # K12C = dips x1.2 instead of x1.7, with the same tilt: under realistic Bybit execution 3.78 %/month with drawdown 16 % against G2's 4.04 / 23 %
 # (research/diagnostics/realcombo, 2026-12-24). The leading candidate; the go / stop decision stays on G2.
 C2_ROW = {"C2": {"feed": "c2", "agents": True}, "K12C": {"feed": "c2", "agents": True, "kd": 1.2}}
+# K12S = K12C + the crash network: every dip size x0.5 / x1 / x1.5 from the minutes before the fill (research/diagnostics/rawnets, 2026-12-24). The first change
+# that passed the selection years, the most recent year AND the 75 unseen days: 3.78 -> 4.16, 3.65 -> 3.84 %/month, -5.8 -> -2.9 %. Leading candidate, bot only.
+CRASH_DIR = ROOT / "artifacts/kaggle_crash/new"
 C2_LIVE = ROOT / "artifacts/research/chronos_shadow/chronos_features_live.parquet"
 C2_FILL = ROOT / "artifacts/research/chronos_shadow/chronos_features_backfill.parquet"
 
@@ -136,6 +139,18 @@ def c2_feed(start, end, syms):
     return f
 
 
+def crash_feed(end):
+    """{(bar open, symbol, clock, rung): size factor} for every majors' fill up to `end`, built by the research code; None when it cannot be built."""
+    tool = ROOT / "research/diagnostics/rawnets/newfills.py"
+    for args in (["build", end.strftime("%Y-%m-%d %H:%M")], ["score"]):
+        r = subprocess.run([sys.executable, "-W", "ignore", str(tool), *args], cwd=str(ROOT), capture_output=True, text=True)
+        if r.returncode:
+            print(f"K12S not scored: {args[0]} failed: {(r.stderr or r.stdout)[-300:]}", file=sys.stderr)
+            return None
+    d = pd.read_parquet(CRASH_DIR / "mult.parquet")
+    return {(pd.Timestamp(t), s, int(c), int(k)): float(m) for t, s, c, k, m in zip(d["T"], d["sym"], d["clock"], d["rung"], d["mult"])}
+
+
 def _phase(args):
     return harness().phase(args)
 
@@ -147,6 +162,9 @@ def run(start, end, workers=1):  # one clock at a time: two ran out of memory on
     w, bear = books(end, start)
     f = c2_feed(start, end, so.SYMS)
     rows = {**ROWS, **(C2_ROW if f else {})}
+    crash = crash_feed(end) if f else None
+    if crash is not None:
+        rows["K12S"] = {**C2_ROW["K12C"], "crash": crash}
     with ProcessPoolExecutor(workers) as ex:
         ph = dict(ex.map(_phase, [(k, start, end, w, {"c2": f or {}}, rows) for k in range(4)]))
     days = (end - start) / pd.Timedelta(days=1)
