@@ -1,0 +1,5 @@
+# The whole system under realistic execution: trend + dips + networks + quarterly carry (registered 2026-12-25 about 01:55 VN, before the run)
+Nothing is chosen here. The quarterly cash-and-carry (buy spot, short the dated future when the annualised basis is >= 4 %, hold to delivery; 33 frozen trades 2021-2025, fees included) was audited in October and runs on paper; its overlay method is `oc_levfrontier` (f 0.25 of the equity per pair, one account, compounding).
+It has never been added to the networks. Rows: G2, K12C, K12S, G2S from the realistic runs (`realcombo`, `rawnets`; Bybit prices, bot delay, slipping stops, 2 bps beyond), each without and with carry; mean over the five noise draws.
+Reported: %/month per year, five-year figure, worst year, yearly and full-path DD, and from the block bootstrap of daily returns the chance of a losing year, of a DD above 20 % and of >= 5 %/month within a year.
+Known limits: the carry legs are priced on Binance futures and spot at gate fees without extra slippage; 57 % of its profit came from 2021 and 2023, when the basis was high; the current basis is 4-5 % a year.
