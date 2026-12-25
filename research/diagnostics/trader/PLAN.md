@@ -25,3 +25,12 @@ Rows: the freed execution with a band of 5, 10, 20 % (F05, F10 = E0, F20). At mo
 3. Then once: the most recent year: gain > 0 with t >= 2, DD not more than 1 point higher; and the 75 unseen days (trend part alone, Bybit): not worse than the old rules by more than 1 point.
 All passed -> paper bot next to K12S. The networks T1 / T2 are judged as registered, and besides against E0, since only that difference is theirs.
 The owner's executable rule of 2026-09-28 (no continuous rebalancing) was written for a human or a slow bot; the bot now acts within seconds and still sends discrete limit orders only. MANUAL is not touched.
+
+### F, steps 1 and 2 (written 13:00 VN, before the most recent year was opened)
+| row | %/month | gain by year 2021 .. 2024 | worst year | yearly / full DD | trend orders per clock, 4 years |
+|---|---|---|---|---|---|
+| K12S, old rules | 4.16 | | 1.78 | 15.7 / 15.0 | about 2,950 |
+| F05 | 4.54 | +0.26 -0.14 +0.64 +0.80 | 2.04 | 16.5 / 16.0 | about 11,650 |
+| F10 | 4.56 | +0.26 -0.09 +0.60 +0.83 | 2.05 | 16.5 / 15.9 | about 8,500 |
+| **F20** | 4.52 | +0.28 -0.02 +0.43 +0.77 | **2.07** | 16.0 / 15.6 | about 5,450 |
+A plateau; F20 is chosen (highest worst year). At double maker and 0.07 % taker fees F20 still gains +0.37 (t 13; 4.09 against 3.72). Steps 1 and 2 PASS.
