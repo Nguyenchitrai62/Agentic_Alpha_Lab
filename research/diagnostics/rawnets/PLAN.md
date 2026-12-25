@@ -128,3 +128,8 @@ Control rows for the quoted figures: SEQ2 at kd 1.7 (G2S2) on the selection year
 | SEQ / SEQ2 at kd 1.2 | 4.162 1.782 15.0 / 3.991 1.657 15.4 | 3.842 +0.189 / 3.830 +0.178 |
 | SEQ / SEQ2 at kd 1.7 | 4.742 2.066 17.5 / 4.557 1.810 18.2 | 3.959 +0.306 / 3.973 +0.321 |
 The gain in the most recent year repeats almost exactly. Quoted figures are now means of the two trainings: K12S 4.08, G2S 4.65 %/month on the selection years.
+
+# Does the crash network work on coins it is not used for? (registered 2026-12-25 16:22 VN, before the run)
+The one improvement in K12S was judged on five coins. The same network (seeds 5-9, same rows, anchors, embargo, cut points from the training fills of the majors) now also forecasts every fill of the 72 other coins in the years after each anchor. Its training always held those coins' earlier fills; the years judged are unseen as for the majors.
+Measured per year, 2021 .. 2025 (the last one 2025-09-24 .. 2026-09-23, never looked at on these coins): rank correlation; mean result of a fill weighted with the size factor x0.5 / x1 / x1.5 less the plain mean (sigma), days as clusters.
+Confirmed if the sizing gain is positive in all five years and t >= 3 over all of them. If the last year fails, K12S is no longer called an improvement over K12C until the daily score says so.

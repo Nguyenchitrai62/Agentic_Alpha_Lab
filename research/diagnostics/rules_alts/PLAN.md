@@ -35,3 +35,12 @@ Since a shallower entry costs, a deeper one may pay (v315 used 0.75 sigma, three
 | **LO** no break-even, stop at 6 | **+0.23** | **3.7** | 0.00 +0.24 +0.44 +0.47 -0.10 | +0.33 (t 2.3) | 93 % | 18.0 |
 LO fails one condition: better in 3 of 5 years, 4 were asked. It is not adopted from here and the condition is not softened. 0.25 sigma is the right waiting distance: both sides of it cost.
 What happens with LO (written before it is run on the majors): one look at K12S with LO on the selection years, the most recent year and the 75 days, as information only, then a row on the daily score. It may enter a paper bot only if, after 13 weeks from 2026-12-25, it leads K12S there. The selection years are expected to speak against it, since the present stops were picked on them.
+
+## LO on the majors (16:18 VN, information only)
+| K12S | in use | LO | |
+|---|---|---|---|
+| selection years | 4.16, DD 15.7 | 4.62, 16.3 | +0.01 +0.01 +1.51 +0.30 |
+| most recent year | 3.84, 12.4 | 3.43, 16.0 | -0.41, DD +3.7 |
+| 75 unseen days, trend part / K12S | +14.52 / -2.94 % | +13.72 / -3.90 % | |
+Not adopted; row K12SL on the daily score.
+What the whole exercise shows: a small change of a stop or resize rule, worth 0.0 to 0.2 %/month on 35 coins, moves a single year of the five majors by -0.4 to +1.5. A verdict from one year of five coins (F20 +0.39, LO -0.41, also the market-state model's -0.26 to -0.41) lies inside that noise. Judge rules and models on many coins wherever the question allows it.

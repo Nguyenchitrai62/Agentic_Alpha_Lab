@@ -353,3 +353,10 @@ Mô phỏng sau phí và funding bất lợi, chưa phải tiền thật. G2 = b
 - Đã dựng nguồn dữ liệu trực tiếp và kiểm tra khớp với kho nghiên cứu.
 - 75 ngày mới, phần xu hướng: luật cũ +14,5 %, bớt luật (F20) +12,8 %, thêm model +11,1 %. Kém ở cả hai giai đoạn chưa từng thấy, nên không dùng; chỉ giữ một dòng đối chứng (K12SM) trong bảng chấm hằng ngày.
 - Bài học: đẹp trên 2021–2025, kể cả khi không rò rỉ, vẫn chưa đủ. Dữ liệu mới mới là trọng tài.
+
+## 47. Chấm từng luật tay trên 35 coin lạ (25/12, 16:20)
+- F20 (bớt luật chỉnh cỡ) không giúp gì trên coin lạ: bỏ hẳn.
+- Luật có ích rõ nhất: chờ giá vào tốt hơn một chút (0,25 lần dao động 4 giờ). Vào ngay mất 0,27 %/tháng; chờ sâu hơn cũng kém.
+- Chốt lời cố định, dời hoà vốn, độ rộng cắt lỗ: gần như không ảnh hưởng tới lãi. Lãi đến từ dự báo, không phải từ các luật này.
+- Nới lỏng cắt lỗ và bỏ dời hoà vốn: +0,23 %/tháng trên coin lạ nhưng −0,41 % và DD tăng 3,7 điểm ở năm gần nhất của 5 coin lớn. Chưa nhận, chỉ chấm trên giá mới (K12SL).
+- Đổi một luật nhỏ cũng làm một năm của 5 coin lệch ±0,4 %/tháng, nên từ nay ưu tiên chấm trên nhiều coin.
