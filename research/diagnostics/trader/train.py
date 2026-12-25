@@ -26,7 +26,7 @@ def batch(st, src): i = torch.tensor(st)[:, None] + torch.arange(L)[None]; q = [
 
 for hi_a, tag in ((1.0, "t1"), (1.5, "t2")):
     for ai, a in enumerate(A):
-        end = a - 7 * 1440; val = end - 180 * 1440; tr = [windows(0, val - 7 * 1440, 0), windows(0, val - 7 * 1440, 1)]; va = [windows(val, end, 0)[::3], windows(val, end, 1)[::2]]; b0 = S[0] * Rt; m = np.concatenate([(np.arange(x, x + L)) for x in tr[0][::8]]); base = (S[0][m] * Rt[m] - Ct[m] * .1 * S[0][m].abs()).numpy(); mu, var = float(base.mean()), float(base.var()); lam = max(mu / var, .01); print(f"{tag} anchor {ai} windows {len(tr[0])} + {len(tr[1])}, val {len(va[0])} + {len(va[1])}, base mean {mu:.4f} var {var:.3f} lambda {lam:.4f}", flush=True)
+        end = a - 7 * 1440; val = end - 180 * 1440; tr = [windows(0, val - 7 * 1440, 0), windows(0, val - 7 * 1440, 1)]; va = [windows(val, end, 0)[::3], windows(val, end, 1)[::2]]; b0 = S[0] * Rt; m = np.concatenate([(np.arange(x, x + L)) for x in tr[0][::4]]); base = (S[0][m] * Rt[m] - Ct[m] * .1 * S[0][m].abs()).numpy(); mu, var = float(base.mean()), float(base.var()); lam = max(mu / var, .001); print(f"{tag} anchor {ai} windows {len(tr[0])} + {len(tr[1])}, val {len(va[0])} + {len(va[1])}, base mean {mu:.4f} var {var:.3f} lambda {lam:.4f}", flush=True)
         te0, te1 = a, A[ai + 1] if ai + 1 < len(A) else 10 ** 12; P = {}
         for sd in range(SEEDS):
             torch.manual_seed(sd); rng = np.random.default_rng(100 * ai + sd); net = Net(hi_a).to(dev); opt = torch.optim.AdamW(net.parameters(), 1e-3, weight_decay=.05); best = (-1e9, 0, None); log = []
