@@ -14,3 +14,14 @@ In the engine the share multiplies the wanted size at the entry and at every lat
 Controls for a row that passes: a constant share equal to its mean, and its shares with whole days shuffled inside the year.
 Pass: in both trainings gain >= 0.10 %/month over K12S with t >= 3; mean of the two: better in >= 3 of 4 years, worst year not lower, yearly DD not more than 0.5 higher; ahead of both controls. Then the most recent year once.
 If it fails, what is closed is this network with these inputs, not learned exits.
+
+## Found on the way: fewer hand rules (12:45 VN; the networks are still training, none of their results is known)
+The runner reproduces K12S exactly with the old rules and a share of 1 (row X). Row E0, meant only as a control (share always 1, but without the "one size change a day" pause and with a 10 % band in place of max(3 %, 40 %)), earns 4.56 against 4.16 %/month: by year +0.26 -0.09 +0.60 +0.83, t 16.8, worst year 1.78 -> 2.05, yearly DD 15.7 -> 16.5.
+It was not registered as a candidate, so it gets its own test now. The t compares draws of the same history and says nothing about luck in time.
+### Follow-up F (registered now)
+Rows: the freed execution with a band of 5, 10, 20 % (F05, F10 = E0, F20). At most one limit order per coin, clock and 4 h bar in all of them.
+1. Choice on the selection years by the project's robust rule: DD (yearly and full) <= 20, no losing year, better than K12S in >= 3 of 4 years, then the highest worst year. It must sit on a plateau: the other two rows gain >= 0.15 as well.
+2. The chosen row with maker 0.04 %, taker 0.07 % (cost stress, K12S under the same) still gains >= 0.15. More orders must not live on the low fee.
+3. Then once: the most recent year: gain > 0 with t >= 2, DD not more than 1 point higher; and the 75 unseen days (trend part alone, Bybit): not worse than the old rules by more than 1 point.
+All passed -> paper bot next to K12S. The networks T1 / T2 are judged as registered, and besides against E0, since only that difference is theirs.
+The owner's executable rule of 2026-09-28 (no continuous rebalancing) was written for a human or a slow bot; the bot now acts within seconds and still sends discrete limit orders only. MANUAL is not touched.

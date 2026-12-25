@@ -79,7 +79,7 @@ def bybit_minutes(M):
     return out
 
 
-SPLIT = {k: (1., 1.2) for k in ("K12C", "FLOW_20", "FLOW_50", "SEQ", "GBM", "SHUF", "MEAN", "TP", "NEAR", "HOLD", "SEQ2", "SEQH", "PREM1", "PREM2", "DV1", "DV2", *(f"{b}_{q}" for b in ("SEQ", "SEQ2") for q in ("X", "E0", *(f"{u}{v}{w}" for u in ("", "c", "s") for v in "12" for w in "ab"))))} | {"K15S": (1., 1.5), "G2S": (1., 1.7), "G2S2": (1., 1.7)}
+SPLIT = {k: (1., 1.2) for k in ("K12C", "FLOW_20", "FLOW_50", "SEQ", "GBM", "SHUF", "MEAN", "TP", "NEAR", "HOLD", "SEQ2", "SEQH", "PREM1", "PREM2", "DV1", "DV2", *(f"{b}_{q}" for b in ("SEQ", "SEQ2") for q in ("X", "E0", "F05", "F20", "Xs", "E0s", "F05s", "F20s", *(f"{u}{v}{w}" for u in ("", "c", "s") for v in "12" for w in "ab"))))} | {"K15S": (1., 1.5), "G2S": (1., 1.7), "G2S2": (1., 1.7)}
 
 
 def member_books(kind, eu, opens, std, bear, idx):
@@ -122,7 +122,7 @@ def tp_levels(shift):
 
 def shares(code, shift, cols):
     """{(minute of the open, coin): share of the wanted position}"""
-    if code in ("X", "E0"): return None
+    if code[0] in "XEF": return None
     kind, v, w = (code[0] if len(code) == 3 else ""), code[-2], code[-1]; names, m = ["BNBUSDT", "BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT"], {}
     for a in range(5):
         z = np.load(ROOT / f"artifacts/kaggle_trader/out/share_t{v}_{a}.npz"); k = z["clock"] == shift; T, c, p = z["T"][k], z["coin"][k], z["p0" if w == "a" else "p1"][k].astype(float)
@@ -132,10 +132,10 @@ def shares(code, shift, cols):
     return m
 
 
-def shared_engine(eu):
+def shared_engine(eu, stress=False):
     """engine_user.simulate with a share per bar and coin on the wanted trend position, after the signal threshold"""
     import inspect
-    src = inspect.getsource(eu.simulate); a = 'tg = tg * P.get("book_mult", 1.0)'; assert src.count(a) == 1; ns = dict(eu.__dict__); exec(compile(src.replace(a, 'tg = tg * P.get("book_mult", 1.0) * (P["share"](i, a) if "share" in P else 1.0)'), "engine_share", "exec"), ns); return ns["simulate"]
+    src = inspect.getsource(eu.simulate); a = 'tg = tg * P.get("book_mult", 1.0)'; assert src.count(a) == 1; ns = dict(eu.__dict__); ns.update(dict(MAKER=4e-4, TAKER=7e-4) if stress else {}); exec(compile(src.replace(a, 'tg = tg * P.get("book_mult", 1.0) * (P["share"](i, a) if "share" in P else 1.0)'), "engine_share", "exec"), ns); return ns["simulate"]
 
 
 def used_mult(m, used, key): used.append(key in m); return m.get(key, 1.0)
@@ -250,7 +250,7 @@ def run_shift(shift, variants, stage, fits_d1, fits_c2):
         if variant == "TP": tl, tp0 = tp_levels(shift), kw["sleeve_tp"]; kw["sleeve_tp"] = lambda i, a, r, f: tl.get((T_list[i].value // 60_000_000_000, cols[a], r)) or tp0(i, a, r, f)
         kw["risk_mult"] = lambda i, e: 1.0
         if code:
-            sim, sm, pol0, seen = shared_engine(eu), shares(code, shift, cols), trade["policy"], []
+            sim, sm, pol0, seen = shared_engine(eu, code[-1] == "s" and code[0] in "XEF"), shares(code, shift, cols), trade["policy"], []
             def share(i, a):
                 if sm is None: return 1.0
                 v = sm.get((T_list[i].value // 60_000_000_000, cols[a])); seen.append(v is not None); return 1.0 if v is None else v if v >= .1 else 0.0
@@ -260,11 +260,11 @@ def run_shift(shift, variants, stage, fits_d1, fits_c2):
                 if st["pos"] == 0: return "wait" if q == 0 else pol0(i, a, st)
                 if st["sgn"] != st["pos"]: return pol0(i, a, st)
                 if q == 0: return "close" if "close" in st["valid"] else "hold"
-                want, w = abs(st["tg"]), st["w"]; band = .1 * want / q
+                want, w = abs(st["tg"]), st["w"]; band = {"F05": .05, "F20": .2}.get(code[:3], .1) * want / q
                 if want - w > band and "add" in st["valid"]: return {"add": want - w}
                 if w - want > band and "reduce" in st["valid"]: return {"reduce": min(1.0, 1 - want / w)}
                 return "hold"
-            if code != "X": trade["policy"] = pol_net
+            if code[0] != "X": trade["policy"] = pol_net
         kw["sleeve_risk_budget"] = kw.get("sleeve_risk_budget", 0.26) * max(kd, .01)
         kw["sleeve_gross_cap"] = 2.0
 
@@ -296,6 +296,7 @@ def run_shift(shift, variants, stage, fits_d1, fits_c2):
                              n_sized=int(mcnt[y])) for y in range(5)}
         out[tagv] = dict(run=run, wins=years, mult=mult)
         variant == "HOLD" and print("   checkpoints with a forecast", asked[0], "sold", sold[0], flush=True)
+        code and print("   trend orders", sum(e["kind"] in ("book_fill", "book_add", "book_reduce", "book_close", "book_stop", "book_tp") for e in ev), flush=True)
         code and seen and print("   bars with a share from the network", round(float(np.mean(seen)), 3), flush=True)
         cm is not None and print("   forecasts found for", round(float(np.mean(used)), 3), "of the fills", flush=True)
         print(f"{tag} {tagv} eq_end={run['eq'][-1]:.4f} "
