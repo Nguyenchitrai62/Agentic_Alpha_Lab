@@ -5,7 +5,7 @@ import numpy as np, pandas as pd
 from sklearn.ensemble import HistGradientBoostingRegressor
 from sklearn.linear_model import Ridge
 R = Path(__file__).resolve().parents[3]; H = Path(__file__).resolve().parent; S = ("BNBUSDT", "BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT"); Z = np.load(R / "artifacts/kaggle_trader2/data/bars.npz"); names = [str(x) for x in Z["names"]]; A = Z["anchors"]
-g0 = pd.Timestamp("2020-09-01", tz="UTC"); G = pd.date_range(g0, "2025-09-24", freq="1h", inclusive="left"); h0 = int(g0.timestamp()) // 3600; M = pd.DataFrame(index=G); utc = lambda x: pd.to_datetime(x, utc=True).astype("datetime64[ns, UTC]")
+g0 = pd.Timestamp("2020-09-01", tz="UTC"); G = pd.date_range(g0, pd.Timestamp("2025-09-24", tz="UTC"), freq="1h", inclusive="left"); h0 = int(g0.timestamp()) // 3600; M = pd.DataFrame(index=G); utc = lambda x: pd.to_datetime(x, utc=True).astype("datetime64[ns, UTC]")
 def asof(t, v, delay="0min", limit="12h"):  # value known at each hour of G
     d = pd.DataFrame({"t": pd.Series(pd.DatetimeIndex(utc(pd.Series(t))) + pd.Timedelta(delay)), "v": np.asarray(v, float)}).dropna().sort_values("t"); return pd.merge_asof(pd.DataFrame({"t": G}), d, on="t", tolerance=pd.Timedelta(limit)).v.to_numpy()
 D_ = lambda x, k: x - pd.Series(x).shift(k).to_numpy(); mean = lambda x, k: pd.Series(x).rolling(k, min_periods=k // 2).mean().to_numpy(); sd = lambda x, k: pd.Series(x).rolling(k, min_periods=k // 2).std().to_numpy()
@@ -44,7 +44,7 @@ def state(T, coin, own, side):
         if s in FC: j = np.flatnonzero((coin == si) & ok); fc[j] = FC[s][i[j]]
     d = np.c_[x[:, DIRL], fc, own[:, :6]]; h = (T // 60 % 24) / 24 * 2 * np.pi; return np.c_[x, fc, own, np.sin(h), np.cos(h), d * side[:, None], side].astype("float32")
 def fit(kind, X, y, w, Xt):
-    if kind == "GB": m = HistGradientBoostingRegressor(max_depth=4, learning_rate=.03, max_iter=300, min_samples_leaf=1000, l2_regularization=5., random_state=0).fit(X, y, w); return m.predict(Xt), m.predict(X)
+    if kind[:2] == "GB": m = HistGradientBoostingRegressor(max_depth=4, learning_rate=.03, max_iter=300, min_samples_leaf=1000, l2_regularization=5., random_state=1 if kind == "GB2" else 0).fit(X, y, w); return m.predict(Xt), m.predict(X)
     srt = [np.sort(c[np.isfinite(c)][::max(1, len(X) // 5000)]) for c in X.T]; f = lambda Q: np.nan_to_num(np.stack([np.where(np.isfinite(c), np.searchsorted(s, np.nan_to_num(c)) / max(len(s), 1) - .5, 0.) for c, s in zip(Q.T, srt)], 1)); m = Ridge(alpha=len(X) * .02).fit(f(X), y, w); return m.predict(f(Xt)), m.predict(f(X))
 def judge(tag, p, y, T, yr):
     rk = lambda v: pd.Series(v).groupby(yr).rank(pct=True).to_numpy() - .5; u, w = rk(p), rk(y); pr = u * w; e = pd.Series(pr).groupby(T // 1440).sum(); t = e.sum() / np.sqrt((e ** 2).sum()); ic = [round(float(np.corrcoef(u[yr == a], w[yr == a])[0, 1]), 3) for a in range(4)]; e2 = float(np.corrcoef(u[yr < 2], w[yr < 2])[0, 1]); th = [[round(float(y[(yr == a) & (u > lo) & (u <= hi)].mean()), 3) for lo, hi in ((-.51, -.167), (-.167, .167), (.167, .51))] for a in range(4)]
@@ -52,7 +52,7 @@ def judge(tag, p, y, T, yr):
 # A
 coin, clock, T, sig, te, rl, hv = (Z[k] for k in ("coin", "clock", "T", "sig", "teach", "real", "have")); r = np.nan_to_num(Z["ret"]); c = np.r_[0., np.cumsum(r)]; key = coin * 10 + clock; n = len(T); e = np.minimum(np.arange(n) + 6, n); same = np.r_[key, [-1] * 6][np.arange(n) + 5] == key; y = np.where(same & np.isfinite(sig) & (sig > 0), np.clip((c[e] - c[:-1]) / sig / 6 ** .5, -5, 5), np.nan); own = np.c_[Z["dir"][:, 16:22], Z["neu"][:, 16:17]].astype("float32"); mj = coin < 5
 a1 = np.flatnonzero(np.isfinite(te) & (te != 0) & np.isfinite(y) & (T < A[4]) & (mj | (np.arange(n) % 3 == 0))); a2 = np.flatnonzero(hv & (rl != 0) & np.isfinite(y) & (T < A[4])); sA = np.concatenate([np.sign(te[a1]), np.sign(rl[a2])]); ix = np.concatenate([a1, a2]); real = np.r_[np.zeros(len(a1), bool), np.ones(len(a2), bool)]; XA = state(T[ix], coin[ix], own[ix], sA); yA = sA * y[ix]; TA = T[ix]; yrA = np.searchsorted(A, TA, side="right") - 1; print("A rows", len(ix), "of them real", int(real.sum()), XA.shape, flush=True); out = {}
-for kind in ("GB", "RR"):
+for kind in ("GB", "GB2", "RR"):
     p, z = np.full(len(ix), np.nan), np.full(len(ix), np.nan)
     for a in range(4): tr = TA + 1440 < A[a] - 10080; q_ = real & (yrA == a); f, g = fit(kind, XA[tr], yA[tr], np.where(real[tr], 4., 1.), XA[q_]); p[q_] = f; z[q_] = (f - g.mean()) / max(g.std(), 1e-6)
     k = np.isfinite(p); judge(f"A {kind}", p[k], yA[k], TA[k], yrA[k]); out[kind] = z[k]
