@@ -58,3 +58,9 @@ Rows Ma, Mb on 2025-09-24 .. 2026-09-23, forecasts of the model fitted before th
 All forecasts, also those of the selection years, came from models that had not seen their year, so the evidence is four years for it and one against, and the one against is the only one that was not looked at while the model was being designed (the inputs were chosen in the knowledge of about 25 earlier tests on 2021-2025). By the written rule it does not enter the bot.
 What stays: a joint model on all states carries information that the single cut-offs missed (t 3.7, better than 100 % of the placebos in 2021-2025). Whether it is still there can only be told by new data: it is worth a live feed and a score line, not another variant on old data.
 B (dips): fail at the gate, see above.
+
+# New data (registered 2026-12-25 15:40 VN, before any of it was fetched or scored)
+The model is frozen as for a new anchor: fitted on everything that ended 7 days before 2026-09-24, seeds 0 and 1, share = mean of the two trainings' shares; no change of inputs, sizes or cut. Kept in `models/frozen/` (local). `scripts/state_shadow.py` fetches the public sources (Binance archive and API, Deribit, Bitfinex, Coinbase store), runs the same `state.py` code on store + new rows, and writes for every hour and major a share for a long and for a short.
+Parity first: on 2026-08-20 .. 2026-09-20 the live path must give the shares of the research path (median difference < 0.01, 95 % < 0.05).
+Then the 75 days 2026-10-09 .. 12-22 on Bybit candles (`trader/unseen.py`): BOOKM against BOOKF (trend part alone) and K12SM against K12SF and K12S.
+What it can decide: nothing about real money. Better than F20 on the trend part -> two of three unseen looks are mixed, the row stays on the daily score. Worse -> it stays on the daily score as a control only and gets no further work. To enter a paper bot it must lead K12S and K12SF after 13 weeks of daily scores from 2026-12-25.
