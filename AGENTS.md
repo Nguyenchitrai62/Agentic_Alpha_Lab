@@ -22,6 +22,9 @@ modified from this project.
 - CRYPTO ONLY (user rule 2026-12-24): positions are taken in crypto only. No position in stocks, indices, ETFs, metals,
   commodities or forex, including their perps on crypto exchanges, neither as a sleeve nor as a hedge. Their prices and news MAY
   be used as reference data or model inputs for forecasting crypto (same leakage rules: known before the crypto decision).
+- BYBIT (user 2026-12-25): the user trades futures on Bybit; the pipeline is made for Bybit. New candidates are scored on Bybit 1m candles with the bot's
+  real frictions (`research/diagnostics/rawnets/run.py` settings: trend orders from minute 5, dips from minute 16, stop slip 0.5, limits 2 bps beyond).
+  Binance and other data stay as inputs only; do not propose another exchange.
 - Goal (mandatory): >= 5%/month compounded net with drawdown <= 20%, trading only the majors BTC, ETH, SOL, BNB,
   XRP (Binance USD-M perps; account < 10k USDT, so limit orders on majors carry no size slippage).
 - Realistic simulation = the walk-forward replay: pretend "now" is the anchor date, freeze everything, run the

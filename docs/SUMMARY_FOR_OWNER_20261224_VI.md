@@ -292,3 +292,9 @@ Mô phỏng sau phí và funding bất lợi, chưa phải tiền thật. G2 = b
 - 17 thước đo từ mọi nguồn khác trong kho (số hợp đồng đang mở, cỡ lệnh, giao ngay, OKX, sổ lệnh, biến động ngụ ý, vay ký quỹ) được so với phần CRASH đoán sai.
 - Chỉ một thước đo qua vòng sàng: mức biến động ngụ ý của quyền chọn BTC. Huấn luyện hai lần với nó: 4,00 so với 4,08 %/tháng. Loại.
 - Kết luận: kho dữ liệu hiện có không còn gì thêm cho phần bắt đáy. Chỉ còn chờ dữ liệu thanh lý và sổ lệnh đang thu trực tiếp.
+
+## 35. Làm chuyên cho Bybit (25/12, 10:50)
+- Từ nay mọi bản mới đều chấm trên giá Bybit với độ trễ và trượt giá thật của bot. Dữ liệu Binance chỉ dùng làm đầu vào.
+- Trước 9/2024, chạy trên Bybit kém hơn trên giá Binance khoảng 0,4 %/tháng. Nguyên nhân: đôi khi Bybit chỉ thiếu một chút là chạm chốt lời, rồi giá quay đầu.
+- Năm gần nhất, với K12S và G2S, phần kém này chỉ còn 0,0–0,1 %/tháng. Các con số đang báo đều đã là số trên Bybit.
+- Đã thử luật "thoát ngay khi Binance chạm chốt lời mà Bybit chưa": lãi giảm 0,05–0,14 %/tháng. Loại, vì lệnh Bybit thường tự khớp vài phút sau với phí rẻ hơn.

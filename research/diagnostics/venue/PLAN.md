@@ -13,3 +13,7 @@ one venue alone has, the live bot cannot fix it; if it sits in price levels (bas
 | G2S | 5.176 | 4.742 | +0.17 +0.65 +0.87 +0.03 |
 The gap is 0.38-0.43 %/month, all of it before 2024-09. On single fills: 16,468 are filled on both venues (+0.085 sigma on Binance, +0.069 on Bybit), 717 on Binance only, 495 on Bybit only (both about +0.83: the price turned right at the bid). Among the shared fills only 3 % leave differently, and they carry 90 % of the difference: the take-profit is touched on
 Binance and missed by a little on Bybit, then the trade ends in a stop (48 against 22 the other way) or in the time exit.
+
+## Most recent year (2025-09-24 .. 2026-09-23)
+Binance against Bybit candles: K12C 3.89 / 3.65, K12S 3.94 / 3.84 and 3.95 / 3.83 (two trainings), G2S 3.98 / 3.96. The written test for "the exchange matters" holds (>= 0.30 on the selection years, same sign), but the size does not last: +0.03 in 2024-25, +0.02 to +0.12 in the most recent year for the systems with the crash network.
+The two markets now move together to the minute. Trading on Bybit costs next to nothing today; the lower figures quoted since `realalloc` stay the right ones, they already are Bybit figures.
