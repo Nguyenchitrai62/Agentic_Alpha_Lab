@@ -302,3 +302,13 @@ Mô phỏng sau phí và funding bất lợi, chưa phải tiền thật. G2 = b
 ## 36. K12S đã có trên tab Bot (25/12, 10:55)
 - Khung "Bản tốt nhất hiện nay: K12S" gồm: vốn và lệnh đang giữ của bot giấy, mạng CRASH đang tăng/giảm cỡ bao nhiêu lệnh, điểm trên giá mới, và bảng số thực tế trên Bybit của K12S, G2S, G2.
 - Khung tự cập nhật mỗi phút và báo đỏ nếu bot hoặc CRASH ngừng chạy. Chỉ tài khoản có quyền xem tab Bot mới thấy.
+
+## 37. Tăng quy mô để đạt 5 %/tháng? Không được trong giới hạn DD 20 % (25/12, 11:10)
+| Quy mô K12S | Lãi/tháng, 4 năm chọn lựa | DD | Năm tệ nhất |
+|---|---|---|---|
+| ×1,00 (đang chạy) | 4,1 % | 15 % | 1,7 % |
+| ×1,15 | 4,4 % | 18 % | 1,8 % |
+| ×1,30 | 4,7 % | 20,5 % | 1,9 % |
+| ×1,45 | 5,1 % | **23 %** | 2,0 % |
+- Quy mô tăng 45 % chỉ đổi được thêm 25 % lãi nhưng DD tăng 50 %. Phần lãi thêm gần như chỉ đến ở năm 2024.
+- Muốn lãi cao hơn thì G2S (4,65 %, DD 18 %) là cách tốt hơn so với phóng to cả hệ thống.
