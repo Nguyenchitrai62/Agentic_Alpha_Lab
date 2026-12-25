@@ -370,3 +370,7 @@ Mô phỏng sau phí và funding bất lợi, chưa phải tiền thật. G2 = b
 - Chốt lời sớm hơn và cắt lỗ chặt hơn đều làm mất tiền, trên cả 72 coin lạ lẫn 5 coin lớn.
 - Cắt lỗ đang dùng (4 lần dao động) hơi chặt: nới lên 6 tốt hơn ở cả 5 năm. Nhưng trong tài khoản chỉ thêm 0,02–0,10 %/tháng và 75 ngày mới kém 0,5 điểm, nên chưa đổi; chấm tiếp trên giá mới (K12S6).
 - Cảnh báo: thang bắt đáy đơn thuần gần như không có lợi thế trên coin khác. Lợi thế trên 5 coin lớn có thể nhỏ hơn số liệu cũ cho thấy.
+
+## 50. Giảm tỷ trọng bắt đáy? Không nên (25/12, 17:46)
+- Chuyển một phần ba vốn bắt đáy sang xu hướng: lãi 4,16 → 3,96 %/tháng, DD toàn kỳ 15,0 → 20,6 %. Bỏ hẳn bắt đáy: 2,88 %/tháng, DD 23,6 %.
+- Lệnh bắt đáy kiếm tiền vào lúc phần xu hướng đứng yên, nên bỏ bớt làm các đợt sụt vốn sâu hơn. Giữ nguyên tỷ trọng của K12S.

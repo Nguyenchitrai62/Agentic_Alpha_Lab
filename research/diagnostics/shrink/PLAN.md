@@ -6,3 +6,12 @@ The selection years cannot decide this: they are the source of the overestimate.
 1. Selection years: full and yearly DD <= 18, no losing year, %/month not more than 0.5 below K12S (4.16).
 2. Most recent year and 75 unseen days: the sum of the two total returns above K12S's, and neither yearly DD more than 1 point higher.
 Both -> A becomes a paper bot next to K12S (K12S keeps running) and a row on the daily score. Known beforehand: the 75 days favour the trend part, that is where the doubt came from in part, so condition 2 is weaker evidence than it looks; the most recent year alone is reported separately.
+
+## Result (17:46 VN): A fails condition 1, the split stays
+| trend part / dips | %/month | years | yearly DD | full DD |
+|---|---|---|---|---|
+| 1.00 / 1.20 (K12S) | 4.16 | 1.78 2.73 3.68 8.59 | 15.7 | 15.0 |
+| A 1.25 / 0.80 | 3.96 | 1.41 2.74 3.94 7.88 | 17.0 | **20.6** |
+| B 1.50 / 0.40 | 3.60 | 0.98 2.02 4.41 7.12 | 17.9 | 22.9 |
+| C 1.50 / 0.00 | 2.88 | 0.50 1.84 3.83 5.40 | 18.1 | 23.6 |
+A was asked to stay at or below 18 % and does not. The most recent year and the 75 days are not opened for these rows. The dips are worth more to the account than their own profit: they earn at other times than the trend part, and without them the long drawdowns get deeper. Moving their risk to the trend part is no remedy for a doubtful edge; only running the whole system smaller would be, at a proportional loss of return.
