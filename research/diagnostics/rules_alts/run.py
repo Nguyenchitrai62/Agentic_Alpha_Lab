@@ -9,7 +9,7 @@ def coins():
         t = z["T"][z["coin"] == i]
         if s not in MAJ and len(t) and t.min() <= lim("2020-12-20") and t.max() >= lim("2026-09-20"): ok.append(s)
     ok = sorted(ok); return [ok[i:i + 5] for i in range(0, len(ok) - 4, 5)]
-VAR = ("R0", "F20", "BE", "SL6", "TP0", "K0", "GV")
+VAR = ("R0", "F20", "BE", "SL6", "TP0", "K0", "GV", "K50", "K75", "LO")
 def follow(old, band=.2):
     def pol(i, a, st):
         if st["pos"] == 0 or st["sgn"] != st["pos"]: return old(i, a, st)
@@ -23,21 +23,24 @@ def run(g0, g1):
     sys.path.insert(0, str(R / "research/diagnostics/phase_offset_full")); import phase_offset_full as pof
     te = pd.read_parquet(R / "artifacts/trader_teacher.parquet"); te["t"] = pd.to_datetime(te.t, utc=True).astype("datetime64[ns, UTC]"); b = load("BTCUSDT")["open"].resample("4h").first(); bear = b < b.rolling(1200, min_periods=600).mean(); P = H / "runs.pkl"; res = pickle.loads(P.read_bytes()) if P.exists() else {}; G = coins(); print(len(G), "groups of 5", flush=True)
     for gi in range(g0, min(g1 + 1, len(G))):
-        if (gi, 2) in res: continue
+        if (gi, 2) in res and all(v in res[(gi, 2)] for v in VAR): continue
         t0 = time.time(); syms = G[gi]; M = {s: load(s)[["open", "high", "low", "close"]] for s in syms}; M = {s: v[v.index >= U("2020-09-01")] for s, v in M.items()}
         # weights on the standard grid: row t = bar whose close makes the forecast known, used from t + 4 h on
         o4 = pd.DataFrame({s: v["open"].resample("4h").first() for s, v in M.items()}); vol = np.log(o4.shift(-1) / o4).rolling(42, min_periods=30).std() * 2190 ** .5  # up to the close of bar t = open of t + 4 h
-        sg = te[te.sym.isin(syms)].pivot(index="t", columns="sym", values="signal").reindex(columns=syms); W = (sg / vol.reindex(sg.index)).replace([np.inf, -np.inf], np.nan).fillna(0.); gr = W.abs().sum(axis=1); W = W.div(gr.where(gr > 0, 1.), axis=0).mul((W.ne(0).sum(axis=1) / 5).clip(upper=1.), axis=0); W = W.where(W.index.hour == 0).ffill().fillna(0.); lo = bear.reindex(W.index).to_numpy(bool); W[lo] = W[lo].where(W[lo] <= 0, W[lo] * .5)
+        sg = te[te.sym.isin(syms)].pivot(index="t", columns="sym", values="signal").reindex(columns=syms); W = (sg / vol.reindex(sg.index)).replace([np.inf, -np.inf], np.nan).fillna(0.); gr = W.abs().sum(axis=1); W = W.div(gr.where(gr > 0, 1.), axis=0).mul((W.ne(0).sum(axis=1) / 5).clip(upper=1.), axis=0); W[W.index.hour != 0] = np.nan; W = W.ffill().fillna(0.); lo = bear.reindex(W.index).to_numpy(bool); W[lo] = W[lo].where(W[lo] <= 0, W[lo] * .5)
         for sh in (0, 2):
             hist = pof._load(f"h{gi}_{sh}", R / "backend/history_tm.py"); v221 = pof._load(f"v{gi}_{sh}", pof.RD / "v221/v221_grid_hysteresis.py"); eu, v216 = v221.eu, v221.v216; cap = {}; eu.summarize = lambda idx, net, eq, eq_min, g, stats, eq_max=None: cap.update(idx=idx, eq=eq.copy(), mn=eq_min.copy()) or {}
-            eu.v110.START, eu.v110.END = A0, END; grid = pd.date_range(U("2020-10-01") + pd.Timedelta(hours=sh), END, freq="4h"); opens, prep = pof.prep_idx(M, grid, sh, syms); idx, cols = prep["idx"], list(prep["cols"]); bk = W.reindex(idx, method="ffill").fillna(0.)[cols]; out = {}
+            eu.v110.START, eu.v110.END = A0, END; grid = pd.date_range(U("2020-10-01") + pd.Timedelta(hours=sh), END, freq="4h"); opens, prep = pof.prep_idx(M, grid, sh, syms); idx, cols = prep["idx"], list(prep["cols"]); bk = W.reindex(idx, method="ffill").fillna(0.)[cols]; out = res.get((gi, sh), {})
             for v in VAR:
+                if v in out: continue
                 kw, trade = pof.pipe_setup("v321", hist, v221, v216, idx, cols, False); [kw.pop(k, None) for k in ("sleeve_fill_size", "sleeve_tp")]; kw["sleeve"] = False; ev = []
                 if v == "F20": trade = dict(trade, policy=follow(trade["policy"]))
                 if v == "BE": trade = dict(trade, be_k=None)
                 if v == "SL6": kw["m_sl"], kw["m_tp"] = 6., 8.
                 if v == "TP0": kw["m_tp"] = 1e3
                 if v == "K0": trade = dict(trade, k_off=0.)
+                if v in ("K50", "K75"): trade = dict(trade, n_valid=3, k_off={"K50": .5, "K75": .75}[v]); gp = trade["policy"]; kk = trade.pop("k_off"); trade["k_off"] = .25; trade["policy"] = lambda i, a, st, gp=gp, kk=kk: {"open": kk} if st["pos"] == 0 else gp(i, a, st)
+                if v == "LO": trade = dict(trade, be_k=None); kw["m_sl"], kw["m_tp"] = 6., 8.
                 if v == "GV": kw["gov"] = (9., 1.)
                 eu.simulate(bk, opens, prep, trade=trade, win_start=5, stop_slip=.5, fill_through_bps=2., events=ev, **kw); q = pd.Series([e["kind"] for e in ev]).value_counts().to_dict(); out[v] = dict(t=cap["idx"] + 2 * H4, eq=cap["eq"].astype("float64"), mn=cap["mn"].astype("float64"), ev={k: int(x) for k, x in q.items() if k.startswith("book")})
             res[(gi, sh)] = out; del opens, prep; gc.collect()
