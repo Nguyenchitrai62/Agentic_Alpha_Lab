@@ -6,3 +6,17 @@ target 0.5, 1.5, 2, none | stop 2, 6, backstop only | held 4 h or 8 h beyond the
 Judged on the 72 other coins, years from 24 September 2021 .. 2024; the year from 2025-09-24 only confirms.
 A variant beats the rule in use if the paired gain per fill is > 0 with t >= 3 (days as clusters), in all four years, and in the confirming year. It then gets one run in the engine on the majors (selection years, most recent year, 75 days) and must not lose in the latter two.
 Reported besides, no decision: the plain result per depth and year on the 72 coins and on the majors, that is, whether the ladder itself works elsewhere.
+
+## Result on single fills (17:22 VN; 119,446 fills of 2.5 to 5 sigma on 72 coins, 21,824 on the majors)
+| change | 72 coins: gain, t | by year 2021 .. 24 | last year | majors: gain, t | all years there |
+|---|---|---|---|---|---|
+| target 0.5 | -0.054, -2.8 | | -0.084 | -0.071, -4.0 | |
+| target 1.5 / 2 / none | +0.023 / +0.034 / +0.038, t 1.5 / 1.3 / 0.9 | 2021 negative | + | +0.022 / +0.033 / +0.043 | 2021, 22 negative |
+| stop 2 | -0.064, -3.8 | negative in all | -0.048 | -0.075, -4.8 | negative in all |
+| **stop 6** | **+0.051, 3.1** | +0.053 +0.033 +0.056 +0.065 | +0.017 | +0.040, 3.0 | positive in all |
+| **backstop at 8 only** | **+0.067, 3.1** | +0.067 +0.056 +0.064 +0.085 | +0.020 | +0.054, 3.3 | positive in all |
+| held 4 h / 8 h longer | +0.013 / -0.001, t 0.4 / 0.0 | mixed | + | +0.021 / -0.009 | mixed |
+Two PASS. The ladder as it is earns +0.019 (t 0.3) on the 72 coins and +0.100 (t 2.0) on the majors: the edge of the plain ladder is not general, which is a warning of its own.
+## Engine run on the majors (details written 17:30 VN, before the run)
+S6 = close stop at 6 sigma, BO = no close stop, only the 8 sigma exchange stop; both on K12S. The risk budget keeps counting 4 sigma per rung, so the same rungs are taken as today. The stop is still an attached market stop on every rung.
+Asked for: most recent year and 75 unseen days not worse than K12S (as registered), and because a wider stop means larger single losses, yearly DD at most 1 point higher in the selection years and in the most recent year. If both variants meet this, the one with the higher worst year. It then replaces the stop in a paper bot next to K12S; K12S itself keeps running unchanged.

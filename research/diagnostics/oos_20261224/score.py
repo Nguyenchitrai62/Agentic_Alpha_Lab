@@ -130,6 +130,7 @@ def phase(args):
         books = cfg.get("books", books0).reindex(idx, method="ffill").fillna(0.0)[cols] * cfg.get("book", 1.0)
         kw, trade = pof.pipe_setup("v321", hist, v221, v216, idx, cols, False)
         if cfg.get("free"): trade = dict(trade, policy=follow(trade["policy"]))
+        if cfg.get("dip_sl"): kw["m_sleeve_sl"], kw["sleeve_budget_sl"] = cfg["dip_sl"], 4.0  # research/diagnostics/dips_alts
         if cfg.get("loose"): trade = dict(trade, be_k=None); kw["m_sl"], kw["m_tp"] = 6.0, 8.0  # research/diagnostics/rules_alts, LO
         if cfg.get("state"):  # market_state: {(bar open, symbol): (share of a long, share of a short)}
             with_share(eu); tab, bk = cfg["state"], books.to_numpy()
