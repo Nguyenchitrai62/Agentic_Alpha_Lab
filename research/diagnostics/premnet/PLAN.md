@@ -5,3 +5,11 @@ Change against SEQ, one only: two more channels on the same 96 steps, premium cl
 Trained twice: PREM1 (seeds 0-4) against SEQ, PREM2 (seeds 5-9) against SEQ2; K12S settings, realistic execution, 5 paired draws.
 Rule, selection years: mean of the two trainings minus mean of SEQ and SEQ2 >= 0.17 %/month (the spread seen between trainings), each of the two above its partner, the mean gain positive in >= 3 of 4 years, mean worst year not lower, mean yearly DD not higher by more than 0.5. Then the most recent year as a veto (mean gain > 0) and the 75 unseen days with a
 frozen model. A pass needs a live feed of the premium index before the bot can use it. No other row.
+
+## Result: CLOSED
+Data: 4,525 monthly files, 72 alts, 0.1 % missing; 60 random fills rebuilt from values strictly before the fill differ by at most 0.001.
+| row | %/month | 2021 / 22 / 23 / 24 | worst year | yearly / full DD | rank correlation |
+|---|---|---|---|---|---|
+| SEQ / SEQ2 | 4.162 / 3.991, mean 4.077 | 1.72 2.57 3.59 8.56 | 1.72 | 16.0 / 15.2 | 0.16 0.37 0.35 0.35 / 0.13 0.40 0.38 0.35 |
+| PREM1 / PREM2 | 4.135 / 4.033, mean 4.084 | 1.76 2.46 3.74 8.51 | 1.76 | 15.5 / 15.4 | 0.17 0.39 0.36 0.36 / 0.21 0.39 0.31 0.34 |
+Mean gain +0.007 %/month (the rule asked for 0.17); PREM1 is below SEQ. The premium does carry a sign of forced selling (before September 2021 the fills with the lowest premium earned 0.38 sigma, the highest 0.18), but price, range and volume of the same minutes already tell it. The most recent year is not opened. No live feed is built.

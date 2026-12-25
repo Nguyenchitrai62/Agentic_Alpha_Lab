@@ -283,3 +283,7 @@ Mô phỏng sau phí và funding bất lợi, chưa phải tiền thật. G2 = b
 - **Bán khống khi giá vọt mạnh:** các lệnh mạng chọn vẫn lỗ ở 3 trong 4 năm. Giá vọt lên thường đi tiếp, khác hẳn cú sập (người bán bị ép bán rồi sẽ hết hàng để bán).
 - **Bắt đáy nông (2 sigma):** mạng chọn đúng hướng (lệnh được chọn tốt hơn lệnh bị bỏ ở mọi năm), nhưng 2021 và 2022 chỉ hòa vốn, không đạt quy tắc đặt trước.
 - Mỗi mạng được huấn luyện hai lần độc lập và cho cùng kết luận.
+
+## 33. Thêm dấu hiệu "bị ép bán" cho CRASH: không giúp (25/12, 9:15)
+- Dấu hiệu dùng: giá hợp đồng tụt dưới giá giao ngay từng phút trước lệnh khớp, của 77 coin.
+- Dấu hiệu này có thật, nhưng CRASH đã suy ra được nó từ giá và khối lượng. Hai lần huấn luyện độc lập: 4,08 %/tháng, bằng đúng bản hiện tại.
