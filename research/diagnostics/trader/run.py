@@ -79,7 +79,7 @@ def bybit_minutes(M):
     return out
 
 
-SPLIT = {k: (1., 1.2) for k in ("K12C", "FLOW_20", "FLOW_50", "SEQ", "GBM", "SHUF", "MEAN", "TP", "NEAR", "HOLD", "SEQ2", "SEQH", "PREM1", "PREM2", "DV1", "DV2", *(f"{b}_{q}" for b in ("SEQ", "SEQ2") for q in ("X", "E0", "F05", "F20", "Xs", "E0s", "F05s", "F20s", *(f"{u}{v}{w}" for u in ("", "c", "s") for v in "12NHM" for w in "ab"))))} | {"K15S": (1., 1.5), "G2S": (1., 1.7), "G2S2": (1., 1.7)}
+SPLIT = {k: (1., 1.2) for k in ("K12C", "FLOW_20", "FLOW_50", "SEQ", "GBM", "SHUF", "MEAN", "TP", "NEAR", "HOLD", "SEQ2", "SEQH", "PREM1", "PREM2", "DV1", "DV2", *(f"{b}_{q}" for b in ("SEQ", "SEQ2") for q in ("X", "LO", "E0", "F05", "F20", "Xs", "E0s", "F05s", "F20s", *(f"{u}{v}{w}" for u in ("", "c", "s") for v in "12NHM" for w in "ab"))))} | {"K15S": (1., 1.5), "G2S": (1., 1.7), "G2S2": (1., 1.7)}
 
 
 def member_books(kind, eu, opens, std, bear, idx):
@@ -122,7 +122,7 @@ def tp_levels(shift):
 
 def shares(code, shift, cols):
     """{(minute of the open, coin): share of the wanted position}"""
-    if code[0] in "XEF": return None
+    if code[0] in "XEFL": return None
     kind, v, w = (code[0] if len(code) == 3 else ""), code[-2], code[-1]; names, m = ["BNBUSDT", "BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT"], {}
     if v == "M":  # market_state: 1 + half the standardised forecast
         q_ = ROOT / "research/diagnostics/market_state/trend_last.parquet"; d = pd.concat([pd.read_parquet(ROOT / "research/diagnostics/market_state/trend.parquet"), *([pd.read_parquet(q_)] if q_.exists() else [])], ignore_index=True); d["p"] = np.clip(1 + .5 * d["GB" if w == "a" else "GB2"], 0, 1.5); d["yr"] = np.searchsorted([int(pd.Timestamp(x, tz="UTC").timestamp()) // 60 for x in ANCH5], d["T"], side="right") - 1
@@ -273,7 +273,8 @@ def run_shift(shift, variants, stage, fits_d1, fits_c2):
                 if want - w > band and "add" in st["valid"]: return {"add": want - w}
                 if w - want > band and "reduce" in st["valid"]: return {"reduce": min(1.0, 1 - want / w)}
                 return "hold"
-            if code[0] != "X": trade["policy"] = pol_net
+            if code == "LO": trade["be_k"] = None; kw["m_sl"], kw["m_tp"] = 6., 8.  # rules_alts: stop never moved to the entry, stop at 6 daily sigma
+            if code[0] not in "XL": trade["policy"] = pol_net
         kw["sleeve_risk_budget"] = kw.get("sleeve_risk_budget", 0.26) * max(kd, .01)
         kw["sleeve_gross_cap"] = 2.0
 

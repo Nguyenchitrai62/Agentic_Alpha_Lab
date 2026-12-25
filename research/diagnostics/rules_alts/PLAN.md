@@ -27,3 +27,11 @@ What follows: F20 passes -> it enters a paper bot next to K12S although it misse
 No variant passes. **F20 is dropped for good**: the +0.36 / +0.39 on the majors is not a property of the rule. The rules in use stay. The one rule that clearly earns its place is waiting for a better entry price.
 ## Round 2, the last on this sample (registered 16:06 VN, before its run)
 Since a shallower entry costs, a deeper one may pay (v315 used 0.75 sigma, three bars, in MANUAL only): K50 and K75 = entry order 0.5 / 0.75 sigma (4 h) better than the price, resting 3 bars. LO = the two loosenings together (stop never moved to the entry, stop at 6 daily sigma, take-profit unchanged at 8). Same rule for passing; nine variants in all have then been looked at, so t >= 3 stays necessary.
+
+## Round 2: result (16:09 VN)
+| variant | gain | t | years 2021 .. 25 | confirming year | accounts better | yearly DD |
+|---|---|---|---|---|---|---|
+| K50 / K75 deeper entry | -0.09 / -0.07 | -1.2 / -0.6 | | -0.05 / +0.05 | 43 / 43 % | 18.3 / 18.1 |
+| **LO** no break-even, stop at 6 | **+0.23** | **3.7** | 0.00 +0.24 +0.44 +0.47 -0.10 | +0.33 (t 2.3) | 93 % | 18.0 |
+LO fails one condition: better in 3 of 5 years, 4 were asked. It is not adopted from here and the condition is not softened. 0.25 sigma is the right waiting distance: both sides of it cost.
+What happens with LO (written before it is run on the majors): one look at K12S with LO on the selection years, the most recent year and the 75 days, as information only, then a row on the daily score. It may enter a paper bot only if, after 13 weeks from 2026-12-25, it leads K12S there. The selection years are expected to speak against it, since the present stops were picked on them.
