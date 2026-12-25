@@ -183,6 +183,10 @@ def run(start, end, workers=1):  # one clock at a time: two ran out of memory on
     if crash is not None:
         rows["K12S"] = {**C2_ROW["K12C"], "crash": crash}
         rows["G2S"] = {**C2_ROW["C2"], "crash": crash}  # full dip size x1.7 with both networks: 4.65 %/month (mean of two trainings), drawdown 18 %, but -9.2 % in the 75 unseen days
+        e2 = CRASH_DIR / "mult_e2.parquet"  # K12E: mean of both trainings of the crash network, moving cut points; passed every registered condition 2026-12-25
+        if e2.exists():
+            d2 = pd.read_parquet(e2)
+            rows["K12E"] = {**C2_ROW["K12C"], "crash": {(pd.Timestamp(t), s, int(c), int(k)): float(m) for t, s, c, k, m in zip(d2["T"], d2["sym"], d2["clock"], d2["rung"], d2["mult"])}}
         rows["K12SF"] = {**rows["K12S"], "free": True}  # K12S whose trend size follows the forecast at once: +0.36 %/month 2021-2025, +0.39 in the last year, but -2.0 points in the 75 unseen days: score only
         rows["K12SL"] = {**rows["K12S"], "loose": True}  # stop never moved to the entry and 6 instead of 4 daily sigma away: +0.23 %/month on 35 other coins (t 3.7) but only 3 of 5 years: score only
         rows["K12S6"] = {**rows["K12S"], "dip_sl": 6.0}  # dip stop at 6 instead of 4 sigma: better in every year on 72 other coins, +0.10 / +0.02 %/month here, but -0.5 points in the 75 unseen days: score only

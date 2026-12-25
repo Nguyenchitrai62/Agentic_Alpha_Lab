@@ -115,3 +115,23 @@ def test_far_bids_get_the_factor_on_the_order_but_not_in_the_budget(monkeypatch,
         qty[name] = sorted(o.qty for o in want.values() if o.kind == "entry")
     assert len(qty["normal"]) == len(qty["far"]) > len(qty["near"])
     assert qty["far"] == [pytest.approx(1.5 * q) for q in qty["normal"]]
+
+
+def test_k12e_feed_has_its_own_file_and_needs_good_cut_points(tmp_path, monkeypatch):
+    c = tmp_path / "cut.json"
+    assert cs.load_cut(c) is None  # not written yet: no K12E feed, its bot keeps x1
+    for bad in ("{", '{"cut": [0.4, 0.1]}', '{"cut": [NaN, 0.2]}', '{"cut": [0.1]}'):
+        c.write_text(bad)
+        assert cs.load_cut(c) is None
+    c.write_text('{"cut": [0.1, 0.4]}')
+    assert cs.load_cut(c) == (0.1, 0.4)
+    monkeypatch.setattr(cs, "OUT", tmp_path / "one.json")
+    monkeypatch.setattr(cs, "LOG", tmp_path / "one.jsonl")
+    now = pd.Timestamp("2026-12-25 10:20", tz="UTC")
+    key = [("BTCUSDT", 0, pd.Timestamp("2026-12-25 08:00", tz="UTC"), r) for r in range(3)]
+    p = np.array([0.05, 0.2, 0.5])
+    cs.write(now, key, p, (0.0, 0.1), {}, p)
+    cs.write(now, key, p, (0.1, 0.4), {}, p, tmp_path / "two.json", tmp_path / "two.jsonl", "a + b")
+    a, b = (json.loads((tmp_path / f).read_text()) for f in ("one.json", "two.json"))
+    assert [r["mult"] for r in a["rows"]] == [1.0, 1.5, 1.5] and a["model"] == cs.MODEL.name
+    assert [r["mult"] for r in b["rows"]] == [0.5, 1.0, 1.5] and b["model"] == "a + b"

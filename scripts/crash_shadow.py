@@ -24,9 +24,14 @@ import requests
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 MODEL = ROOT / "models/frozen/crash_seq_20261224.pt"
+# K12E (research/diagnostics/ensemble): the mean of MODEL and its second training, cut at the quantiles of its own earlier forecasts
+MODEL2 = ROOT / "models/frozen/crash_seq2_20261225.pt"
+CUT2 = ROOT / "artifacts/research/crash_shadow/cut_e2.json"
+OUT2 = ROOT / "artifacts/research/crash_shadow/crash_live_e2.json"
 CACHE = ROOT / "data/raw/binance_klines_cache"
 OUT = ROOT / "artifacts/research/crash_shadow/crash_live.json"
 LOG = ROOT / "artifacts/research/crash_shadow/changes.jsonl"
+LOG2 = ROOT / "artifacts/research/crash_shadow/changes_e2.jsonl"
 SYMS = ("BNBUSDT", "BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT")
 RUNGS = (2.5, 3.0, 3.5, 4.0, 5.0)
 MIN = pd.Timedelta(minutes=1)
@@ -184,15 +189,25 @@ class Feed:
         return {c: self.hours[(self.hours.index.hour - c) % 4 == 0] for c in range(4)}
 
 
-def write(now, key, p, cut, last, gap):
-    OUT.parent.mkdir(parents=True, exist_ok=True)
+def load_cut(path=CUT2):
+    """(low, high) of K12E as the daily scorer wrote them (newfills.py score); None when missing or odd: then no K12E feed is written and its bot uses x1."""
+    try:
+        lo, hi = (float(x) for x in json.loads(Path(path).read_text(encoding="utf-8"))["cut"])
+        return (lo, hi) if np.isfinite([lo, hi]).all() and lo < hi else None
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+
+
+def write(now, key, p, cut, last, gap, out=None, log_path=None, model=None):
+    OUT_, LOG_ = out or OUT, log_path or LOG
+    OUT_.parent.mkdir(parents=True, exist_ok=True)
     f = factor(p, cut)
     rows = [dict(sym=s, clock=c, T=b.isoformat(), rung=RUNGS[r], mult=float(m), pred=round(float(v), 4), gap=round(float(d), 3))
             for (s, c, b, r), m, v, d in zip(key, f, p, gap)]
-    tmp = OUT.with_suffix(".tmp")
-    tmp.write_text(json.dumps(dict(asof=now.isoformat(), model=MODEL.name, rows=rows)))
-    os.replace(tmp, OUT)
-    with open(LOG, "a", encoding="utf-8") as log:
+    tmp = OUT_.with_suffix(".tmp")
+    tmp.write_text(json.dumps(dict(asof=now.isoformat(), model=model or MODEL.name, rows=rows)))
+    os.replace(tmp, OUT_)
+    with open(LOG_, "a", encoding="utf-8") as log:
         for x in rows:
             k = (x["sym"], x["clock"], x["T"], x["rung"])
             if last.get(k, 1.0) != x["mult"]:
@@ -209,15 +224,22 @@ def main(argv=None):
     a = ap.parse_args(argv)
     torch.set_num_threads(2)
     forecast, cut = load_model()
-    feed, last, errors = Feed(), {}, 0
+    second = load_model(MODEL2)[0] if MODEL2.exists() else None
+    feed, last, last2, errors = Feed(), {}, {}, 0
     while True:
         t0 = pd.Timestamp.now(tz="UTC")
         now = t0.floor("min")
         try:
             feed.update(now)
             q, tab, key = inputs(feed.k1, feed.opens(), now)
-            rows = write(now, key, forecast(q, tab), cut, last, tab[:, 0] + tab[:, 7]) if key else []
+            p = forecast(q, tab) if key else None
+            rows = write(now, key, p, cut, last, tab[:, 0] + tab[:, 7]) if key else []
             errors = 0
+            cut2 = load_cut() if second and key else None
+            if cut2:
+                rows2 = write(now, key, (p + second(q, tab)) / 2, cut2, last2, tab[:, 0] + tab[:, 7], OUT2, LOG2, f"{MODEL.name} + {MODEL2.name}")
+                if a.once or now.minute % 10 == 0:
+                    print(f"{now:%m-%d %H:%M} K12E factors { {m: sum(r['mult'] == m for r in rows2) for m in (0.5, 1.0, 1.5)} }", flush=True)
             if a.once or now.minute % 10 == 0:
                 n = {m: sum(r["mult"] == m for r in rows) for m in (0.5, 1.0, 1.5)}
                 print(f"{now:%m-%d %H:%M} bids {len(rows)} factors {n} in {(pd.Timestamp.now(tz='UTC') - t0).total_seconds():.1f}s", flush=True)
