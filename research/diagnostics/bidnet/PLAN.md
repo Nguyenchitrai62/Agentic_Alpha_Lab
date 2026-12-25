@@ -19,3 +19,7 @@ Amendment, open and before any training (14:00 VN): the owner asked today that n
 Fills of bids renewed every 15 minutes at 1, 1.5, 2 and 3 sigma below the last close, 77 coins, Binance candles 2020-2026; inputs as the crash network (the 4 hours before the fill in 96 steps of the coin and of BTC, 15 summary values, distance among them). One network with three outputs: the result with target 0.5, 1 and 1.5 sigma. Two trainings of three seeds, embargo and anchors as before (`newbids/twin.py`).
 A fill is taken when the best of its three forecasts is above +0.10 sigma, with that target. Gate, majors, selection years, both trainings: chosen fills positive in all four years, t >= 3 over days, >= 100 a year, better than the rest every year, 2021 and 2022 together >= +0.10 sigma.
 Pass -> the portfolio script of `frames` with the 4 h control.
+
+## Result (15:00 VN): the gate fails, narrowly on t
+Chosen fills, training 1 / 2: +0.10 +0.08 +0.07 +0.25 / +0.07 +0.17 +0.09 +0.18 sigma by year, all +0.11 / +0.12, t 2.4 / 2.4 over about 790 days (3 needed), 2021 and 2022 together +0.09 / +0.12 (0.10 needed). Positive in every year in both trainings, about 1,400 fills a year, but too weak to tell from luck; rank correlation 0.08 to 0.29.
+Not adopted. What was tested: this network, 4 depths, 3 targets, one stop, 4 hours of holding.

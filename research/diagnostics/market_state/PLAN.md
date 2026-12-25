@@ -49,3 +49,12 @@ States 4 h late: 35.6 -> 13.3 and 28.8 -> 14.9 points: the same loss, so the tur
 So: no leak found, the forecast is a fast one and loses half its worth in 4 hours. It must be computed at every 4 h open within minutes, as the bot does.
 ### The most recent year (rule written before opening, 15:25 VN)
 Rows Ma, Mb on 2025-09-24 .. 2026-09-23, forecasts of the model fitted before that anchor. Pass: both trainings above F20 (4.23 %/month) with t >= 2 over the draws, and yearly DD at most 1 point above F20's 12.6.
+
+## The most recent year (15:28 VN, opened once): FAILS, not adopted
+| row | %/month | yearly DD | against F20, t |
+|---|---|---|---|
+| K12S / F20 | 3.84 / 4.23 | 12.4 / 12.6 | |
+| M, training 1 / 2 | 3.83 / 3.97 | 14.0 / 13.9 | -0.41, -10.8 / -0.26, -5.3 |
+All forecasts, also those of the selection years, came from models that had not seen their year, so the evidence is four years for it and one against, and the one against is the only one that was not looked at while the model was being designed (the inputs were chosen in the knowledge of about 25 earlier tests on 2021-2025). By the written rule it does not enter the bot.
+What stays: a joint model on all states carries information that the single cut-offs missed (t 3.7, better than 100 % of the placebos in 2021-2025). Whether it is still there can only be told by new data: it is worth a live feed and a score line, not another variant on old data.
+B (dips): fail at the gate, see above.

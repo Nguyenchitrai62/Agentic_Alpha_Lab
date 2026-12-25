@@ -343,3 +343,8 @@ Mô phỏng sau phí và funding bất lợi, chưa phải tiền thật. G2 = b
 - Hướng vẫn mở. Bản sau sẽ học từ dự báo thật cho nhiều coin.
 
 ## 44. Mạng học chung ba khung giờ thay CRASH: không hơn (+0,08 %/tháng). Giữ CRASH.
+
+## 45. Ba model học thay cho luật viết tay (25/12, 15:30). Chưa bản nào được đưa vào bot
+- **Học chung mọi trạng thái thị trường** (quyền chọn, funding, vị thế mở, tâm lý, độ rộng, BTC): 2021–2025 đạt 5,30 và 5,19 %/tháng (F20: 4,52 %), tốt hơn cả 4 năm, không thấy rò rỉ. Nhưng năm gần nhất chỉ 3,83 và 3,97 % (F20: 4,23 %). Trượt điều kiện đã ghi trước.
+- **Mạng tự vào ra lệnh, bản hai:** sửa được năm 2021 nhưng chỉ hơn F20 0,02–0,10 %/tháng.
+- **Mạng tự chọn chỗ đặt lệnh bắt đáy:** có lãi mọi năm nhưng quá mỏng để phân biệt với may rủi.
