@@ -21,7 +21,7 @@ Clocks: majors every start hour; alts hour 0 (120) and hours 0 2 4 6 (480). The 
 Gate per frame, for each of the two trainings, majors, selection years: chosen fills (forecast above +0.10 sigma) positive in all four years, t >= 3 over days, >= 100 a year, better than the rest every year; and, new, the mean of the chosen fills in 2021 and 2022 together >= +0.10 sigma (the weak years are the point).
 Pass -> a portfolio test on Bybit next to and in place of the 4 h ladder, registered separately, with the most recent year closed until then.
 
-## Third and last row, JOINT (registered 2026-12-25 11:50 VN, while f480 and f120 are still training and before any of their results was seen)
+## Third and last row, JOINT (registered 2026-12-25 11:42 VN, while f480 and f120 are still training and before any of their results was seen)
 One network on the fills of all three frames together (120, 240, 480: about 522,000 fills, three times the data), with the bar length log2(B / 240) as a 16th summary value. Same network, embargo, anchors, weights (one coin-hour counts once, across frames too) and two groups of three seeds; 4 passes instead of 8, so that the number of steps grows by half and not threefold.
 Runs on the second Kaggle account, which has one free GPU session (the owner asked for the free account to be used; the owner's own sessions there are not touched).
 Judged per frame by the same gate (majors, selection years, both trainings). For the 240-minute fills also the rank correlation next to the network in use: JOINT replaces it only through a portfolio run of its own, never on single fills.
