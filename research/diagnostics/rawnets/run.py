@@ -79,7 +79,7 @@ def bybit_minutes(M):
     return out
 
 
-SPLIT = {k: (1., 1.2) for k in ("K12C", "FLOW_20", "FLOW_50", "SEQ", "GBM", "SHUF", "MEAN", "TP", "NEAR", "HOLD", "SEQ2", "SEQH")} | {"K15S": (1., 1.5), "G2S": (1., 1.7), "G2S2": (1., 1.7)}
+SPLIT = {k: (1., 1.2) for k in ("K12C", "FLOW_20", "FLOW_50", "SEQ", "GBM", "SHUF", "MEAN", "TP", "NEAR", "HOLD", "SEQ2", "SEQH", "PREM1", "PREM2")} | {"K15S": (1., 1.5), "G2S": (1., 1.7), "G2S2": (1., 1.7)}
 
 
 def member_books(kind, eu, opens, std, bear, idx):
@@ -91,7 +91,7 @@ def crash_mult(kind, shift, cols):
     """{(bar index minute, coin, rung): x0.5 / x1 / x1.5}: cut points from the training rows of each anchor."""
     m, names = {}, ["BNBUSDT", "BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT"]
     for a in range(5):
-        z = dict(np.load(ROOT / {"SEQ2": "artifacts/kaggle_crash/seed2/out", "SEQH": "artifacts/kaggle_crash17/out"}.get(kind, "artifacts/kaggle_crash/out") / f"crash_{a}.npz")); k = z["clock"] == shift; src = "seq" if kind in ("SHUF", "MEAN", "NEAR", "SEQ2", "SEQH") else kind.lower(); p, (lo, hi) = z[src][k], z[src + "_cut"]; w = np.where(p >= hi, 1.5, np.where(p <= lo, .5, 1.))
+        z = dict(np.load(ROOT / {"SEQ2": "artifacts/kaggle_crash/seed2/out", "SEQH": "artifacts/kaggle_crash17/out", "PREM1": "artifacts/kaggle_prem/out1", "PREM2": "artifacts/kaggle_prem/out2"}.get(kind, "artifacts/kaggle_crash/out") / f"crash_{a}.npz")); k = z["clock"] == shift; src = "seq" if kind in ("SHUF", "MEAN", "NEAR", "SEQ2", "SEQH", "PREM1", "PREM2") else kind.lower(); p, (lo, hi) = z[src][k], z[src + "_cut"]; w = np.where(p >= hi, 1.5, np.where(p <= lo, .5, 1.))
         if kind == "NEAR":  # as scripts/crash_shadow.py: bids farther than 2 sigma from the price keep x1
             if a == 0: D = np.load(ROOT / "artifacts/kaggle_crash/data/crash.npz"); mj = (D["coin"] < 5) & (D["clock"] == shift); tb = D["tab"][mj]; G_ = {(int(t), int(c), int(g)): float(v) for t, c, g, v in zip(D["T"][mj], D["coin"][mj], D["rung"][mj], tb[:, 0] + tb[:, 7])}
             w = np.where([G_[(int(t), int(c), int(g))] > 2. for t, c, g in zip(z["T"][k], z["coin"][k], z["rung"][k])], 1., w)
@@ -195,7 +195,7 @@ def run_shift(shift, variants, stage, fits_d1, fits_c2):
         kw, trade = pof.pipe_setup("v321", hist, v221, v216, idx, cols, True)
         bm, kd = SPLIT[variant]; trade["book_mult"] = bm; kw["sleeve_start"] = 16
         O, C, sg = prep["O"], prep["C"], prep["sig4"]
-        base_size = kw["sleeve_fill_size"]; cm = crash_mult("SEQ2" if variant == "G2S2" else "SEQ" if variant in ("K15S", "G2S", "TP", "HOLD") else variant, shift, cols) if variant in ("SEQ", "GBM", "SHUF", "MEAN", "K15S", "G2S", "TP", "NEAR", "HOLD", "SEQ2", "SEQH", "G2S2") else None
+        base_size = kw["sleeve_fill_size"]; cm = crash_mult("SEQ2" if variant == "G2S2" else "SEQ" if variant in ("K15S", "G2S", "TP", "HOLD") else variant, shift, cols) if variant in ("SEQ", "GBM", "SHUF", "MEAN", "K15S", "G2S", "TP", "NEAR", "HOLD", "SEQ2", "SEQH", "G2S2", "PREM1", "PREM2") else None
         if cm is not None: bs0, used = base_size, []; base_size = lambda i, a, r, f: bs0(i, a, r, f) * used_mult(cm, used, (T_list[i].value // 60_000_000_000, cols[a], r))
         msum = [0.0] * 5
         mcnt = [0] * 5
