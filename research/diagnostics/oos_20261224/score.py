@@ -15,6 +15,20 @@ ROWS = {"G2": {}, "BOOK": {"dip": 0.0}, "DIP": {"book": 0.0}, "C2": {"feed": "c2
         "B7C2": {"feed": "b7c2"}, "X13": {"const": 1.3}}
 
 
+def follow(old, band=0.2):
+    """The trend position follows the wanted size: any gap above 20 %, no pause of a day (research/diagnostics/trader, row F20)."""
+    def pol(i, a, st):
+        if st["pos"] == 0 or st["sgn"] != st["pos"]:
+            return old(i, a, st)
+        want, w = abs(st["tg"]), st["w"]
+        if want - w > band * want and "add" in st["valid"]:
+            return {"add": want - w}
+        if w - want > band * want and "reduce" in st["valid"]:
+            return {"reduce": min(1.0, 1 - want / w)}
+        return "hold"
+    return pol
+
+
 def _load(n, p):
     s = importlib.util.spec_from_file_location(n, str(p)); m = importlib.util.module_from_spec(s); s.loader.exec_module(m); return m
 
@@ -101,6 +115,7 @@ def phase(args):
     for name, cfg in rows.items():
         books = cfg.get("books", books0).reindex(idx, method="ffill").fillna(0.0)[cols] * cfg.get("book", 1.0)
         kw, trade = pof.pipe_setup("v321", hist, v221, v216, idx, cols, False)
+        if cfg.get("free"): trade = dict(trade, policy=follow(trade["policy"]))
         kw.pop("sleeve_fill_size", None)
         dip, kd = cfg.get("dip", 1.0), cfg.get("kd", 1.7)
         ag = hooks[0] if cfg.get("agents") else (lambda i, a, r, f: 1.0)

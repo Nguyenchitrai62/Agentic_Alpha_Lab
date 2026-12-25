@@ -34,3 +34,11 @@ The owner's executable rule of 2026-09-28 (no continuous rebalancing) was writte
 | F10 | 4.56 | +0.26 -0.09 +0.60 +0.83 | 2.05 | 16.5 / 15.9 | about 8,500 |
 | **F20** | 4.52 | +0.28 -0.02 +0.43 +0.77 | **2.07** | 16.0 / 15.6 | about 5,450 |
 A plateau; F20 is chosen (highest worst year). At double maker and 0.07 % taker fees F20 still gains +0.37 (t 13; 4.09 against 3.72). Steps 1 and 2 PASS.
+
+### F, step 3 (opened once, 13:03 VN): the most recent year passes, the 75 unseen days do not
+| | old rules | F20 | |
+|---|---|---|---|
+| most recent year, K12S | 3.84 %/month, DD 12.4 | **4.23**, 12.6 | +0.39, t 4.9: pass |
+| 75 unseen days, trend part alone | +14.52 %, DD 5.8 | +12.78 %, DD 6.1 | -1.74 points, 1 allowed: **FAIL** |
+| 75 unseen days, K12S / G2S | -2.94 / -9.21 % | -4.91 / -10.84 % | |
+Not adopted, no paper bot, K12S stays as it is. The evidence is five years for it and eleven weeks against it; only new data can decide, so `scripts/prospective_g2.py` scores it as K12SF next to K12S. No further variant of these rules is to be tried on the old data.

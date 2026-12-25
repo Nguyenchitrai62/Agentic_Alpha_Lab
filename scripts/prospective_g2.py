@@ -166,6 +166,7 @@ def run(start, end, workers=1):  # one clock at a time: two ran out of memory on
     if crash is not None:
         rows["K12S"] = {**C2_ROW["K12C"], "crash": crash}
         rows["G2S"] = {**C2_ROW["C2"], "crash": crash}  # full dip size x1.7 with both networks: 4.65 %/month (mean of two trainings), drawdown 18 %, but -9.2 % in the 75 unseen days
+        rows["K12SF"] = {**rows["K12S"], "free": True}  # K12S whose trend size follows the forecast at once: +0.36 %/month 2021-2025, +0.39 in the last year, but -2.0 points in the 75 unseen days: score only
     with ProcessPoolExecutor(workers) as ex:
         ph = dict(ex.map(_phase, [(k, start, end, w, {"c2": f or {}}, rows) for k in range(4)]))
     days = (end - start) / pd.Timedelta(days=1)

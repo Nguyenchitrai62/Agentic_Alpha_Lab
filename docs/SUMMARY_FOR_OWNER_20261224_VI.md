@@ -328,3 +328,11 @@ Mô phỏng sau phí và funding bất lợi, chưa phải tiền thật. G2 = b
 ## 40. Bắt đáy khung 2 giờ và 8 giờ (25/12, 12:30)
 - Khung 2 giờ: loại, lợi thế quá nhỏ.
 - Khung 8 giờ: từng lệnh rất tốt (có lãi cả 4 năm), nhưng ghép vào K12S thì thêm 0,40 %/tháng mà DD tăng từ 15 lên 19 %. Chỉ thêm lệnh khung 4 giờ còn được 0,56 %. Loại.
+
+## 41. Bớt luật viết tay ở phần xu hướng (25/12, 13:15)
+- Phát hiện: để cỡ lệnh bám sát dự báo của model, thay vì "mỗi ngày chỉnh một lần, lệch 40 % mới chỉnh", thì 2021–2025 tăng 0,36 %/tháng, năm gần nhất tăng 3,84 → 4,23 %/tháng, kể cả khi phí gấp đôi cũng vẫn hơn.
+- Nhưng 75 ngày mới phần xu hướng kém 1,7 điểm, quá mức 1 điểm đã đặt trước. Chưa đưa vào K12S; được chấm trên giá mới bên cạnh K12S (tên K12SF).
+
+## 42. Rà lại các hướng từng bị loại (25/12, 13:00)
+- 274 mục đã đóng, chỉ khoảng 28 mục từng dùng model học. Năm hướng được mở lại, xếp theo ưu tiên trong `docs/REOPENED_DIRECTIONS.md`.
+- Hướng số 1 đang chạy: mạng tự học cách vào, giữ, giảm và thoát lệnh xu hướng, học từ 77 coin.
