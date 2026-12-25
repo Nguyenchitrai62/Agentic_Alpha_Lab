@@ -278,3 +278,8 @@ Mô phỏng sau phí và funding bất lợi, chưa phải tiền thật. G2 = b
 - Lãi/tháng của K12S (điều kiện thực tế, chưa có carry): 4 năm chọn lựa 4,16 % với bản đang dùng, trung bình 4,10 % với 5 bản mới (3,9–4,3). Năm gần nhất 3,84 % so với 3,89 % (3,8–4,1). Không bản nào có năm lỗ, DD cao nhất 17 %.
 - Lấy trung bình dự báo của 5 bản: 3,99 %, không tốt hơn. Loại.
 - Kỳ vọng trung thực của K12S sau khi trừ mọi phần may mắn khi huấn luyện: khoảng 4,0 %/tháng ở 4 năm chọn lựa, 3,9 % ở năm gần nhất.
+
+## 32. Hai loại lệnh mới do mạng chọn: cả hai bị loại (25/12, 7:35)
+- **Bán khống khi giá vọt mạnh:** các lệnh mạng chọn vẫn lỗ ở 3 trong 4 năm. Giá vọt lên thường đi tiếp, khác hẳn cú sập (người bán bị ép bán rồi sẽ hết hàng để bán).
+- **Bắt đáy nông (2 sigma):** mạng chọn đúng hướng (lệnh được chọn tốt hơn lệnh bị bỏ ở mọi năm), nhưng 2021 và 2022 chỉ hòa vốn, không đạt quy tắc đặt trước.
+- Mỗi mạng được huấn luyện hai lần độc lập và cho cùng kết luận.
