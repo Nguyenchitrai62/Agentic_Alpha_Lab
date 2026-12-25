@@ -63,3 +63,12 @@ Equal risk: generation 1 earned more per unit of risk in 2023-24 and less in the
 Rows: N = shares 0 to 1.5 with that constant; H = half way between N and 1 (shrunk). Engine as F20 (20 % band), so the network is compared with K12S and, for its own merit, with F20.
 Pass, both trainings: gain over F20 >= 0.10 %/month, t >= 3; mean of the two better in >= 3 of 4 years, worst year not lower, yearly DD not more than 0.5 higher than F20; ahead of a constant share and of day-shuffled shares. Then the most recent year once, then the 75 unseen days need live inputs first.
 If the teacher signal itself has no edge on the coins (mean result per bar <= 0 before the first anchor or over 2021-2025), the network is not trained.
+
+## Generation 2: result (14:30 VN), FAILS its gate, most recent year not opened
+Teacher: signal x next return per bar +0.026 sigma on the majors before the first anchor, +0.002 +0.003 +0.026 +0.017 in 2021 .. 2024.
+| row (selection years) | %/month | against K12S (4.16) | against F20 (4.52), t | by year against F20 | worst year | yearly DD |
+|---|---|---|---|---|---|---|
+| N, training 1 / 2 | 4.57 / 4.54 | +0.41 / +0.38 | +0.05, 1.1 / +0.02, 0.9 | 0.00 +0.02 +0.39 -0.23 / +0.22 +0.46 -0.29 -0.34 | 2.07 / 2.28 | 17.2 / 15.9 |
+| H, training 1 / 2 | 4.62 / 4.55 | +0.46 / +0.39 | +0.10, 5.2 / +0.03, 1.0 | -0.05 +0.02 +0.41 0.00 / +0.05 +0.21 -0.06 -0.09 | 2.02 / 2.12 | 16.6 / 15.9 |
+The real teacher removes the damage of generation 1 (2021: -0.8 -> +0.3 / +0.5 against K12S), but what is left is the freed execution. The network itself is worth nothing that two trainings agree on (their shares correlate 0.5 to 0.9 and gain in different years).
+Closed: a network that reads the coin's own prices, volumes and taker shares. Not tested: the same with the state of the market (options, funding, open interest, positioning), see `market_state`.
