@@ -461,7 +461,7 @@
       await loadEvidence();
       if (pipeOf(planPipe())?.product !== product()) await ensureProductPipe();
       await loadPlans();
-      renderProduct(); renderGoals(); renderBoard(); renderCards(); renderProductPanels(); renderForecast(); renderCarry(); updateTitle(); renderFreshBanners();
+      renderProduct(); renderGoals(); renderBoard(); renderCards(); renderProductPanels(); renderForecast(); renderCandidate(); renderCarry(); updateTitle(); renderFreshBanners();
     } catch (e) { state.live.planFetchFailed = true; renderFreshBanners(); toast(e.message); }
   }
 
@@ -611,6 +611,24 @@
         <tr><td colspan="2" class="muted">Tỷ lệ trúng khi chạy thật</td>${H.map(([h]) => `<td>${live(h)}</td>`).join("")}</tr></tbody></table></div>
         <p class="fine">Khoảng này được dựng để chứa giá thật khoảng 80% số lần; cứ 5 lần thì khoảng 1 lần giá ra ngoài. Đây không phải dự báo tăng hay giảm: thử trên 3 năm, xác suất tăng/giảm của mô hình không hơn tỷ lệ nền nên không hiển thị.</p>`;
     } catch (e) { body.innerHTML = `<p class="muted">Không tải được khoảng giá dự báo: ${esc(e.message)}</p>`; }
+  }
+  // ---- bản bot tốt nhất hiện nay (K12S): số thực tế trên Bybit + bot giấy đang chạy (chỉ đọc)
+  async function renderCandidate() {
+    const panel = $("candPanel"), body = $("candBody"); if (!panel || !body) return;
+    panel.hidden = product() !== "bot"; if (panel.hidden) return;
+    const n = (x, d = 1) => x == null || !isFinite(x) ? "—" : Number(x).toFixed(d).replace(".", ",");
+    const pc = (x, d = 1) => x == null || !isFinite(x) ? "—" : `<span class="${x >= 0 ? "up" : "down"}">${x >= 0 ? "+" : "−"}${n(Math.abs(x), d)}%</span>`;
+    try {
+      const v = await api("/api/candidate"), p = v.paper, c = v.crash, s = v.score;
+      const best = v.figures.map((r, i) => `<tr${i ? "" : ' class="on"'}><td><b>${esc(r.name)}</b><div class="muted small">${esc(r.note)}</div></td>${r.years.map((y) => `<td>${n(y)}%</td>`).join("")}<td><b>${n(r.five)}%</b></td><td class="${r.dd > 20 ? "down" : ""}">${n(r.dd, 0)}%</td><td>${pc(r.new75)}</td></tr>`).join("");
+      const table = `<div class="table-wrap" tabindex="0"><table class="tbl compact"><thead><tr><th>Lãi/tháng, từ tháng 9</th>${v.years.map((y) => `<th>${esc(y)}</th>`).join("")}<th>5 năm</th><th>DD</th><th>75 ngày mới</th></tr></thead><tbody>${best}</tbody></table></div>`;
+      const pos = p?.positions?.length ? p.positions.map((q) => `<li>${q.side === "short" ? "BÁN" : "MUA"} ${esc(coin(q.symbol))} ${esc(q.qty)} tại ${fmtPx(q.entry)} (${q.kind === "dip" ? "bắt đáy" : "xu hướng"}): <b class="${(q.pnl ?? 0) >= 0 ? "up" : "down"}">${q.pnl == null ? "—" : `${q.pnl >= 0 ? "+" : "−"}${n(Math.abs(q.pnl), 2)} USDT`}</b></li>`).join("") : "<li>Chưa giữ lệnh nào.</li>";
+      const paper = p ? `<p>Bot giấy: vốn <b>${Math.round(p.equity).toLocaleString("en-US")}</b> USDT (<b class="${p.pnl >= 0 ? "up" : "down"}">${p.pnl >= 0 ? "+" : "−"}${n(Math.abs(p.pnl), 2)}</b> so với ${Math.round(p.start).toLocaleString("en-US")} ban đầu), ${p.resting_orders} lệnh đang chờ.${p.stale ? ' <b class="down">Bot đã ngừng cập nhật.</b>' : ""}</p><ul>${pos}</ul>` : '<p class="muted">Chưa có dữ liệu bot giấy.</p>';
+      const crash = !c ? '<p class="muted">Chưa có dữ liệu mạng CRASH.</p>' : c.stale ? '<p class="down">Mạng CRASH đã ngừng cập nhật: bot đang dùng cỡ lệnh bình thường.</p>'
+        : `<p>Mạng CRASH lúc ${esc(dt(Date.parse(c.asof)))}: <b>${c.raised}</b> lệnh bắt đáy tăng cỡ ×1,5 · <b>${c.normal}</b> bình thường · <b>${c.half}</b> giảm còn nửa.</p>`;
+      const live = s?.rows?.K12S ? `<p>Chấm trên giá mới từ 24/12/2026 (${n(s.days, 0)} ngày): K12S ${pc(s.rows.K12S.total_pct, 2)}${s.rows.G2S ? ` · G2S ${pc(s.rows.G2S.total_pct, 2)}` : ""}${s.rows.G2 ? ` · G2 ${pc(s.rows.G2.total_pct, 2)}` : ""}. Cần ít nhất 13 tuần mới có ý nghĩa.</p>` : "";
+      body.innerHTML = `<p><b class="down">Chưa nên dùng tiền thật.</b> Mục tiêu 5%/tháng chưa đạt.</p>${paper}${crash}${live}${table}<p class="fine">Số thực tế: giá Bybit, độ trễ của bot, cắt lỗ trượt giá, đã trừ phí; đã cộng carry quý, riêng cột 75 ngày mới (09/10 – 22/12/2026) chưa cộng. Thấp hơn số mô phỏng lý tưởng trên các thẻ.</p>`;
+    } catch (e) { body.innerHTML = `<p class="muted">Không tải được: ${esc(e.message)}</p>`; }
   }
   // ---- carry quý (paper): sổ cash-and-carry (chỉ đọc)
   async function renderCarry() {
@@ -1640,6 +1658,7 @@
     renderFreshBanners();
   }
   setInterval(() => { if (!document.hidden) refreshPlan(); }, PLAN_POLL_MS);
+  setInterval(() => { if (!document.hidden && state.view === "bot" && state.user) renderCandidate(); }, 60000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshPlan(); });
   setInterval(() => { if (state.user && state.user.role !== "pending" && !document.hidden) renderFreshBanners(); }, 60000);
   setInterval(async () => {

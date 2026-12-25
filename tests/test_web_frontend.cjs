@@ -6,7 +6,7 @@ const vm = require('node:vm');
 
 const source = fs.readFileSync(path.join(__dirname, '../frontend/app.js'), 'utf8').replace(
   '  boot();',
-  '  window.testing = { state, api, refreshSession, logout, onCredential, syncAccountAccess, visiblePipes, planPipe, setPlanPipe, srcPipe, refreshPlan, histBoth, loadPerf, loadPlans, loadEvidence, renderEvidence, loadPipelineSettings, loadUsers, route, location, $, product, renderGoals, renderProductPanels, loadTodo, renderCards, renderBoard, renderPlan, PIPES };');
+  '  window.testing = { state, api, refreshSession, logout, onCredential, syncAccountAccess, visiblePipes, planPipe, setPlanPipe, srcPipe, refreshPlan, histBoth, loadPerf, loadPlans, loadEvidence, renderEvidence, loadPipelineSettings, loadUsers, route, location, $, product, renderGoals, renderProductPanels, loadTodo, renderCards, renderBoard, renderPlan, renderCandidate, PIPES };');
 const user = { email: 'viewer@example.com', role: 'viewer', allowed_pipelines: ['v342', 'v362', 'v315'] };
 const expired = { access_token: 'old', expires_at: 1, user };
 const fresh = { access_token: 'new', expires_at: Date.now() / 1000 + 900, user };
@@ -631,4 +631,20 @@ test('Manual dip bids: entry 1-2 in one row with the plan levels; sizes are cut 
   ui.state.live.plan = plan(2.6, { filled: true }); ui.renderCards();  // a fill does not change the size of the bids still resting
   list = ui.$('tkList').innerHTML;
   assert.ok(list.includes('đã giảm còn 50%') && list.includes('LIMIT 90.00 qty 7.2 ') && ui.$('tkHold').innerHTML.includes('Entry 1: nếu trên sàn còn vị thế này'));
+});
+
+test('Bot tab shows the K12S candidate with realistic Bybit figures and warns when a feed stops; the Manual tab never asks for it', async () => {
+  const view = { years: ['2021', '2022', '2023', '2024', '2025'], figures: [{ name: 'K12S', note: '<n>', years: [1.9, 2.6, 4.1, 8.8, 3.9], five: 4.2, dd: 15, new75: -2.9 }],
+    paper: { start: 5000, equity: 4999.2, pnl: -0.8, resting_orders: 69, stale: false, positions: [{ symbol: 'ETHUSDT', kind: 'trend', side: 'short', qty: 0.06, entry: 1551.45, pnl: -0.8 }] },
+    crash: { asof: '2026-12-25T03:50:00+00:00', half: 3, normal: 31, raised: 66, stale: false }, score: { days: 1, rows: { K12S: { total_pct: -0.01 } } } };
+  const calls = [];
+  const ui = app(async (url) => { calls.push(String(url)); return response(200, view); }, storage(fresh));
+  ui.state.view = 'todo'; await ui.renderCandidate();
+  assert.equal(ui.$('candPanel').hidden, true); assert.equal(calls.length, 0);
+  ui.state.view = 'bot'; await ui.renderCandidate();
+  let h = ui.$('candBody').innerHTML;
+  for (const x of ['Chưa nên dùng tiền thật', '4,2%', '15%', '−2,9%', 'BÁN ETH 0.06 tại 1,551.5', '−0,80 USDT', '<b>66</b>', '69 lệnh đang chờ', '13 tuần', '&lt;n&gt;']) assert.ok(h.includes(x), x);
+  view.crash.stale = true; view.paper.stale = true; await ui.renderCandidate();
+  h = ui.$('candBody').innerHTML;
+  assert.ok(h.includes('Mạng CRASH đã ngừng cập nhật') && h.includes('Bot đã ngừng cập nhật'));
 });

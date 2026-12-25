@@ -298,3 +298,7 @@ Mô phỏng sau phí và funding bất lợi, chưa phải tiền thật. G2 = b
 - Trước 9/2024, chạy trên Bybit kém hơn trên giá Binance khoảng 0,4 %/tháng. Nguyên nhân: đôi khi Bybit chỉ thiếu một chút là chạm chốt lời, rồi giá quay đầu.
 - Năm gần nhất, với K12S và G2S, phần kém này chỉ còn 0,0–0,1 %/tháng. Các con số đang báo đều đã là số trên Bybit.
 - Đã thử luật "thoát ngay khi Binance chạm chốt lời mà Bybit chưa": lãi giảm 0,05–0,14 %/tháng. Loại, vì lệnh Bybit thường tự khớp vài phút sau với phí rẻ hơn.
+
+## 36. K12S đã có trên tab Bot (25/12, 10:55)
+- Khung "Bản tốt nhất hiện nay: K12S" gồm: vốn và lệnh đang giữ của bot giấy, mạng CRASH đang tăng/giảm cỡ bao nhiêu lệnh, điểm trên giá mới, và bảng số thực tế trên Bybit của K12S, G2S, G2.
+- Khung tự cập nhật mỗi phút và báo đỏ nếu bot hoặc CRASH ngừng chạy. Chỉ tài khoản có quyền xem tab Bot mới thấy.

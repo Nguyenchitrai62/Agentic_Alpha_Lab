@@ -13,7 +13,7 @@
   <script src="config.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js" defer></script>
   <script src="https://accounts.google.com/gsi/client" async defer></script>
-  <script src="app.js?v=20261224-bot5" defer></script>
+  <script src="app.js?v=20261225-k12s" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -94,6 +94,9 @@
         <p class="sr-only" id="pipeSelectedNote" role="status" aria-live="polite"></p>
       </div></details>
       <div class="note-bar" id="botNote" hidden></div>
+      <details class="more" id="candPanel" hidden open><summary>Bản tốt nhất hiện nay: K12S (bot giấy trên Bybit)</summary><div class="more-body">
+        <div id="candBody"><p class="muted">Đang tải…</p></div>
+      </div></details>
       <details class="more" id="moreCoins"><summary><span id="coinsTitle">Chi tiết từng coin</span></summary><div class="more-body">
         <div class="sec-head"><p class="muted" id="boardMeta"></p><span class="live-dot" id="wsState2">● realtime</span></div>
         <div class="coin-grid" id="todoCards"></div>

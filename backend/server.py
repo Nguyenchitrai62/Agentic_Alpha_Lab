@@ -20,7 +20,7 @@ from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse, ORJSONResponse, Response
 import orjson
 
-from . import auth, carry_view, catalog, db, pipeline, price_forecast
+from . import auth, candidate_view, carry_view, catalog, db, pipeline, price_forecast
 from .config import ROOT, SETTINGS, log
 from .security import BodyLimitMiddleware
 
@@ -300,6 +300,15 @@ def carry(request: Request, user: dict = Depends(auth.require_viewer)):
     """Frozen cash-and-carry paper ledger (scripts/carry_paper.py): rule params + sha, open pairs, settled pairs and
     realised P&L, last ledger run time and a stale flag (> 2 h). Read-only; the ledger file is never written here."""
     return cached(request, "carry", 60, lambda: carry_view.get_carry_view())
+
+
+@app.get("/api/candidate")
+def candidate(request: Request, user: dict = Depends(auth.require_viewer)):
+    """Leading BOT candidate K12S: realistic Bybit figures, its paper account and the crash network's current size factors. BOT grant only
+    (its trend positions are the deployed bot's signals)."""
+    if not catalog.bot_access(user):
+        raise HTTPException(403, "The Bot tab requires an admin access grant.")
+    return cached(request, "candidate", 15, candidate_view.get_candidate_view)
 
 
 @app.get("/api/forecast")
