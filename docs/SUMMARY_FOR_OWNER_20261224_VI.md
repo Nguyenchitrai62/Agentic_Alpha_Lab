@@ -317,3 +317,13 @@ Mô phỏng sau phí và funding bất lợi, chưa phải tiền thật. G2 = b
 - Ý tưởng: mua coin đang mạnh lên, bán coin đang yếu đi. Gắn vào K12S ở cỡ nhỏ, 4 năm chọn lựa tăng 0,34 %/tháng, cả 4 năm đều tốt hơn, DD còn giảm.
 - Nhưng ở năm gần nhất, chưa ai từng xem, nguồn này lỗ 1,7 %/tháng; 75 ngày mới lỗ 1,4 %/tháng. Loại hẳn.
 - Bài học: 4 năm đẹp trên chính dữ liệu đã sinh ra ý tưởng thì không chứng minh được gì.
+
+## 39. Thoát lệnh sớm khi thị trường quay ngược (ý của chủ tài khoản, 25/12, 12:30)
+- Đúng: 85 % lệnh xu hướng, và 90 % lệnh vào mù, có lúc lãi trước khi đóng.
+- Nhưng vào mù rồi chốt lời nhỏ vẫn lỗ: thắng 86 % số lệnh mà trung bình vẫn âm, vì vài lệnh lỗ lớn ăn hết các khoản lãi nhỏ.
+- Khi thị trường quay ngược với lệnh đang giữ, giữ tiếp trung bình vẫn có lãi. Luật thoát sớm (có nghỉ 1 ngày để tránh vào ra liên tục) làm lãi giảm 0,28 %/tháng, nặng nhất ở 2021 và 2022.
+- Hai luật thoát khi dự báo yếu đi: không khác biệt.
+
+## 40. Bắt đáy khung 2 giờ và 8 giờ (25/12, 12:30)
+- Khung 2 giờ: loại, lợi thế quá nhỏ.
+- Khung 8 giờ: từng lệnh rất tốt (có lãi cả 4 năm), nhưng ghép vào K12S thì thêm 0,40 %/tháng mà DD tăng từ 15 lên 19 %. Chỉ thêm lệnh khung 4 giờ còn được 0,56 %. Loại.

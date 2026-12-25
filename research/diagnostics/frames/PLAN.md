@@ -41,3 +41,11 @@ Added hour by hour to K12S on the whole account (as `pairadd`, losses marked on 
 Control C50 / C100: the 4 h ladder with its own network, same machinery and unit: more of what we have. An 8 h sleeve that does no better than that is only more risk.
 Pass (mean of the two trainings and the same sign in both): gain >= 0.25 %/month, better in >= 3 of 4 years, worst year higher, yearly DD at most 1 point higher, full DD <= 18, and a gain larger than the control's at the same size with a DD not higher. Of two passing rows the one with the higher worst year.
 Then, once: the most recent year: S8 alone > 0, gain > 0, DD not more than 1 point higher.
+
+## Portfolio test: FAILS, the 8 h sleeve is closed as an addition
+| row (mean of the two trainings) | %/month | gain | years | yearly DD |
+|---|---|---|---|---|
+| K12S (this script's metric) | 4.25 | | 1.72 2.66 4.24 8.51 | 15.1 |
+| A50 / A100, 8 h | 4.65 / 5.03 | +0.40 / +0.78 | A50: 1.74 2.94 4.69 9.39 | 19.0 / 23.3 |
+| C50 / C100, 4 h control | 4.81 / 5.35 | +0.56 / +1.09 | C50: 1.81 2.96 4.95 9.69 | 18.4 / 22.2 |
+The drawdown rises by 3.9 points at half size (1 allowed) and the control earns more at a lower one. The frame's better base rate per fill does not survive the portfolio: its 8 clocks buy the same crashes, held twice as long (alone 0.05 0.54 0.89 1.61 %/month at full unit). The most recent year is not opened. JOINT is still training; its gates stay as registered.
