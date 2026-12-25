@@ -12,3 +12,4 @@ rises by 1.7 points (15.1 -> 16.8) where 1 was allowed.
 
 ## Second attempt, quarter size (written before its run; the clean periods are still unopened)
 Same row with W = 0.25 (0.025 of the equity per leg, at most 0.5 gross), every threshold of steps 1 and 2 unchanged. The size is chosen after seeing step 1 and is therefore no evidence; the evidence is step 2, which does not depend on the size for its main condition (B1 alone above zero in both clean periods). If this fails too, the direction is closed.
+Step 1 at quarter size: PASS. K12S 4.35 -> 4.69 and 4.16 -> 4.50 %/month; years 1.72 2.66 4.24 8.51 -> 1.82 3.03 4.41 9.27; yearly DD 14.8 -> 14.6 and 15.4 -> 15.1. (Written before step 2 was opened.)
