@@ -49,3 +49,11 @@ Then, once: the most recent year: S8 alone > 0, gain > 0, DD not more than 1 poi
 | A50 / A100, 8 h | 4.65 / 5.03 | +0.40 / +0.78 | A50: 1.74 2.94 4.69 9.39 | 19.0 / 23.3 |
 | C50 / C100, 4 h control | 4.81 / 5.35 | +0.56 / +1.09 | C50: 1.81 2.96 4.95 9.69 | 18.4 / 22.2 |
 The drawdown rises by 3.9 points at half size (1 allowed) and the control earns more at a lower one. The frame's better base rate per fill does not survive the portfolio: its 8 clocks buy the same crashes, held twice as long (alone 0.05 0.54 0.89 1.61 %/month at full unit). The most recent year is not opened. JOINT is still training; its gates stay as registered.
+
+## JOINT on single fills (13:22 VN)
+Gates: 480 PASS / PASS (+0.25 / +0.23 sigma, t 4.1 / 3.7), 240 fail (t 2.8 / 2.4), 120 fail (t 2.3 / 2.1). As an extra 8 h sleeve it is no better than f480 (+0.26 / +0.27), whose portfolio failed: no second portfolio run for that.
+Rank correlation on the 4 h fills, network in use (two trainings) -> JOINT (two trainings): 2021 0.16 0.13 -> 0.23 0.20; 2022 0.37 0.40 -> 0.37 0.38; 2023 0.35 0.38 -> 0.37 0.36; 2024 0.35 0.35 -> 0.41 0.37.
+## JOINT in place of the crash network (registered 13:22 VN, before any run)
+Sizes x0.5 / x1 / x1.5 as today. The network in use takes its cut points from its training forecasts, JOINT did not store them. So: cut points = 20 % and 80 % quantile of the same network's forecasts for 4 h fills of this anchor before the bar (at least 300; until then the size stays x1). No outcome enters.
+Rows on K12S's frame (Bybit, 5 paired draws, selection years): J1 J2 = the two JOINT trainings; Q1 Q2 = the two networks in use with these same cut points (control for the cutting rule).
+Pass: mean(J1, J2) - mean(SEQ, SEQ2) >= 0.17 %/month (the difference two trainings of one network show), both J rows above that mean, also above mean(Q1, Q2) by >= 0.10, better in >= 3 of 4 years, worst year not lower, yearly DD not more than 0.5 higher. Then the most recent year once as a veto.
