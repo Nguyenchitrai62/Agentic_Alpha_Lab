@@ -18,3 +18,12 @@ All on K12S (SEQ), Bybit, bot delay, 5 paired draws, selection years. An early e
 - V: the same state, but cut the position to what the forecast asks for at once, instead of waiting for the once-a-day adjustment.
 - M: the owner's rule with a brake: leave when the other majors have moved against the position by more than 1 daily sigma within a day and the position is at a loss or in a profit below 0.5 sigma.
 Pass: gain >= 0.10 %/month, t >= 3, better in >= 3 of 4 years, worst year not lower, yearly DD not more than 0.5 higher. A passing row is repeated on the second training (SEQ2) and then meets the most recent year once.
+
+## Step 1: result, all closed
+| row | %/month | gain by year 2021 .. 2024 | gain, t | worst year | early exits per clock |
+|---|---|---|---|---|---|
+| K12S | 4.16 | | | 1.78 | |
+| W leave when the forecast has halved | 4.18 | -0.02 -0.21 0.00 +0.31 | +0.02, 0.8 | 1.76 | about 115 |
+| V cut to the forecast at once | 4.16 | -0.02 -0.12 0.00 +0.14 | 0.00, 0.0 | 1.76 | about 120 |
+| M the owner's rule, market turned by > 1 sigma | 3.88 | -0.67 -0.55 +0.24 -0.12 | **-0.28, -7.3** | 1.11 | about 710 |
+Leaving because the market has turned costs most in the weak years: there the turns are wobbles and the position comes back. The most recent year is not opened.

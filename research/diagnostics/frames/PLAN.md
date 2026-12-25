@@ -26,3 +26,18 @@ One network on the fills of all three frames together (120, 240, 480: about 522,
 Runs on the second Kaggle account, which has one free GPU session (the owner asked for the free account to be used; the owner's own sessions there are not touched).
 Judged per frame by the same gate (majors, selection years, both trainings). For the 240-minute fills also the rank correlation next to the network in use: JOINT replaces it only through a portfolio run of its own, never on single fills.
 With three rows and three frames there are five gates; one pass at t just above 3 is weak evidence and will be called that.
+
+## Result on single fills (majors, selection years, Binance fills)
+| network | chosen fills, mean by year 2021 .. 2024 | all, t over days | 2021 + 2022 | gate |
+|---|---|---|---|---|
+| 480, training 1 / 2 | +0.13 +0.27 +0.24 +0.43 / +0.13 +0.33 +0.22 +0.44 | +0.26, 4.3 / +0.27, 4.6 | +0.19 / +0.22 | **PASS / PASS** |
+| 120, training 1 / 2 | +0.03 +0.03 +0.09 +0.25 / +0.03 +0.05 +0.13 +0.21 | +0.09, 2.1 / +0.11, 2.6 | +0.03 / +0.04 | fail / fail |
+Rank correlation 480: 0.19 0.42 0.34 0.40. It chooses about 80 % of the fills: most of the result is the better base rate of the frame, the network removes the bad fifth.
+
+## Portfolio test of the 8 h ladder (registered 2026-12-25 12:35 VN, before any run)
+Sleeve S8 on Bybit 1m candles: majors, eight start hours with 1/8 of the equity each, bids from minute 32, only fills whose forecast is above +0.10 (a Bybit fill without a forecast is skipped), take-profit 1 sigma (2 bps beyond), stop 4 sigma on 5-minute closes sold half-way to the next minute's low, 8-sigma backstop, else sold at the bar's end; gate fees and funding.
+Size: notional x sigma equal for every fill, times 1 / (1 + other majors down by 2.5 sigma) as in the bot, at most 0.312 open risk and 2.0 gross per clock; the unit is set so that the mean risk per fill equals that of K12C's dips on its clocks (from weights, not from results).
+Added hour by hour to K12S on the whole account (as `pairadd`, losses marked on minute lows and assumed to coincide inside the hour). Rows: A50 and A100 = half and full unit. Training 1 with SEQ, training 2 with SEQ2, 5 draws.
+Control C50 / C100: the 4 h ladder with its own network, same machinery and unit: more of what we have. An 8 h sleeve that does no better than that is only more risk.
+Pass (mean of the two trainings and the same sign in both): gain >= 0.25 %/month, better in >= 3 of 4 years, worst year higher, yearly DD at most 1 point higher, full DD <= 18, and a gain larger than the control's at the same size with a DD not higher. Of two passing rows the one with the higher worst year.
+Then, once: the most recent year: S8 alone > 0, gain > 0, DD not more than 1 point higher.
