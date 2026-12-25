@@ -365,3 +365,8 @@ Mô phỏng sau phí và funding bất lợi, chưa phải tiền thật. G2 = b
 - Lợi thế trên 72 coin ngang với 5 coin lớn (+0,039 so với +0,037 lần dao động mỗi lệnh); 97 % số coin được lợi; năm gần nhất cũng dương.
 - Nhưng năm 2024 thì âm và độ tin cậy là 2,8, trong khi điều kiện đặt trước là dương cả 5 năm và từ 3 trở lên.
 - K12S vẫn là ứng viên số một. Ở năm gần nhất, lợi ích của CRASH trên 5 coin lớn gần như bằng không, nên giá mới sẽ quyết định.
+
+## 49. Chốt lời, cắt lỗ của lệnh bắt đáy trên 72 coin lạ (25/12, 17:40)
+- Chốt lời sớm hơn và cắt lỗ chặt hơn đều làm mất tiền, trên cả 72 coin lạ lẫn 5 coin lớn.
+- Cắt lỗ đang dùng (4 lần dao động) hơi chặt: nới lên 6 tốt hơn ở cả 5 năm. Nhưng trong tài khoản chỉ thêm 0,02–0,10 %/tháng và 75 ngày mới kém 0,5 điểm, nên chưa đổi; chấm tiếp trên giá mới (K12S6).
+- Cảnh báo: thang bắt đáy đơn thuần gần như không có lợi thế trên coin khác. Lợi thế trên 5 coin lớn có thể nhỏ hơn số liệu cũ cho thấy.

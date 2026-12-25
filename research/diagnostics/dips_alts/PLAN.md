@@ -20,3 +20,13 @@ Two PASS. The ladder as it is earns +0.019 (t 0.3) on the 72 coins and +0.100 (t
 ## Engine run on the majors (details written 17:30 VN, before the run)
 S6 = close stop at 6 sigma, BO = no close stop, only the 8 sigma exchange stop; both on K12S. The risk budget keeps counting 4 sigma per rung, so the same rungs are taken as today. The stop is still an attached market stop on every rung.
 Asked for: most recent year and 75 unseen days not worse than K12S (as registered), and because a wider stop means larger single losses, yearly DD at most 1 point higher in the selection years and in the most recent year. If both variants meet this, the one with the higher worst year. It then replaces the stop in a paper bot next to K12S; K12S itself keeps running unchanged.
+
+## Engine on the majors: result (17:36 VN), neither is adopted
+| K12S with | selection years, yearly DD | by year | most recent year, DD | 75 unseen days, DD | mean dip there |
+|---|---|---|---|---|---|
+| stop 4 (in use) | 4.16, 15.7 | 1.78 2.73 3.68 8.59 | 3.84, 12.4 | -2.94 %, 12.6 | -49.5 bps |
+| S6 | 4.26, 15.9 | +0.08 +0.02 +0.36 -0.06 | 3.86, 13.1 | **-3.42 %**, 12.8 | -48.4 bps |
+| BO | 4.54, **17.3** | +0.27 -0.09 +1.34 -0.01 | 3.90, 13.1 | **-3.48 %**, 12.7 | -48.3 bps |
+S6 was asked not to be worse in the 75 days and is, by 0.5 points; BO also breaks the drawdown limit. Both stay out of the paper bots. S6 goes on the daily score as K12S6.
+For the next test of this kind: "not worse" without a margin turns down about half of all small true gains, since one replay of 75 days carries noise of that size. The margin has to be written before the run; it is not added afterwards here.
+What stays from this study: early targets and tight stops cost money on every group of coins and in every year; the stop in use is on the tight side; the value at stake in the account is small (0.0 to 0.1 %/month). And the plain ladder has no clear edge on other coins (+0.019 sigma, t 0.3, against +0.100, t 2.0 on the majors).

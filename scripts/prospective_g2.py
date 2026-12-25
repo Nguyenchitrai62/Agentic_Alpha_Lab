@@ -185,6 +185,7 @@ def run(start, end, workers=1):  # one clock at a time: two ran out of memory on
         rows["G2S"] = {**C2_ROW["C2"], "crash": crash}  # full dip size x1.7 with both networks: 4.65 %/month (mean of two trainings), drawdown 18 %, but -9.2 % in the 75 unseen days
         rows["K12SF"] = {**rows["K12S"], "free": True}  # K12S whose trend size follows the forecast at once: +0.36 %/month 2021-2025, +0.39 in the last year, but -2.0 points in the 75 unseen days: score only
         rows["K12SL"] = {**rows["K12S"], "loose": True}  # stop never moved to the entry and 6 instead of 4 daily sigma away: +0.23 %/month on 35 other coins (t 3.7) but only 3 of 5 years: score only
+        rows["K12S6"] = {**rows["K12S"], "dip_sl": 6.0}  # dip stop at 6 instead of 4 sigma: better in every year on 72 other coins, +0.10 / +0.02 %/month here, but -0.5 points in the 75 unseen days: score only
         st = state_shares(start, end)
         if st:
             rows["K12SM"] = {**rows["K12S"], "free": True, "state": st}  # K12SF whose trend size is set by the market-state model: score only
