@@ -1,11 +1,11 @@
 """PLAN.md: builds the table of states (hourly, as known then) and answers questions A and B on the selection years."""
-import gc
+import gc, sys
 from pathlib import Path
 import numpy as np, pandas as pd
 from sklearn.ensemble import HistGradientBoostingRegressor
 from sklearn.linear_model import Ridge
 R = Path(__file__).resolve().parents[3]; H = Path(__file__).resolve().parent; S = ("BNBUSDT", "BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT"); Z = np.load(R / "artifacts/kaggle_trader2/data/bars.npz"); names = [str(x) for x in Z["names"]]; A = Z["anchors"]
-g0 = pd.Timestamp("2020-09-01", tz="UTC"); G = pd.date_range(g0, pd.Timestamp("2025-09-24", tz="UTC"), freq="1h", inclusive="left"); h0 = int(g0.timestamp()) // 3600; M = pd.DataFrame(index=G); utc = lambda x: pd.to_datetime(x, utc=True).astype("datetime64[ns, UTC]")
+g0 = pd.Timestamp("2020-09-01", tz="UTC"); LAST = sys.argv[1:] == ["last"]; G = pd.date_range(g0, pd.Timestamp("2026-09-24" if LAST else "2025-09-24", tz="UTC"), freq="1h", inclusive="left"); h0 = int(g0.timestamp()) // 3600; M = pd.DataFrame(index=G); utc = lambda x: pd.to_datetime(x, utc=True).astype("datetime64[ns, UTC]")
 def asof(t, v, delay="0min", limit="12h"):  # value known at each hour of G
     d = pd.DataFrame({"t": pd.Series(pd.DatetimeIndex(utc(pd.Series(t))) + pd.Timedelta(delay)), "v": np.asarray(v, float)}).dropna().sort_values("t"); return pd.merge_asof(pd.DataFrame({"t": G}), d, on="t", tolerance=pd.Timedelta(limit)).v.to_numpy()
 D_ = lambda x, k: x - pd.Series(x).shift(k).to_numpy(); mean = lambda x, k: pd.Series(x).rolling(k, min_periods=k // 2).mean().to_numpy(); sd = lambda x, k: pd.Series(x).rolling(k, min_periods=k // 2).std().to_numpy()
@@ -51,12 +51,12 @@ def judge(tag, p, y, T, yr):
     print(f"{tag} rank correlation by year {ic} 2021-22 {e2:+.3f} t {t:+.1f} | mean outcome by third of the forecast {th}", "PASS" if sum(x > 0 for x in ic) >= 3 and e2 > 0 and t >= 2.5 else "fail", flush=True)
 # A
 coin, clock, T, sig, te, rl, hv = (Z[k] for k in ("coin", "clock", "T", "sig", "teach", "real", "have")); r = np.nan_to_num(Z["ret"]); c = np.r_[0., np.cumsum(r)]; key = coin * 10 + clock; n = len(T); e = np.minimum(np.arange(n) + 6, n); same = np.r_[key, [-1] * 6][np.arange(n) + 5] == key; y = np.where(same & np.isfinite(sig) & (sig > 0), np.clip((c[e] - c[:-1]) / sig / 6 ** .5, -5, 5), np.nan); own = np.c_[Z["dir"][:, 16:22], Z["neu"][:, 16:17]].astype("float32"); mj = coin < 5
-a1 = np.flatnonzero(np.isfinite(te) & (te != 0) & np.isfinite(y) & (T < A[4]) & (mj | (np.arange(n) % 3 == 0))); a2 = np.flatnonzero(hv & (rl != 0) & np.isfinite(y) & (T < A[4])); sA = np.concatenate([np.sign(te[a1]), np.sign(rl[a2])]); ix = np.concatenate([a1, a2]); real = np.r_[np.zeros(len(a1), bool), np.ones(len(a2), bool)]; XA = state(T[ix], coin[ix], own[ix], sA); yA = sA * y[ix]; TA = T[ix]; yrA = np.searchsorted(A, TA, side="right") - 1; print("A rows", len(ix), "of them real", int(real.sum()), XA.shape, flush=True); out = {}
-for kind in ("GB", "GB2", "RR"):
+a1 = np.flatnonzero(np.isfinite(te) & (te != 0) & np.isfinite(y) & (T < A[4]) & (mj | (np.arange(n) % 3 == 0))); a2 = np.flatnonzero(hv & (rl != 0) & np.isfinite(y) & (LAST | (T < A[4]))); sA = np.concatenate([np.sign(te[a1]), np.sign(rl[a2])]); ix = np.concatenate([a1, a2]); real = np.r_[np.zeros(len(a1), bool), np.ones(len(a2), bool)]; XA = state(T[ix], coin[ix], own[ix], sA); yA = sA * y[ix]; TA = T[ix]; yrA = np.searchsorted(A, TA, side="right") - 1; print("A rows", len(ix), "of them real", int(real.sum()), XA.shape, flush=True); out = {}
+for kind in ("GB", "GB2") if LAST else ("GB", "GB2", "RR"):
     p, z = np.full(len(ix), np.nan), np.full(len(ix), np.nan)
-    for a in range(4): tr = TA + 1440 < A[a] - 10080; q_ = real & (yrA == a); f, g = fit(kind, XA[tr], yA[tr], np.where(real[tr], 4., 1.), XA[q_]); p[q_] = f; z[q_] = (f - g.mean()) / max(g.std(), 1e-6)
-    k = np.isfinite(p); judge(f"A {kind}", p[k], yA[k], TA[k], yrA[k]); out[kind] = z[k]
-pd.DataFrame({"T": TA[k], "coin": coin[ix][k], "clock": clock[ix][k], **out}).to_parquet(H / "trend.parquet"); del XA; gc.collect()
+    for a in ((4,) if LAST else range(4)): tr = TA + 1440 < A[a] - 10080; q_ = real & (yrA == a); f, g = fit(kind, XA[tr], yA[tr], np.where(real[tr], 4., 1.), XA[q_]); p[q_] = f; z[q_] = (f - g.mean()) / max(g.std(), 1e-6)
+    k = np.isfinite(p); LAST or judge(f"A {kind}", p[k], yA[k], TA[k], yrA[k]); out[kind] = z[k]
+pd.DataFrame({"T": TA[k], "coin": coin[ix][k], "clock": clock[ix][k], **out}).to_parquet(H / ("trend_last.parquet" if LAST else "trend.parquet")); del XA; gc.collect(); LAST and sys.exit(0)
 # B
 C = {k: v for k, v in np.load(R / "artifacts/kaggle_crash/data/crash.npz").items() if k != "q"}; assert [str(x) for x in C["names"]] == names; t = C["T"]; k = t < A[4]; oc = pd.DataFrame({"coin": coin, "clock": clock, "T": T, "i": np.arange(n)}); X0 = pd.DataFrame({"coin": C["coin"], "T": t, "clock": C["clock"]}).merge(oc.drop_duplicates(["coin", "T"])[["coin", "T", "i"]], on=["coin", "T"], how="left").i.to_numpy(); miss = ~np.isfinite(X0); ow = np.full((len(t), own.shape[1]), np.nan, "float32"); ow[~miss] = own[X0[~miss].astype(int)]; XB = np.c_[state(t, C["coin"], ow, np.ones(len(t))), C["tab"]]; yB = np.clip(C["y"], -6, 6); yrB = np.searchsorted(A, t, side="right") - 1; print("B rows", int(k.sum()), "without own state", round(float(miss.mean()), 2), flush=True)
 sc = pd.read_parquet(R / "research/diagnostics/residual/features.parquet", columns=["T", "coin", "clock", "rung", "res"]); K_ = pd.DataFrame({"T": t, "coin": C["coin"], "clock": C["clock"], "rung": C["rung"]}).merge(sc, on=["T", "coin", "clock", "rung"], how="left").res.to_numpy(); out = {}

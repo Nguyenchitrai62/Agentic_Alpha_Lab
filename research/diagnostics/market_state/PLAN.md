@@ -39,3 +39,13 @@ All of 1 to 3 must hold.
 2. Delay: **FAIL as written**: used 4 h late the gain over a constant share falls from 35.6 to 13.3 (training 1) and from 28.8 to 15.0 (training 2) points, a third was allowed. The most recent year stays closed.
 3. Causality of the 31 market inputs and the funding: PASS, 8 random moments, no difference.
 The delay test has a flaw that can explain part of 2: a share is made for one side of the trade; after a turn of the signal the late share belongs to the opposite side. Repeated properly (written before the run): the states of 4, 24, 72 hours ago with the side of now, and in the same run the inputs by group. If the states 4 h old still lose more than a third, the direction stops here until the cause is found.
+
+### Delay repeated with the side of now, and the cause (15:20 VN)
+States 4 h late: 35.6 -> 13.3 and 28.8 -> 14.9 points: the same loss, so the turned side was not the reason. Cause looked for as the rule demands (`when.py`, `audit2.py`):
+- The fresh part of the share (now less the bar before) earns -0.3 in the first minute, +2.0 after 5, +3.5 after 15, +7.1 after 60, +14.3 after 120, +18.2 points after 240 minutes (t 2.9). A stale price, a bounce or a future value would pay at once; this builds up over the bar. By year -0.1 6.6 6.4 5.3; in all five coins and all four clocks.
+- Bar returns agree with the 1m candles, the majors' last bar uses opens up to T, Coinbase and Binance hours line up (0.999 at lag 0, -0.01 at +-1), DVOL is used an hour after its stamp, check 3 finds no future value.
+- No source carries it alone: without any one group the gain stays between 7 and 42 points; BTC's trend, positioning, open interest and the premiums matter most, options and funding not at all.
+- The premise of the check was wrong: the share is not slow, it moves by 0.13 a bar around a mean distance from 1 of 0.23.
+So: no leak found, the forecast is a fast one and loses half its worth in 4 hours. It must be computed at every 4 h open within minutes, as the bot does.
+### The most recent year (rule written before opening, 15:25 VN)
+Rows Ma, Mb on 2025-09-24 .. 2026-09-23, forecasts of the model fitted before that anchor. Pass: both trainings above F20 (4.23 %/month) with t >= 2 over the draws, and yearly DD at most 1 point above F20's 12.6.

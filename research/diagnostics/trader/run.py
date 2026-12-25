@@ -125,7 +125,7 @@ def shares(code, shift, cols):
     if code[0] in "XEF": return None
     kind, v, w = (code[0] if len(code) == 3 else ""), code[-2], code[-1]; names, m = ["BNBUSDT", "BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT"], {}
     if v == "M":  # market_state: 1 + half the standardised forecast
-        d = pd.read_parquet(ROOT / "research/diagnostics/market_state/trend.parquet"); d["p"] = np.clip(1 + .5 * d["GB" if w == "a" else "GB2"], 0, 1.5); d["yr"] = np.searchsorted([int(pd.Timestamp(x, tz="UTC").timestamp()) // 60 for x in ANCH5], d["T"], side="right") - 1
+        q_ = ROOT / "research/diagnostics/market_state/trend_last.parquet"; d = pd.concat([pd.read_parquet(ROOT / "research/diagnostics/market_state/trend.parquet"), *([pd.read_parquet(q_)] if q_.exists() else [])], ignore_index=True); d["p"] = np.clip(1 + .5 * d["GB" if w == "a" else "GB2"], 0, 1.5); d["yr"] = np.searchsorted([int(pd.Timestamp(x, tz="UTC").timestamp()) // 60 for x in ANCH5], d["T"], side="right") - 1
         if kind == "c": d["p"] = d.groupby("yr").p.transform("mean")
         if kind == "s":
             for a, g in d.groupby("yr"): days = np.unique(g["T"] // 1440); to = dict(zip(days.tolist(), np.random.default_rng(70 + a).permutation(days).tolist())); q = dict(zip(zip(g["T"], g.coin, g.clock), g.p)); d.loc[g.index, "p"] = [q.get((to[t // 1440] * 1440 + t % 1440, x, y), g.p.mean()) for t, x, y in zip(g["T"], g.coin, g.clock)]
