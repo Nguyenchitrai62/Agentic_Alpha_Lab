@@ -10,3 +10,17 @@ Measures, all known before the fill minute E (open interest and ratios: stamp <=
 - options and margin: 15 dvol24 = DVOL change over 24 h; 16 dvol = its level; 17 bfx24 = change of Bitfinex margin longs of the coin over 24 h (no BNB)
 Test: rank of the measure inside coin and year against the rank of the residual inside the year; t with UTC days as clusters. A source passes if |t| >= 3.0 (17 tests), the sign is the same in at least 3 of 4 years (all three for the order book), and the residual differs by >= 0.15 sigma between the top and bottom fifth.
 A pass is trained as extra input of the network (majors carry it, alts carry zero and a flag), twice, under the rule of `premnet`. No pass: the store holds nothing more for the dips, and only the live liquidation / book data are left to wait for.
+
+## Result of the screen
+| measure | IC by year | t | residual, low / high fifth | |
+|---|---|---|---|---|
+| 16 dvol (level) | +0.11 +0.11 +0.05 +0.10 | +3.4 | -0.14 / +0.10 | **PASS** |
+| 5 retail | -0.15 -0.05 -0.08 -0.02 | -3.3 | +0.06 / +0.04 | fail (no difference in money) |
+| 15 dvol24 | +0.14 +0.06 +0.10 0.00 | +2.8 | -0.08 / -0.04 | fail |
+| 8 bigshare60 | -0.04 -0.07 -0.05 -0.04 | -2.5 | -0.05 / -0.01 | fail |
+| 13 biddrop, 12 imb1, 14 imb5 | from 2023 | -2.3 -2.0 -1.5 | | fail |
+| the other ten: open interest, order size, spot, OKX, margin longs | signs change | below 1.5 | | fail |
+
+## Training with DVOL (written before the training)
+DVOL describes the whole market, so every coin can carry it, not only the majors as the plan assumed. One change against SEQ: two more summary values, log(DVOL / 70) by its availability stamp and a flag (0 and 0 before 2021-03-24). DV1 (seeds 0-4) against SEQ, DV2 (seeds 5-9) against SEQ2, rule of `premnet`: mean gain >= 0.17 %/month, each above its partner,
+>= 3 of 4 years, worst year not lower, yearly DD not higher by more than 0.5; then the most recent year and the 75 unseen days.
