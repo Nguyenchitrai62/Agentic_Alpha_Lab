@@ -1,0 +1,16 @@
+# A network that decides itself how much of a trend position to hold (registered 2026-12-25 12:45 VN, before any data was built)
+Owner: a hand-written exit rule proves little; what is needed is a model that enters and leaves sensibly, with as little hand logic as possible.
+What exists: the trend part's direction and size come from six models, its adding / reducing / leaving from rules. Earlier learned traders (v214 value RL, v257 / v282 PPO) learned from the majors' few hundred positions. New here: 77 coins and four clocks as experience, minute data summed to half hours as input, and training straight on the money made after fees, no value estimates and no labels.
+## Network
+At every 4 h open and for every coin it says a share a of the position the trend signal asks for: 0 = stay out or leave, between = smaller, above 1 = larger. No threshold, no rule about profit, loss or waiting time; it sees the past and its own earlier shares follow from its memory.
+Input per bar, all known at the open: 8 half-hour returns, ranges, volumes and taker shares of the last bar (scaled by the coin's 60-day sigma); returns over 1, 3, 7, 28 days; sigma against its own past; the same bar and day of the majors' mean; the trend signal now and its last change; hour of the day.
+GRU, two layers of 128, over the coin's own history. Mirrored copies (all directions and the signal turned round) in training and the mean of both in use, so that it cannot learn "coins went up".
+Aim in training: mean minus lambda / 2 x variance of  signal x a x next return - 4 bps x |change of position|, all in risk units; lambda is the value that makes "always 1" the best constant (from the training rows), so the network departs from 1 only for what it sees.
+Experience: 77 coins, trend signal for them = mean of the signs of the 3, 7, 14, 28 day returns; for the five majors besides that the real signal of the trend part where it exists before the anchor (its forecasts are walk-forward), weight 4. A flag tells the two apart.
+Walk-forward: for each anchor only bars that end 7 days before it; the last 180 days of them choose the number of passes (1 to 12), they are not used for the weights. Two independent trainings of three seeds.
+## Rows (K12S on Bybit, realistic frictions, 5 paired draws, selection years)
+T1: a between 0 and 1 (enter, hold, reduce, leave). T2: a between 0 and 1.5. The stop-loss and take-profit orders stay on every position as a safety net.
+In the engine the share multiplies the wanted size at the entry and at every later bar; a share below 0.1 means out (the exchange's minimum order needs some such value). The once-a-day pause and the size band of the old rules are switched off for changes the network asks for, except that changes below 10 % of the full size are not sent.
+Controls for a row that passes: a constant share equal to its mean, and its shares with whole days shuffled inside the year.
+Pass: in both trainings gain >= 0.10 %/month over K12S with t >= 3; mean of the two: better in >= 3 of 4 years, worst year not lower, yearly DD not more than 0.5 higher; ahead of both controls. Then the most recent year once.
+If it fails, what is closed is this network with these inputs, not learned exits.

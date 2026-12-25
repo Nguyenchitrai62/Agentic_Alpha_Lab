@@ -323,6 +323,7 @@ Mô phỏng sau phí và funding bất lợi, chưa phải tiền thật. G2 = b
 - Nhưng vào mù rồi chốt lời nhỏ vẫn lỗ: thắng 86 % số lệnh mà trung bình vẫn âm, vì vài lệnh lỗ lớn ăn hết các khoản lãi nhỏ.
 - Khi thị trường quay ngược với lệnh đang giữ, giữ tiếp trung bình vẫn có lãi. Luật thoát sớm (có nghỉ 1 ngày để tránh vào ra liên tục) làm lãi giảm 0,28 %/tháng, nặng nhất ở 2021 và 2022.
 - Hai luật thoát khi dự báo yếu đi: không khác biệt.
+- Chỉ ba luật viết tay này bị loại. Hướng để một mạng tự học cách vào và thoát lệnh vẫn mở, đang làm (`trader`).
 
 ## 40. Bắt đáy khung 2 giờ và 8 giờ (25/12, 12:30)
 - Khung 2 giờ: loại, lợi thế quá nhỏ.
