@@ -79,7 +79,7 @@ def bybit_minutes(M):
     return out
 
 
-SPLIT = {k: (1., 1.2) for k in ("K12C", "FLOW_20", "FLOW_50", "SEQ", "GBM", "SHUF", "MEAN", "TP", "NEAR", "HOLD", "SEQ2", "SEQH", "PREM1", "PREM2", "DV1", "DV2", *(f"{b}_{q}" for b in ("SEQ", "SEQ2") for q in ("X", "E0", "F05", "F20", "Xs", "E0s", "F05s", "F20s", *(f"{u}{v}{w}" for u in ("", "c", "s") for v in "12" for w in "ab"))))} | {"K15S": (1., 1.5), "G2S": (1., 1.7), "G2S2": (1., 1.7)}
+SPLIT = {k: (1., 1.2) for k in ("K12C", "FLOW_20", "FLOW_50", "SEQ", "GBM", "SHUF", "MEAN", "TP", "NEAR", "HOLD", "SEQ2", "SEQH", "PREM1", "PREM2", "DV1", "DV2", *(f"{b}_{q}" for b in ("SEQ", "SEQ2") for q in ("X", "E0", "F05", "F20", "Xs", "E0s", "F05s", "F20s", *(f"{u}{v}{w}" for u in ("", "c", "s") for v in "12NH" for w in "ab"))))} | {"K15S": (1., 1.5), "G2S": (1., 1.7), "G2S2": (1., 1.7)}
 
 
 def member_books(kind, eu, opens, std, bear, idx):
@@ -125,7 +125,10 @@ def shares(code, shift, cols):
     if code[0] in "XEF": return None
     kind, v, w = (code[0] if len(code) == 3 else ""), code[-2], code[-1]; names, m = ["BNBUSDT", "BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT"], {}
     for a in range(5):
-        z = np.load(ROOT / f"artifacts/kaggle_trader/out/share_t{v}_{a}.npz"); k = z["clock"] == shift; T, c, p = z["T"][k], z["coin"][k], z["p0" if w == "a" else "p1"][k].astype(float)
+        gen2 = v in "NH"; z = dict(np.load(ROOT / (f"artifacts/kaggle_trader2/out/share_n_{a}.npz" if gen2 else f"artifacts/kaggle_trader/out/share_t{v}_{a}.npz")))
+        if gen2: z["p0"], z["p1"] = z["p0"] * z["k"][0], z["p1"] * z["k"][1]  # generation 2: the constant that keeps last year's risk; H = half way to 1
+        if v == "H": z["p0"], z["p1"] = (1 + z["p0"]) / 2, (1 + z["p1"]) / 2
+        k = z["clock"] == shift; T, c, p = z["T"][k], z["coin"][k], z["p0" if w == "a" else "p1"][k].astype(float)
         if kind == "c": p = np.full(len(p), float(z["p0" if w == "a" else "p1"].mean()))
         if kind == "s": days = np.unique(z["T"] // 1440); to = dict(zip(days.tolist(), np.random.default_rng(70 + a).permutation(days).tolist())); q = {(int(t), int(x)): y for t, x, y in zip(T, c, p)}; mean = p.mean(); p = np.array([q.get((to[int(t) // 1440] * 1440 + int(t) % 1440, int(x)), mean) for t, x in zip(T, c)])
         m.update({(int(t), names[int(x)]): float(y) for t, x, y in zip(T, c, p)})
@@ -260,7 +263,7 @@ def run_shift(shift, variants, stage, fits_d1, fits_c2):
                 if st["pos"] == 0: return "wait" if q == 0 else pol0(i, a, st)
                 if st["sgn"] != st["pos"]: return pol0(i, a, st)
                 if q == 0: return "close" if "close" in st["valid"] else "hold"
-                want, w = abs(st["tg"]), st["w"]; band = {"F05": .05, "F20": .2}.get(code[:3], .1) * want / q
+                want, w = abs(st["tg"]), st["w"]; band = (.2 if code[-2:-1] in ("N", "H") else {"F05": .05, "F20": .2}.get(code[:3], .1)) * want / q
                 if want - w > band and "add" in st["valid"]: return {"add": want - w}
                 if w - want > band and "reduce" in st["valid"]: return {"reduce": min(1.0, 1 - want / w)}
                 return "hold"
