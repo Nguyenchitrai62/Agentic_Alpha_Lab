@@ -1,0 +1,12 @@
+# Order flow learned on 77 coins as a trend forecaster, judged on 72 coins (registered 2026-12-25 17:19 VN, before any training)
+Reopened direction 5. `rawnets/FLOW` learned from the five majors only and its skill rose with the years of data; it was never trained on many coins. Today's lesson besides: one year of five coins cannot tell improvements of 0.4 %/month from noise, 72 coins can.
+## Networks
+GRU, two layers of 160, over each coin's own 4 h bars; inputs as `trader` (all known at the open): 8 half-hour returns, ranges, volumes and taker shares of the last bar, returns over 1 to 28 days, volatility, the majors' last bar and day, hour. Forecasts the move over the next 1, 3 and 7 days in units of the coin's sigma, cut to +-4. Copies turned round (returns and taker shares times -1) in training and in use, so it cannot learn "coins went up".
+Two versions, the only difference being the inputs: ALL, and PRICE without volume and taker share. Six fixed passes, no early stopping. Two independent trainings of three seeds each.
+Walk-forward by the usual anchors (24 September 2021 .. 2025): only rows whose 7-day outcome ends 7 days before the anchor.
+## Judging (no engine; the same bar-by-bar account for every signal)
+Signal = forecast (mean of the three horizons) divided by its standard deviation over the training rows, cut to +-1, set once a day per coin; position = signal / sigma; 4 bps per unit traded. Teacher = v316's walk-forward forecaster (`trader/teacher.py`), what we have for all coins. Blend = half teacher, half network, each brought to the same root mean square by the 365 days before the anchor (first anchor: by the days since its start). Every account is judged at equal risk: result divided by the standard deviation of its daily results in the year.
+Judged on the 72 other coins, four years 2021 .. 2024; the year from 2025-09-24 only confirms; the majors are shown, not used.
+1. A version passes if, in both trainings, the blend beats the teacher at equal risk with t >= 3 (months as clusters), in >= 3 of 4 years, and also in the confirming year. Two versions are tried.
+2. Order flow is worth something if ALL beats PRICE at equal risk with t >= 3 (mean of the trainings) and in the confirming year.
+A version that passes becomes a member of the majors' trend part in the full engine under its own registration. If none passes, what is closed is this network on these inputs, on 77 coins.
