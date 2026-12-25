@@ -287,3 +287,8 @@ Mô phỏng sau phí và funding bất lợi, chưa phải tiền thật. G2 = b
 ## 33. Thêm dấu hiệu "bị ép bán" cho CRASH: không giúp (25/12, 9:15)
 - Dấu hiệu dùng: giá hợp đồng tụt dưới giá giao ngay từng phút trước lệnh khớp, của 77 coin.
 - Dấu hiệu này có thật, nhưng CRASH đã suy ra được nó từ giá và khối lượng. Hai lần huấn luyện độc lập: 4,08 %/tháng, bằng đúng bản hiện tại.
+
+## 34. Sàng mọi nguồn dữ liệu còn lại cho phần bắt đáy: không còn gì mới (25/12, 10:20)
+- 17 thước đo từ mọi nguồn khác trong kho (số hợp đồng đang mở, cỡ lệnh, giao ngay, OKX, sổ lệnh, biến động ngụ ý, vay ký quỹ) được so với phần CRASH đoán sai.
+- Chỉ một thước đo qua vòng sàng: mức biến động ngụ ý của quyền chọn BTC. Huấn luyện hai lần với nó: 4,00 so với 4,08 %/tháng. Loại.
+- Kết luận: kho dữ liệu hiện có không còn gì thêm cho phần bắt đáy. Chỉ còn chờ dữ liệu thanh lý và sổ lệnh đang thu trực tiếp.
