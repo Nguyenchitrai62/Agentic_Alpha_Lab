@@ -360,3 +360,8 @@ Mô phỏng sau phí và funding bất lợi, chưa phải tiền thật. G2 = b
 - Chốt lời cố định, dời hoà vốn, độ rộng cắt lỗ: gần như không ảnh hưởng tới lãi. Lãi đến từ dự báo, không phải từ các luật này.
 - Nới lỏng cắt lỗ và bỏ dời hoà vốn: +0,23 %/tháng trên coin lạ nhưng −0,41 % và DD tăng 3,7 điểm ở năm gần nhất của 5 coin lớn. Chưa nhận, chỉ chấm trên giá mới (K12SL).
 - Đổi một luật nhỏ cũng làm một năm của 5 coin lệch ±0,4 %/tháng, nên từ nay ưu tiên chấm trên nhiều coin.
+
+## 48. CRASH trên 72 coin khác (25/12, 17:16): được ủng hộ, chưa được xác nhận trọn vẹn
+- Lợi thế trên 72 coin ngang với 5 coin lớn (+0,039 so với +0,037 lần dao động mỗi lệnh); 97 % số coin được lợi; năm gần nhất cũng dương.
+- Nhưng năm 2024 thì âm và độ tin cậy là 2,8, trong khi điều kiện đặt trước là dương cả 5 năm và từ 3 trở lên.
+- K12S vẫn là ứng viên số một. Ở năm gần nhất, lợi ích của CRASH trên 5 coin lớn gần như bằng không, nên giá mới sẽ quyết định.

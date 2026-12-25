@@ -133,3 +133,12 @@ The gain in the most recent year repeats almost exactly. Quoted figures are now 
 The one improvement in K12S was judged on five coins. The same network (seeds 5-9, same rows, anchors, embargo, cut points from the training fills of the majors) now also forecasts every fill of the 72 other coins in the years after each anchor. Its training always held those coins' earlier fills; the years judged are unseen as for the majors.
 Measured per year, 2021 .. 2025 (the last one 2025-09-24 .. 2026-09-23, never looked at on these coins): rank correlation; mean result of a fill weighted with the size factor x0.5 / x1 / x1.5 less the plain mean (sigma), days as clusters.
 Confirmed if the sizing gain is positive in all five years and t >= 3 over all of them. If the last year fails, K12S is no longer called an improvement over K12C until the daily score says so.
+
+## Other coins: result (17:16 VN): supported, NOT confirmed by the rule
+Gain of the size factor over equal sizes, sigma per fill (one training, seeds 5-9; Binance fills):
+| year from 24 Sept. | 2021 | 2022 | 2023 | 2024 | 2025 (most recent, first look on these coins) | all, t over days |
+|---|---|---|---|---|---|---|
+| 72 other coins (119,800 fills) | +0.038 | +0.054 | +0.070 | **-0.020** | +0.029 | +0.039, t 2.8 |
+| the five majors | +0.025 | +0.051 | +0.066 | +0.035 | +0.005 | +0.037, t 3.4 |
+Asked were a gain in all five years and t >= 3: four of five and 2.8, so "confirmed" is not reached. In favour: the size of the gain is the same as on the majors, 97 % of the 72 coins gain, the rank correlation is positive every year (0.17 to 0.34), and the most recent year is positive.
+The rule's second sentence does not apply (the last year did not fail), K12S keeps its place as leading candidate. Against it: on the majors the last year's gain is almost nothing (+0.005), and in 2024 the fills it enlarged on other coins earned less (+0.02) than those it halved (+0.20).
