@@ -1,0 +1,6 @@
+# The dip ladder on other time frames (registered 2026-12-25 about 11:55 VN, before any number)
+The ladder works on 4 h bars. Shorter bars give more events, also in quiet markets where the weak years are; longer bars give larger rebounds. As fixed rules an hourly ladder (v229) and a daily one (`oc_dipdaily`) were closed; no network ever chose among their fills.
+Base rates first, no training: majors, Bybit 1m candles, 2021-09-24 .. 2025-09-23, bars of 60, 120, 240 (today's), 480 and 1440 minutes, every start hour of the bar (hour offsets 0 .. bar - 1), sigma = 60 days of bar returns, rungs 2.5 / 3 / 3.5 / 4 / 5, bids from 1/15 of the bar on (minute 16 of 240), take-profit 1 sigma, stop 4 sigma on 5-minute closes, 8-sigma backstop,
+otherwise sold at the bar's end; 2 bps beyond the limit, gate fees, 1 bp funding when 00 / 08 / 16 UTC is crossed.
+Reported per frame and year: fills, days with fills, mean net result in sigma and in bps, t over days.
+A frame other than 240 goes to training only if its mean net result in sigma over the four years is >= 0 and its worst year is not below that of the 240-minute ladder by more than 0.05 sigma (the network lifted its chosen fills by 0.1-0.3 sigma so far, it cannot rescue a deep loss). If several, the one with the most days with fills.
