@@ -15,9 +15,23 @@ ROWS = {"G2": {}, "BOOK": {"dip": 0.0}, "DIP": {"book": 0.0}, "C2": {"feed": "c2
         "B7C2": {"feed": "b7c2"}, "X13": {"const": 1.3}}
 
 
-def follow(old, band=0.2):
+def with_share(eu):
+    """engine_user.simulate that multiplies the wanted trend position by trade["share"](i, a), if given, after the signal threshold."""
+    import inspect
+    if hasattr(eu, "_shared"):
+        return
+    src, a = inspect.getsource(eu.simulate), 'tg = tg * P.get("book_mult", 1.0)'
+    assert src.count(a) == 1
+    ns = dict(eu.__dict__)
+    exec(compile(src.replace(a, a + ' * (P["share"](i, a) if "share" in P else 1.0)'), "engine_share", "exec"), ns)
+    eu.simulate, eu._shared = ns["simulate"], True
+
+
+def follow(old, band=0.2, share=None):
     """The trend position follows the wanted size: any gap above 20 %, no pause of a day (research/diagnostics/trader, row F20)."""
     def pol(i, a, st):
+        if share is not None and share(i, a) == 0:
+            return "wait" if st["pos"] == 0 else "close" if "close" in st["valid"] else "hold"
         if st["pos"] == 0 or st["sgn"] != st["pos"]:
             return old(i, a, st)
         want, w = abs(st["tg"]), st["w"]
@@ -116,6 +130,14 @@ def phase(args):
         books = cfg.get("books", books0).reindex(idx, method="ffill").fillna(0.0)[cols] * cfg.get("book", 1.0)
         kw, trade = pof.pipe_setup("v321", hist, v221, v216, idx, cols, False)
         if cfg.get("free"): trade = dict(trade, policy=follow(trade["policy"]))
+        if cfg.get("state"):  # market_state: {(bar open, symbol): (share of a long, share of a short)}
+            with_share(eu); tab, bk = cfg["state"], books.to_numpy()
+
+            def share(i, a, tab=tab, bk=bk):
+                v = tab.get((idx[i] + H4, cols[a]))
+                v = 1.0 if v is None else v[0] if bk[i, a] >= 0 else v[1]
+                return v if v >= 0.1 else 0.0
+            trade = dict(trade, share=share, policy=follow(trade["policy"], share=share))
         kw.pop("sleeve_fill_size", None)
         dip, kd = cfg.get("dip", 1.0), cfg.get("kd", 1.7)
         ag = hooks[0] if cfg.get("agents") else (lambda i, a, r, f: 1.0)

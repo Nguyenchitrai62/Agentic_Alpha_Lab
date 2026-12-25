@@ -348,3 +348,8 @@ Mô phỏng sau phí và funding bất lợi, chưa phải tiền thật. G2 = b
 - **Học chung mọi trạng thái thị trường** (quyền chọn, funding, vị thế mở, tâm lý, độ rộng, BTC): 2021–2025 đạt 5,30 và 5,19 %/tháng (F20: 4,52 %), tốt hơn cả 4 năm, không thấy rò rỉ. Nhưng năm gần nhất chỉ 3,83 và 3,97 % (F20: 4,23 %). Trượt điều kiện đã ghi trước.
 - **Mạng tự vào ra lệnh, bản hai:** sửa được năm 2021 nhưng chỉ hơn F20 0,02–0,10 %/tháng.
 - **Mạng tự chọn chỗ đặt lệnh bắt đáy:** có lãi mọi năm nhưng quá mỏng để phân biệt với may rủi.
+
+## 46. Model trạng thái thị trường trên dữ liệu mới (25/12, 15:55)
+- Đã dựng nguồn dữ liệu trực tiếp và kiểm tra khớp với kho nghiên cứu.
+- 75 ngày mới, phần xu hướng: luật cũ +14,5 %, bớt luật (F20) +12,8 %, thêm model +11,1 %. Kém ở cả hai giai đoạn chưa từng thấy, nên không dùng; chỉ giữ một dòng đối chứng (K12SM) trong bảng chấm hằng ngày.
+- Bài học: đẹp trên 2021–2025, kể cả khi không rò rỉ, vẫn chưa đủ. Dữ liệu mới mới là trọng tài.

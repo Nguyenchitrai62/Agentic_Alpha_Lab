@@ -64,3 +64,14 @@ The model is frozen as for a new anchor: fitted on everything that ended 7 days 
 Parity first: on 2026-08-20 .. 2026-09-20 the live path must give the shares of the research path (median difference < 0.01, 95 % < 0.05).
 Then the 75 days 2026-10-09 .. 12-22 on Bybit candles (`trader/unseen.py`): BOOKM against BOOKF (trend part alone) and K12SM against K12SF and K12S.
 What it can decide: nothing about real money. Better than F20 on the trend part -> two of three unseen looks are mixed, the row stays on the daily score. Worse -> it stays on the daily score as a control only and gets no further work. To enter a paper bot it must lead K12S and K12SF after 13 weeks of daily scores from 2026-12-25.
+
+## New data: result (15:52 VN)
+Parity: premium, funding, DVOL, Bitfinex, BTC candles and, after one correction, the metrics agree with the stores in every common row; live and research shares 2026-08-20 .. 09-20: median and 95 % gap 0.000, largest 0.065. PASS.
+Stamps of the metrics: until 2023 the store stamps the end of the 5 minutes, from about 2024 on their start (Binance has since republished the files with the end). With the 10 minutes of delay used here (5 in `residual`) nothing was known early; the live feed is shifted to the store's stamps.
+75 unseen days on Bybit, 2026-10-09 .. 12-22:
+| | old rules | F20 | F20 + model |
+|---|---|---|---|
+| trend part alone | +14.52 %, DD 5.8 | +12.78 %, 6.1 | **+11.07 %, 7.6** |
+| K12S | -2.94 %, 12.6 | -4.91 %, 13.0 | -6.28 %, 13.2 |
+Worse than F20 in both unseen periods. By the rule written before: it stays on the daily score (row K12SM, `scripts/prospective_g2.py`) as a control only and gets no further work.
+Lesson: four walk-forward years, two trainings, 100 % of the placebos beaten and no leak were not enough. The choice of what to feed the model came from years of work on 2021-2025; that knowledge is itself a fit to those years. From now on a model that looks good on 2021-2025 is a hypothesis, the unseen periods and new data decide.

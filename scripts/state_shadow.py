@@ -50,6 +50,15 @@ def get(url, raw=False, **params):
     raise RuntimeError(f"no answer from {url}")
 
 
+def swap(tmp, p):
+    for i in range(20):  # Windows: a scanner may hold the old file for a moment
+        try:
+            return tmp.replace(p)
+        except PermissionError:
+            time.sleep(0.3)
+    tmp.replace(p)
+
+
 def add(name, new, key):
     """Append rows to data/raw/state_live/<name>.parquet, newest version of a stamp wins."""
     if new is None or not len(new):
@@ -60,7 +69,7 @@ def add(name, new, key):
     new = new.drop_duplicates(key, keep="last").sort_values(key).reset_index(drop=True)
     tmp = p.with_suffix(".tmp")
     new.to_parquet(tmp)
-    tmp.replace(p)
+    swap(tmp, p)
 
 
 def last(name, key, default):
@@ -105,7 +114,8 @@ def fetch():
             b = get(f"{ARCH}/daily/metrics/{s}/{s}-metrics-{day:%Y-%m-%d}.zip", raw=True)
             if b:
                 d = pd.read_csv(io.BytesIO(unzip(b)))
-                d["create_time"] = utc(d.create_time)
+                # the archive now stamps the end of the 5 minutes; the research store (2024 on) and the API stamp the start
+                d["create_time"] = utc(d.create_time) - pd.Timedelta(minutes=5)
                 add(f"metrics_{s}", d, "create_time")
         a = max(last(f"metrics_{s}", "create_time", "2026-09-24"), now - pd.Timedelta(days=3))  # the rest from the API
         parts = {}
@@ -260,13 +270,15 @@ def freeze():
     import joblib
     src = SRC.read_text(encoding="utf-8").replace("Path(__file__).resolve()", f"Path(r'{SRC}')")
     src = src[:src.index('for kind in ("GB", "GB2") if LAST')]
+    cut = ms(CUT) // 60_000 - 10_080
+    a = "(T < A[4]) & (mj | (np.arange(n) % 3 == 0))"  # the research run stops the teacher rows at the anchor of 2025; here they go up to the cut
+    assert src.count(a) == 1
+    src = src.replace(a, f"(T < {cut}) & (mj | (np.arange(n) % 3 == 0))")
     argv, sys.argv, ns = sys.argv, ["state.py", "last"], {}
     try:
         exec(compile(src, "state", "exec"), ns)
     finally:
         sys.argv = argv
-    cut = ms(CUT) // 60_000 - 10_080
-    # the research run keeps teacher rows only up to the anchor of 2025; the year after adds its real rows, as in every earlier anchor's fit
     tr = ns["TA"] + 1440 < cut
     from sklearn.ensemble import HistGradientBoostingRegressor
     m = []
@@ -291,7 +303,7 @@ def run(start=None, end=None):
         d = pd.concat([pd.read_parquet(p), d]).drop_duplicates(["T", "coin", "clock"], keep="first")
     d = d.sort_values(["T", "coin"]).reset_index(drop=True)
     d.to_parquet(p.with_suffix(".tmp"))
-    p.with_suffix(".tmp").replace(p)
+    swap(p.with_suffix(".tmp"), p)
     print(len(d), "rows to", pd.to_datetime(int(d["T"].max()) * 60, unit="s"), "| missing inputs in the last rows", round(float(d.missing_long.tail(5).mean()), 3))
     gc.collect()
 

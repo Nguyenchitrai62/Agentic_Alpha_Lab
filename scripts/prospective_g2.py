@@ -151,6 +151,23 @@ def crash_feed(end):
     return {(pd.Timestamp(t), s, int(c), int(k)): float(m) for t, s, c, k, m in zip(d["T"], d["sym"], d["clock"], d["rung"], d["mult"])}
 
 
+def state_shares(start, end):
+    """{(bar open, symbol): (long, short)} of the frozen market-state model, brought up to date first; None when it cannot be."""
+    tool = [sys.executable, "-W", "ignore", str(ROOT / "scripts/state_shadow.py")]
+    p = ROOT / "artifacts/research/state_shadow/shares.parquet"
+    last = pd.Timestamp(int(pd.read_parquet(p, columns=["T"])["T"].max()) * 60, unit="s", tz="UTC") if p.exists() else start
+    if last < end:
+        for args in (["fetch"], ["run", str(min(last, start).tz_localize(None)), str(end.tz_localize(None))]):
+            r = subprocess.run([*tool, *args], cwd=str(ROOT), capture_output=True, text=True)
+            if r.returncode:
+                print(f"K12SM not scored: state_shadow {args[0]} failed: {(r.stderr or r.stdout)[-300:]}", file=sys.stderr)
+                return None
+    d = pd.read_parquet(p)
+    syms = ("BNBUSDT", "BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT")
+    d = d[d["T"] >= int(start.timestamp()) // 60]
+    return {(t, syms[c]): (x, y) for t, c, x, y in zip(pd.to_datetime(d["T"] * 60, unit="s", utc=True), d.coin, d.long, d.short)}
+
+
 def _phase(args):
     return harness().phase(args)
 
@@ -167,6 +184,9 @@ def run(start, end, workers=1):  # one clock at a time: two ran out of memory on
         rows["K12S"] = {**C2_ROW["K12C"], "crash": crash}
         rows["G2S"] = {**C2_ROW["C2"], "crash": crash}  # full dip size x1.7 with both networks: 4.65 %/month (mean of two trainings), drawdown 18 %, but -9.2 % in the 75 unseen days
         rows["K12SF"] = {**rows["K12S"], "free": True}  # K12S whose trend size follows the forecast at once: +0.36 %/month 2021-2025, +0.39 in the last year, but -2.0 points in the 75 unseen days: score only
+        st = state_shares(start, end)
+        if st:
+            rows["K12SM"] = {**rows["K12S"], "free": True, "state": st}  # K12SF whose trend size is set by the market-state model: score only
     with ProcessPoolExecutor(workers) as ex:
         ph = dict(ex.map(_phase, [(k, start, end, w, {"c2": f or {}}, rows) for k in range(4)]))
     days = (end - start) / pd.Timedelta(days=1)
