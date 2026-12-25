@@ -312,3 +312,8 @@ Mô phỏng sau phí và funding bất lợi, chưa phải tiền thật. G2 = b
 | ×1,45 | 5,1 % | **23 %** | 2,0 % |
 - Quy mô tăng 45 % chỉ đổi được thêm 25 % lãi nhưng DD tăng 50 %. Phần lãi thêm gần như chỉ đến ở năm 2024.
 - Muốn lãi cao hơn thì G2S (4,65 %, DD 18 %) là cách tốt hơn so với phóng to cả hệ thống.
+
+## 38. Thêm nguồn cho năm yếu: đánh cặp giữa 5 coin lớn. Bị loại bởi dữ liệu sạch (25/12, 11:10)
+- Ý tưởng: mua coin đang mạnh lên, bán coin đang yếu đi. Gắn vào K12S ở cỡ nhỏ, 4 năm chọn lựa tăng 0,34 %/tháng, cả 4 năm đều tốt hơn, DD còn giảm.
+- Nhưng ở năm gần nhất, chưa ai từng xem, nguồn này lỗ 1,7 %/tháng; 75 ngày mới lỗ 1,4 %/tháng. Loại hẳn.
+- Bài học: 4 năm đẹp trên chính dữ liệu đã sinh ra ý tưởng thì không chứng minh được gì.

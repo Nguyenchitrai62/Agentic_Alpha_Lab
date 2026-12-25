@@ -13,3 +13,11 @@ rises by 1.7 points (15.1 -> 16.8) where 1 was allowed.
 ## Second attempt, quarter size (written before its run; the clean periods are still unopened)
 Same row with W = 0.25 (0.025 of the equity per leg, at most 0.5 gross), every threshold of steps 1 and 2 unchanged. The size is chosen after seeing step 1 and is therefore no evidence; the evidence is step 2, which does not depend on the size for its main condition (B1 alone above zero in both clean periods). If this fails too, the direction is closed.
 Step 1 at quarter size: PASS. K12S 4.35 -> 4.69 and 4.16 -> 4.50 %/month; years 1.72 2.66 4.24 8.51 -> 1.82 3.03 4.41 9.27; yearly DD 14.8 -> 14.6 and 15.4 -> 15.1. (Written before step 2 was opened.)
+
+## Step 2, opened once: FAILS decisively, direction closed
+| B1 alone, full size, Bybit | %/month | Sharpe | DD |
+|---|---|---|---|
+| selection years | +1.13 | 0.66 | 23.5 |
+| most recent year | **-1.71** | -1.70 | 22.9 |
+| 75 unseen days | **-1.37** | -1.73 | 6.6 |
+With it K12S would have earned 3.51 instead of 3.93 %/month in the most recent year. The direction had been learned on the selection years; outside them it is not there. An addition that lifted all four selection years and lowered the drawdown was worth nothing: four good years on data the idea came from are not evidence.
