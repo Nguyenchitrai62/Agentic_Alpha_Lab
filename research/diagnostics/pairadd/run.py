@@ -2,7 +2,7 @@
 import importlib.util, itertools, pickle, sys
 from pathlib import Path
 import numpy as np, pandas as pd
-H = Path(__file__).resolve().parent; R = H.parents[2]; S = ["BTCUSDT", "ETHUSDT", "SOLUSDT", "BNBUSDT", "XRPUSDT"]; U = lambda t: pd.Timestamp(t, tz="UTC"); W = .5; s = importlib.util.spec_from_file_location("rm", R / "research/diagnostics/r2_decompose5/reset_metric.py"); rm = importlib.util.module_from_spec(s); s.loader.exec_module(rm)
+H = Path(__file__).resolve().parent; R = H.parents[2]; S = ["BTCUSDT", "ETHUSDT", "SOLUSDT", "BNBUSDT", "XRPUSDT"]; U = lambda t: pd.Timestamp(t, tz="UTC"); W = .25; s = importlib.util.spec_from_file_location("rm", R / "research/diagnostics/r2_decompose5/reset_metric.py"); rm = importlib.util.module_from_spec(s); s.loader.exec_module(rm)
 def hourly(sym, end):
     d = [pd.read_parquet(p, columns=["open_time", "open", "close"]) for p in (R / f"data/raw/bybit_linear_1m_20261004/{sym}_1m.parquet", R / f"data/raw/bybit_1m_oos_20261224/{sym}_1m.parquet")]; d = pd.concat(d).drop_duplicates("open_time"); d.index = pd.to_datetime(d.open_time, unit="ms", utc=True); d = d.sort_index(); d = d[d.index < end]; b = pd.DataFrame({"open": d.open.resample("1h").first(), "close": d.close.resample("1h").last()})
     f = R / ("data/raw/ma_ribbon_20260924/klines_1h.parquet" if sym == "BTCUSDT" else f"data/raw/majors_intraday_20260924/{sym}_1h.parquet"); a = pd.read_parquet(f, columns=["open_time", "open", "close"]); a.index = pd.to_datetime(a.open_time, utc=True); a = a[(a.index < b.index[0]) & (a.index >= U("2021-06-01"))][["open", "close"]].astype(float); return pd.concat([a, b])

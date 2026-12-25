@@ -5,3 +5,10 @@ Known and disclosed: its direction was learned on 2021-2025, so those years prov
 Row, one: B1 exactly as coded there (10 pairs of BTC ETH SOL BNB XRP, 0.1 of the equity per leg, 0.075 % per side and leg, 0.03 % a day on the long leg), on hourly opens and closes of BYBIT (Binance before a coin's Bybit listing), at half size (0.05 per leg, at most 1.0 gross), added hour by hour to K12S (both trainings, 5 draws).
 Step 1, selection years: mean gain over K12S >= 0.25 %/month, positive in >= 3 of 4 years, higher worst year, mean yearly DD not more than 1 point higher.
 Step 2, opened once and only after step 1 passes: 2025-09-24 .. 2026-09-23: B1 alone above zero AND the gain over K12S above zero with the yearly DD not more than 1 point higher; 2026-10-09 .. 12-22: B1 alone above zero. Both needed. Then a paper runner, not money.
+
+## Step 1 at half size: FAILS as written (2026-12-25, 11:07 VN)
+B1 alone on Bybit, 486 trades: 0.24 / 1.14 / 0.50 / 2.64 %/month, Sharpe 0.66, DD 23.5, correlation 0.10. Added at half size: K12S 4.25 -> 4.90 %/month (years 1.72 2.66 4.24 8.51 -> 1.90 3.33 4.55 9.98; this script does not re-set the clocks every year, so K12S reads 4.25 here and 4.08 elsewhere). Gain, years and worst year pass; the yearly DD
+rises by 1.7 points (15.1 -> 16.8) where 1 was allowed.
+
+## Second attempt, quarter size (written before its run; the clean periods are still unopened)
+Same row with W = 0.25 (0.025 of the equity per leg, at most 0.5 gross), every threshold of steps 1 and 2 unchanged. The size is chosen after seeing step 1 and is therefore no evidence; the evidence is step 2, which does not depend on the size for its main condition (B1 alone above zero in both clean periods). If this fails too, the direction is closed.
