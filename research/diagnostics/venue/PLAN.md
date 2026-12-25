@@ -4,3 +4,12 @@ Runs: K12C, K12S (both trainings) and G2S; `rawnets/run.py` unchanged (orders fr
 Reported: difference Binance minus Bybit per year and row, DD; then on single dip fills of the majors: share filled on one venue only, result of the fills both have, distance of the lows.
 Reading, fixed now: "the exchange matters" if the mean difference over K12S and G2S is >= 0.30 %/month on the selection years, has the same sign in >= 3 of 4 years and in the most recent year. Then the owner is told, with the known side facts (fees, minimum order sizes); no change of the paper bot, no account action. If the difference sits in fills that
 one venue alone has, the live bot cannot fix it; if it sits in price levels (basis between the venues at the bar's open), it can, and that becomes the next registered step.
+
+## Result (written 2026-12-25 about 10:50 VN). The owner trades on Bybit and wants the system made for Bybit: no other exchange is proposed from here on
+| selection years, %/month | Binance candles | Bybit candles | difference, by year |
+|---|---|---|---|
+| K12C | 4.166 | 3.777 | +0.21 +0.49 +0.87 -0.03 |
+| K12S, two trainings | 4.544 / 4.385 | 4.162 / 3.991 | +0.16 +0.49 +0.85 +0.04 |
+| G2S | 5.176 | 4.742 | +0.17 +0.65 +0.87 +0.03 |
+The gap is 0.38-0.43 %/month, all of it before 2024-09. On single fills: 16,468 are filled on both venues (+0.085 sigma on Binance, +0.069 on Bybit), 717 on Binance only, 495 on Bybit only (both about +0.83: the price turned right at the bid). Among the shared fills only 3 % leave differently, and they carry 90 % of the difference: the take-profit is touched on
+Binance and missed by a little on Bybit, then the trade ends in a stop (48 against 22 the other way) or in the time exit.
