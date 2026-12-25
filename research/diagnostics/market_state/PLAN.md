@@ -18,3 +18,24 @@ A GB by third of its forecast, next day in sigma: 2021 -0.05 +0.01 +0.17, 2022 -
 ## Engine run of A GB (details fixed 14:40 VN, before the run)
 The trees stop early on a random tenth of the rows, so the seed matters: two trainings, seeds 0 and 1 (M a, M b). Share = 1 + half the standardised forecast, 0 .. 1.5, F20 execution, on K12S (SEQ), 5 paired draws.
 Pass: both trainings gain >= 0.10 %/month over F20 with t >= 3; the mean of the two better in >= 3 of 4 years, worst year higher, yearly DD not more than 0.5 higher; ahead of the same mean share held constant and of its shares with days shuffled inside the year. Then the most recent year once.
+
+## Engine run, selection years (14:56 VN)
+| row | %/month | years | worst | yearly DD | against F20, t |
+|---|---|---|---|---|---|
+| K12S / F20 | 4.16 / 4.52 | 1.78 2.73 3.68 8.59 / 2.07 2.71 4.11 9.36 | 1.78 / 2.07 | 15.7 / 16.0 | |
+| **M, training 1** | **5.30** | 2.44 3.66 5.13 10.13 | 2.44 | 16.0 | +0.78, 33 |
+| **M, training 2** | **5.19** | 2.45 3.79 4.81 9.85 | 2.45 | 15.7 | +0.66, 31 |
+| constant share (mean of the year) | 4.46 | 2.10 2.74 4.02 9.12 | 2.10 | 15.8 | -0.06 |
+| shares with days shuffled (one draw) | 4.01 | 1.59 1.30 4.85 8.44 | 1.30 | 16.4 | -0.52 |
+Every condition passes. It looks too good, and one shuffle moves a single year by up to 1.4 points, so before the most recent year is opened (written before these checks):
+1. Placebo: 2,000 shuffles of the shares in blocks of 1 and of 10 days inside each year, scored bar by bar on the real signal. The model must beat 95 % of both kinds.
+2. Delay: shares used 4, 24 and 72 hours late. The states are slow, so a delay of 4 hours may not cost more than a third of the gain; if it did, something at the bar itself would leak.
+3. Causality: the table of states rebuilt from sources cut off at random moments must give the same row.
+4. Which inputs carry it: each group of inputs replaced by its missing value in the forecast years.
+All of 1 to 3 must hold.
+
+## Checks (15:10 VN)
+1. Placebo: PASS. Better than 100 % of 2,000 shuffles, blocks of 1 and of 10 days, both trainings.
+2. Delay: **FAIL as written**: used 4 h late the gain over a constant share falls from 35.6 to 13.3 (training 1) and from 28.8 to 15.0 (training 2) points, a third was allowed. The most recent year stays closed.
+3. Causality of the 31 market inputs and the funding: PASS, 8 random moments, no difference.
+The delay test has a flaw that can explain part of 2: a share is made for one side of the trade; after a turn of the signal the late share belongs to the opposite side. Repeated properly (written before the run): the states of 4, 24, 72 hours ago with the side of now, and in the same run the inputs by group. If the states 4 h old still lose more than a third, the direction stops here until the cause is found.
