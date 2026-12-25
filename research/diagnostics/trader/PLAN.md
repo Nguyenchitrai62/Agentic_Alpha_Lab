@@ -42,3 +42,15 @@ A plateau; F20 is chosen (highest worst year). At double maker and 0.07 % taker 
 | 75 unseen days, trend part alone | +14.52 %, DD 5.8 | +12.78 %, DD 6.1 | -1.74 points, 1 allowed: **FAIL** |
 | 75 unseen days, K12S / G2S | -2.94 / -9.21 % | -4.91 / -10.84 % | |
 Not adopted, no paper bot, K12S stays as it is. The evidence is five years for it and eleven weeks against it; only new data can decide, so `scripts/prospective_g2.py` scores it as K12SF next to K12S. No further variant of these rules is to be tried on the old data.
+
+## Networks T1 / T2, first generation: FAIL (13:42 VN; two trainings each, most recent year not opened)
+| row (against K12S 4.16) | %/month | gain by year 2021 .. 2024 | worst year | yearly DD |
+|---|---|---|---|---|
+| T1 (0 to 1), training 1 / 2 | 3.85 / 3.86 | -0.86 -0.12 -0.36 +0.11 / -0.76 -0.07 -0.19 -0.16 | 0.92 / 1.03 | 16.0 / 16.7 |
+| T2 (0 to 1.5), training 1 / 2 | 3.69 / 3.53 | -1.26 -0.45 -0.41 +0.30 / -1.12 -1.12 -0.83 +0.61 | 0.53 / 0.66 | 18.4 / 22.5 |
+Against E0 (the same freed execution, share 1: 4.56) the networks themselves cost 0.7 to 1.0 %/month. The controls are not run, nothing passed.
+Why, from the training log (gross Sharpe of the real signal per bar, always 1 -> network, T1 training 1 / 2):
+- 2021: 1.25 -> 0.47 / 0.58. No real signal exists before that year; the network knew only the stand-in signal (sign of past returns) on 77 coins. What it learned there is wrong for the real one.
+- 2022: about half a year of the real signal: it stays at "always 0.9".
+- 2023: 1.78 -> 1.91 / 1.82 and 2024: 1.70 -> 1.88 / 1.84 (T2: 2.01 / 1.85 and 1.96 / 1.82): with one to two years of the real signal it does get better per unit of risk in both years and in every training, but it holds less (mean share 0.59 in 2023), so it earns less in the account.
+What is closed: this network taught by the stand-in signal. What stays open: teaching it with real forecasts for many coins (the walk-forward 77-coin forecaster of v316 can supply them from 2021 on), judged at equal risk. That is a new registration.

@@ -57,3 +57,11 @@ Rank correlation on the 4 h fills, network in use (two trainings) -> JOINT (two 
 Sizes x0.5 / x1 / x1.5 as today. The network in use takes its cut points from its training forecasts, JOINT did not store them. So: cut points = 20 % and 80 % quantile of the same network's forecasts for 4 h fills of this anchor before the bar (at least 300; until then the size stays x1). No outcome enters.
 Rows on K12S's frame (Bybit, 5 paired draws, selection years): J1 J2 = the two JOINT trainings; Q1 Q2 = the two networks in use with these same cut points (control for the cutting rule).
 Pass: mean(J1, J2) - mean(SEQ, SEQ2) >= 0.17 %/month (the difference two trainings of one network show), both J rows above that mean, also above mean(Q1, Q2) by >= 0.10, better in >= 3 of 4 years, worst year not lower, yearly DD not more than 0.5 higher. Then the most recent year once as a veto.
+
+## JOINT in place of the crash network: NOT ADOPTED (13:32 VN)
+| row | %/month | worst | yearly DD | years |
+|---|---|---|---|---|
+| in use, two trainings | 4.16 / 3.99 | 1.78 / 1.66 | 15.7 / 16.4 | 1.72 2.57 3.59 8.56 |
+| J1 / J2 | 4.17 / 4.13 | 1.78 / 1.80 | 16.6 / 16.5 | 1.79 2.50 3.46 9.01 |
+| Q1 / Q2, in use with causal cuts | 4.28 / 4.07 | 1.75 / 1.73 | 15.5 / 16.5 | 1.74 2.61 3.67 8.83 |
+J - in use +0.08 (0.17 needed), J - Q -0.03. The better rank correlation in 2021 does not reach the account. The crash network stays.

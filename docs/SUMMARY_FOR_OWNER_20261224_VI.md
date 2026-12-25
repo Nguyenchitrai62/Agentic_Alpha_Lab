@@ -336,3 +336,10 @@ Mô phỏng sau phí và funding bất lợi, chưa phải tiền thật. G2 = b
 ## 42. Rà lại các hướng từng bị loại (25/12, 13:00)
 - 274 mục đã đóng, chỉ khoảng 28 mục từng dùng model học. Năm hướng được mở lại, xếp theo ưu tiên trong `docs/REOPENED_DIRECTIONS.md`.
 - Hướng số 1 đang chạy: mạng tự học cách vào, giữ, giảm và thoát lệnh xu hướng, học từ 77 coin.
+
+## 43. Mạng tự vào ra lệnh, bản đầu tiên: chưa đạt (25/12, 13:45)
+- Lãi 3,5–3,9 %/tháng, kém K12S (4,16 %).
+- Lý do: trước 2021 không có tín hiệu thật để học, nên mạng phải học từ tín hiệu thay thế trên 77 coin và học sai thói quen. Năm 2023 và 2024, khi đã có 1–2 năm tín hiệu thật, lãi trên mỗi đơn vị rủi ro có tăng.
+- Hướng vẫn mở. Bản sau sẽ học từ dự báo thật cho nhiều coin.
+
+## 44. Mạng học chung ba khung giờ thay CRASH: không hơn (+0,08 %/tháng). Giữ CRASH.
