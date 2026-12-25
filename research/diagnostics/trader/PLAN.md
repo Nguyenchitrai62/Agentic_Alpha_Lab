@@ -55,7 +55,7 @@ Why, from the training log (gross Sharpe of the real signal per bar, always 1 ->
 - 2023: 1.78 -> 1.91 / 1.82 and 2024: 1.70 -> 1.88 / 1.84 (T2: 2.01 / 1.85 and 1.96 / 1.82): with one to two years of the real signal it does get better per unit of risk in both years and in every training, but it holds less (mean share 0.59 in 2023), so it earns less in the account.
 What is closed: this network taught by the stand-in signal. What stays open: teaching it with real forecasts for many coins (the walk-forward 77-coin forecaster of v316 can supply them from 2021 on), judged at equal risk. That is a new registration.
 
-# Generation 2: taught by real forecasts for many coins (registered 2026-12-25 13:55 VN, before the signal was built)
+# Generation 2: taught by real forecasts for many coins (registered 2026-12-25 13:44 VN, before the signal was built)
 Teacher signal: v316's pooled forecaster unchanged (three tree models for 3 / 7 / 14 days on the majors with their history plus the 2020 alt universe, delisted coins included), fitted anew every quarter from 2020-10-01 on rows whose labels end before the quarter minus its embargo (84 + 60 bars), forecasting every coin in the quarter after; alt rows thinned to every third bar.
 Signal per coin as the trend part builds its own (v94.weights_ls: forecast / 0.5 cut at 1, no long against a falling and no short against a rising ribbon, changed once a day), in risk units. So about a year of honest forecasts on about 70 coins exists before the first anchor.
 Network, inputs, aim, embargo, validation, two trainings of three seeds: as generation 1; only the stand-in signal is replaced, the real signal of the majors keeps weight 4 and its flag.
